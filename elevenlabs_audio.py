@@ -47,7 +47,7 @@ def provider_error(error, key):
 def config(voice):
     key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
     voice_id = os.environ.get("ELEVENLABS_VOICE_FEMALE" if voice == "Grua" else "ELEVENLABS_VOICE_MALE", "DODLEQrClDo8wCz460ld" if voice == "Grua" else "CwhRBWXzGAHq8TQ4Fs17").strip()
-    model = os.environ.get("ELEVENLABS_MODEL", "eleven_v3").strip()
+    model = os.environ.get("ELEVENLABS_MODEL", "").strip() or "eleven_v4"
 
     if not voice_id: voice_id="DODLEQrClDo8wCz460ld" if voice=="Grua" else "CwhRBWXzGAHq8TQ4Fs17"
     if not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", voice_id) or not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", model):
@@ -78,7 +78,7 @@ def prepare_audio(kind, item, voice):
         return directory/(digest+".mp3")
     file=cache_path(body)
     candidates=[file]
-    if kind=="meditimi":
+    if kind=="meditimi" and model=="eleven_v3":
         # Reuse already paid-for clips from the previous voice settings.
         old=dict(payload,voice_settings={"speed":0.92,"stability":0.5,"similarity_boost":0.75})
         candidates.append(cache_path(json.dumps(old,ensure_ascii=False).encode("utf-8")))

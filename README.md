@@ -46,7 +46,9 @@ export ELEVENLABS_API_KEY
 python3 server.py
 ```
 
-Der Schlüssel bleibt in der aktuellen Terminal-Sitzung, die Eingabe wird nicht angezeigt. Verwende einen neuen API-Key mit minimalen Berechtigungen (Text to Speech für die voreingestellten IDs) und einem Kreditlimit. Optional kannst du die beiden IDs vor dem Serverstart über `ELEVENLABS_VOICE_FEMALE` und `ELEVENLABS_VOICE_MALE` setzen. Das Modell ist standardmäßig `eleven_v3` und mit `ELEVENLABS_MODEL` konfigurierbar.
+Der Schlüssel bleibt in der aktuellen Terminal-Sitzung, die Eingabe wird nicht angezeigt. Verwende einen neuen API-Key mit minimalen Berechtigungen (Text to Speech für die voreingestellten IDs) und einem Kreditlimit. Optional kannst du die beiden IDs vor dem Serverstart über `ELEVENLABS_VOICE_FEMALE` und `ELEVENLABS_VOICE_MALE` setzen. Das Modell ist für beide Stimmen und alle gesprochenen Inhalte standardmäßig `eleven_v4` und mit `ELEVENLABS_MODEL` konfigurierbar.
+
+Mit `unset ELEVENLABS_MODEL` vor dem Serverstart gilt wieder der Standard. Gespeicherte Aufnahmen von v3 bleiben erhalten. Bei der ersten Wiedergabe mit v4 entstehen neue Aufnahmen, die Credits verbrauchen können.
 
 Albanisch ist in der offiziellen Modell-Sprachliste nicht enthalten. Die Integration ist daher experimentell und nutzt automatische Spracherkennung ohne language_code. Bitte prüfe zunächst eine kurze Meditation mit beiden Stimmen. Bei Fillo oder Dëgjo werden fehlende Aufnahmen erzeugt; bereits erzeugte MP3s werden lokal im Ordner audio_cache gespeichert. Eine einmal erfolgreich erzeugte Aufnahme mit derselben Stimme, demselben Text und Modell wird wiederverwendet. API-Generierung kann Credits verbrauchen. Bei Meditationen wird jeweils ein Abschnitt vorgeladen. Der Timer startet mit der Wiedergabe und hält bei Ladeverzögerungen an. Die Klavierbegleitung wird separat im Browser erzeugt und ist im MP3-Download der Reden nicht enthalten.
 
