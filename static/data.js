@@ -1,6 +1,6 @@
 const categories = [
 ['ankthi','Ankthi','wind','Kur trupi ndez alarmin edhe pa rrezik të vërtetë.','Ankthi është një sistem alarmi që punon shumë mirë — ndonjëherë shumë shpejt. Zemra shpejtohet, gjoksi shtrëngohet, mendimet vrapojnë drejt skenarit më të keq. Kjo nuk do të thotë se je i dobët: do të thotë se trupi yt po përpiqet të të mbrojë. Praktikat më poshtë e ndihmojnë trupin të zbresë nga alarmi, pa e detyruar veten të «mendojë pozitivisht».','Zemër e shpejtë pa shkak të qartë|Tension në gjoks ose në fyt|Mendime që vrapojnë drejt më të keqes|Vështirësi për t’u përqendruar|Nevoja për të kontrolluar gjithçka','ankorimi-54321','kur-dita-eshte-e-rende',[
-'Frymëmarrja 4-7-8|Frymëmarrja e ngadaltë i thotë sistemit nervor se rreziku ka kaluar. Bëje edhe kur nuk beson se do të funksionojë — trupi përgjigjet para mendjes.|Frymëmarrje nga hunda duke numëruar deri në 4|Mbaje frymën 7 sekonda|Lëshoje ngadalë nga goja deri në 8|Përsërit 4 herë',
+
 'Ankorimi 5-4-3-2-1|Kur mendja shkon në të ardhmen, ktheje në të tashmen përmes shqisave.|Emërto 5 gjëra që sheh|4 gjëra që dëgjon|3 gjëra që prek|2 gjëra që nuhat|1 gjë që shijon',
 'Shtyje shqetësimin, mos e ushqe|Shqetësimi rritet kur e mendon pa pushim. Caki një kohë të vetme për të, dhe kthehu te dita.|Shkruaje shqetësimin në një rresht|Cakto 15 minuta sot vetëm për ta menduar|Deri atëherë, kthehu te ajo që ke përpara',
 'Nda mendimin nga fakti|Ankthi flet me fjali të sigurta: «do të shkojë keq». Prova e bën atë më të vogël.|Shkruaj mendimin ashtu siç të vjen|Shkruaj provat që e mbështesin|Shkruaj provat kundër|Shkruaj një version më të saktë të tij',
@@ -22,16 +22,16 @@ const categories = [
 'E njëjta orë, edhe fundjavë|Trupi e do ritmin. Diferenca më e madhe se një orë e ngatërron atë për ditë.|Zgjidh një orë zgjimi realiste|Mbaje edhe të shtunën|Ora e gjumit vjen vetë nga lodhja',
 'Një orë pa ekran|Drita e telefonit i thotë trurit se është mesditë.|Cakto një orë alarm për t’u shkëputur|Lëre telefonin jashtë krevatit|Lexo diçka letër ose dëgjo audio të qetë',
 'Dhoma e ftohtë dhe e errët|Trupi fle më mirë kur bie temperatura dhe errësira është e plotë.|Ajros dhomën para gjumit|Errëso dritat artificiale|Vishni më lehtë sesa mendon',
-'Nëse nuk fle në 20 minuta, ngrihu|Krevati duhet të lidhet me gjumin, jo me mundimin.|Dil në një dhomë tjetër me dritë të dobët|Bëj diçka të mërzitshme 15 minuta|Kthehu kur të vijë gjumi',
-'Frymëmarrja në shtrat|Një trup i qetë e tërheq gjumin më shpejt se një mendje e lodhur.|Shtrihu dhe lësho supet|Frymëmarrje 4-7-8, gjashtë herë|Mos e kontrollo orën']],
+'Nëse nuk fle në 20 minuta, ngrihu|Krevati duhet të lidhet me gjumin, jo me mundimin.|Dil në një dhomë tjetër me dritë të dobët|Bëj diçka të mërzitshme 15 minuta|Kthehu kur të vijë gjumi']],
+
 ['vetevleresimi','Vetëvlerësimi','heart','Të flasësh me veten si me dikë që do.','Vetëvlerësimi nuk është të mendosh se je perfekt. Është të mos e kthesh çdo gabim në provë kundër vetes. Zëri i brendshëm mësohet — dhe mund të rimësohet.','Kritika e ashpër për gabime të vogla|Vështirësi për të pranuar komplimente|Krahasim i vazhdueshëm me të tjerët|Ndjenja se duhet të meritojsh pushimin|Fshehja e asaj që nuk të del','dhembshuria','neser-nuk-eshte-sot',[
 'Flit me veten si me një mik|Nuk të kërkohet të bësh komplimente. Vetëm të njëjtin ton që do të përdorje me dikë që e do.|Vër re fjalinë e ashpër që i thua vetes|Pyet: çfarë do t’i thosha një miku në këtë situatë?|Thuaje me zë të ulët për veten',
 'Tri gjëra që i bëre mirë|Mendja mban gabimet dhe harron përpjekjet. Kjo e rregullon bilancin.|Në mbrëmje shkruaj 3 gjëra|Nuk duhet të jenë të mëdha|«U ngrita» është e vlefshme',
 'Nda kritikën nga e vërteta|Kritika e brendshme përdor fjalë absolute: gjithmonë, kurrë, të gjithë.|Nënvizo fjalët absolute në mendim|Zëvendësoji me një version real: «këtë herë»|Mbaj mësimin, hidh gjykimin',
 'Ndal krahasimin 24 orë|Rrjetet sociale tregojnë fundin e historisë së të tjerëve, jo fillimin.|Një ditë pa hapjen e rrjetit në mëngjes|Vër re çfarë ndjen|Kthehu me një kufi: 20 minuta në ditë',
 'Pranoje komplimentin|Refuzimi i një komplimenti e mëson trurin ta shohë veten më keq.|Thuaj vetëm «faleminderit»|Mos e zbërthe, mos e kthe mbrapsht|Merr një frymë dhe qëndro me të']],
-['zemerimi','Zemërimi','flame','Energjia që mbron diçka që ka rëndësi për ty.','Zemërimi nuk është i keq në vetvete: shpesh tregon një kufi që është shkelur ose një nevojë që nuk dëgjohet. Problemi nuk është ndjenja — është shpejtësia me të cilën veprojmë prej saj.','Trupi nxehet para se të mendosh|Fjalë që i thuash pastaj i pendosh|Të duhet ta «fitosh» debatin|Tension në nofull dhe duar të shtrënguara|Heshtje që ndëshkon','frymemarrja-478','hapi-i-vogel',[
-'Ndal, frymë, pastaj fol|Vala e zemërimit zgjat rreth 90 sekonda. Nëse nuk e ushqesh, zbret vetë.|Ndal çdo fjali|Merr 6 frymëmarrje të ngadalta|Pyet: çfarë dua vërtet nga ky bisedë?',
+['zemerimi','Zemërimi','flame','Energjia që mbron diçka që ka rëndësi për ty.','Zemërimi nuk është i keq në vetvete: shpesh tregon një kufi që është shkelur ose një nevojë që nuk dëgjohet. Problemi nuk është ndjenja — është shpejtësia me të cilën veprojmë prej saj.','Trupi nxehet para se të mendosh|Fjalë që i thuash pastaj i pendosh|Të duhet ta «fitosh» debatin|Tension në nofull dhe duar të shtrënguara|Heshtje që ndëshkon','vemendja-5','hapi-i-vogel',[
+'Ndal para se të flasësh|Jepi vetes kohë për të zgjedhur fjalët.|Ndalo bisedën për një çast|Vër re çfarë po ndien|Pyet veten çfarë dëshiron të kuptojë tjetri',
 'Zbërtheje zemërimit|Nën zemërim fshihet zakonisht lëndim ose frikë.|Çfarë ndodhi konkretisht?|Çfarë mendova për veten në atë moment?|Çfarë nevoje nuk u plotësua?',
 'Shkarkoje në trup|Zemërimi është energji; nëse nuk del, mbetet në muskuj.|Ec shpejt 5 minuta|Shtrëngo dhe lësho duart 10 herë|Shkruaj gjithçka pa filtër, pastaj mos e dërgo',
 'Fjalët që e ulin tensionin|Gjuha e qetë e ndryshon bisedën më shumë se volumi.|«Më ndihmon të të kuptoj...»|«Kur ndodhi kjo, ndjeva...»|«Çfarë mund të bëjmë ndryshe?»',
@@ -50,13 +50,137 @@ const categories = [
 'Kufij me dashuri|Kufiri nuk largon njeriun. Ruan marrëdhënien nga hidhërimi.|Thuaj çfarë nuk pranon|Thuaj çfarë do në vend të saj|Qëndro i qetë kur të testohet']]
 ].map(([id,title,icon,desc,intro,symptoms,med,speech,practices])=>({id,title,icon,desc,intro,symptoms:symptoms.split('|'),med,speech,practices:practices.map(s=>s.split('|'))}));
 const meditations = [
-['frymemarrja-478','Frymëmarrja 4-7-8',3,'ANKTHI','Tre minuta që e zbresin trupin nga alarmi. Frymëmarrje e gjatë, mbajtje, lëshim i ngadaltë.','Frymëmarrje nga hunda|Mbaje|Lëshoje ngadalë'],
-['ankorimi-54321','Ankorimi 5-4-3-2-1',5,'ANKTHI','Kthim në të tashmen përmes pesë shqisave. I mirë kur mendja vrapon.','Ulu rehat. Lësho supet dhe mos e detyro veten të bësh asgjë tjetër.|Emërto pesë gjëra që sheh.|Vër re katër gjëra që dëgjon.|Prek tri gjëra rreth teje.|Vër re dy aroma dhe një shije.'],
-['vemendja-5','Pesë minuta vëmendje',5,'STRESI','Vëmendja nuk është të mos mendosh. Është të kthehesh, pa u zemëruar me veten.','Ulu me shpinën e drejtë, por jo të ngurtë. Duart mbi kofsha.|Vër re frymëmarrjen tënde.|Kur mendja largohet, kthehu ngadalë te fryma.|Qëndro këtu edhe pak.'],
-['qetesimi-para-gjumit','Qetësim para gjumit',6,'GJUMI','Një udhëtim i butë që i thotë trupit se dita ka mbaruar.','Shtrihu në shpinë. Lëre peshën e trupit të bjerë plotësisht në krevat.|Lësho supet dhe nofullën.|Vër re ajrin që hyn dhe del.|Nuk ke nevojë të bësh asgjë tjetër tani.'],
-['dhembshuria','Dhembshuria ndaj vetes',6,'VETËVLERËSIMI','Të flasësh me veten me të njëjtin butësi që do t’i flisje një miku.','Vendos një dorë mbi gjoks. Ndje ngrohtësinë e saj.|Vër re çfarë po ndjen pa e gjykuar.|Fol me veten me butësi.|Merr kohën tënde.'],
-['skanimi-trupit','Skanimi i trupit',8,'STRESI','Tetë minuta për të dëgjuar trupin, nga shputat te fytyra.','Shtrihu ose ulu rehat. Mbyll sytë nëse të vjen mirë.|Vër re shputat.|Lëvize vëmendjen te këmbët dhe legeni.|Vër re barkun, gjoksin dhe duart.|Lësho supet, qafën dhe fytyrën.']
-].map(([id,title,min,tag,desc,steps])=>({id,title,min,tag,desc,steps:steps.split('|')}));
+  {
+    "id": "ankorimi-54321",
+    "title": "Ankorimi 5-4-3-2-1",
+    "min": 5,
+    "tag": "ANKTHI",
+    "desc": "Një kthim i ngadaltë te shqisat, aty ku je tani.",
+    "steps": [
+      "Ulu si të vjen më lehtë. Lëri sytë hapur dhe ndiej ku mbështeten këmbët. Për pak çaste, lëre shikimin të endet nëpër dhomë.",
+      "Gjej pesë gjëra që mund t’i shohësh. Nisu nga diçka afër teje. Vër re ngjyrën, vijat dhe mënyrën si bie drita mbi të. Pastaj gjej katër të tjerat, me radhë.",
+      "Tani dëgjo. A dallon katër tinguj? Ndoshta njëri vjen nga larg, një tjetër nga brenda dhomës. Prit pak mes tyre. Edhe një tingull i vetëm mjafton.",
+      "Vër re tri vende ku trupi yt prek diçka. Ndoshta shputat në dysheme, shpina në karrige dhe pëllëmba mbi gjurin tënd. Ku ndien më shumë ngrohtësi?",
+      "Kalo te dy aroma. Mund të afrohesh pak te mënga e bluzës. Ndoshta ajri përreth ka një aromë tjetër. Nëse nuk dallon asgjë, lëre të jetë kështu.",
+      "Vër re një shije në gojë. Nëse ke ujë pranë, pi një gllënjkë ngadalë. Ndalo pak për të ndier freskinë që mbetet.",
+      "Tani lëri të gjitha shqisat të hapen bashkë. Shiko përsëri përreth. Zgjidh një hollësi që dëshiron ta marrësh me vete kur t’i kthehesh ditës."
+    ]
+  },
+  {
+    "id": "vemendja-5",
+    "title": "Pesë minuta vëmendje",
+    "min": 5,
+    "tag": "STRESI",
+    "desc": "Mëso të vësh re kur mendja largohet dhe të kthehesh me butësi.",
+    "steps": [
+      "Gjej një vend ku mund të rrish për pesë minuta. Mbështeti duart mbi kofshë. Lëre trupin të gjejë një pozicion që nuk kërkon shumë përpjekje.",
+      "Zgjidh një pikë ku duart prekin rrobat. Vër re si ndihet pëlhura nën gishtat e tu. Për pak, le të jetë kjo e gjithë bota jote.",
+      "Ndoshta mendja tashmë është diku tjetër. Kur ta vësh re, thuaj me vete, po mendoj. Pastaj kthehu te ajo pikë e vogël nën dorë.",
+      "Provo tani ta zgjerosh vëmendjen. Ndjej peshën e të dyja duarve. Dallo nëse njëra është pak më e ngrohtë se tjetra. Jepi kohë kësaj ndjesie.",
+      "Lëri tingujt të vijnë e të ikin. Nuk ke nevojë të gjesh burimin e tyre. Kur një tingull shuhet, vër re çfarë dëgjon më pas.",
+      "Për disa çaste, zgjidh vetë ku dëshiron ta mbash vëmendjen. Çdo herë që kthehesh, po e bën praktikën. Edhe nëse kthehesh shumë herë.",
+      "Lëvizi gishtat ngadalë. Ngrije shikimin dhe vër re çfarë ke përpara. Para se të ngrihesh, zgjidh një veprim të vogël që do ta bësh me vëmendje."
+    ]
+  },
+  {
+    "id": "qetesimi-para-gjumit",
+    "title": "Qetësim para gjumit",
+    "min": 6,
+    "tag": "GJUMI",
+    "desc": "Lëre ditën mënjanë dhe gjej një pozicion të rehatshëm për pushim.",
+    "steps": [
+      "Rregullo jastëkun dhe mbulesën ashtu si të pëlqen. Mund të shtrihesh në krah ose në shpinë. Nëse të zë gjumi gjatë këtyre fjalëve, mund t’i lësh të largohen.",
+      "Ndiej peshën e kokës mbi jastëk. Vër re sa pak duhet të bësh për ta mbajtur aty. Lëre jastëkun ta marrë këtë peshë.",
+      "Zbut pak ballin. Lër një hapësirë të vogël mes dhëmbëve. Gjuha mund të pushojë aty ku i vjen natyrshëm. Qëndro kështu për pak.",
+      "Kalo me vëmendje te supet. Shiko nëse mund t’i lësh të zhyten pak më thellë në dyshek. Vër re ngrohtësinë e mbulesës mbi krahë.",
+      "Nëse të kujtohet diçka për nesër, imagjino një fletore pranë shtratit. Shkruaje aty me mendje, mbylle ngadalë dhe lëre deri në mëngjes.",
+      "Tani ndiej si mbështeten këmbët. Ndoshta njëra shputë është më e freskët. Nuk ka nevojë ta ndryshosh. Thjesht vëre.",
+      "Për pak kohë do të ketë qetësi. Nëse mendimet kthehen, mund të kthehesh edhe ti te ndjesia e jastëkut pranë faqes.",
+      "Këtu mbarojnë fjalët e mia. Ti mund të rrish pikërisht kështu. Edhe nëse gjumi ende nuk ka ardhur, kjo kohë është e jotja për të pushuar. Natën e mirë."
+    ]
+  },
+  {
+    "id": "dhembshuria",
+    "title": "Dhembshuria ndaj vetes",
+    "min": 6,
+    "tag": "VETËVLERËSIMI",
+    "desc": "Një bisedë e butë me veten në një ditë të vështirë.",
+    "steps": [
+      "Ulu rehat. Nëse të pëlqen, vendos një dorë mbi gjoks. Ose mbaji të dyja duart në prehër. Ndiej ngrohtësinë që krijohet aty.",
+      "Kujto një moment të vogël të ditës kur diçka nuk shkoi siç doje. Zgjidh diçka që mund ta mbash lehtë në mendje. Mund edhe ta lësh këtë pjesë të kalojë.",
+      "Vër re si i flet vetes kur e kujton atë çast. Dëgjo tonin. A është i nxituar, i ftohtë, apo i lodhur? Për tani, vetëm dëgjoje.",
+      "Përfytyro sikur një mik i dashur të kishte treguar të njëjtën gjë. Si do të uleshe pranë tij? Cilat do të ishin fjalët e para që do t’i thoshe?",
+      "Lëre një fjali të vijë vetë. Ndoshta, e di që ishte e vështirë. Ose, ke kohë për të mësuar. Zgjidh fjalët që të duken të sinqerta.",
+      "Thuaja tani atë fjali vetes me të njëjtin ton. Nëse të duket e çuditshme, provo vetëm dy fjalë. Jam këtu. Lëri të qëndrojnë pak.",
+      "Kthehu te duart. Pyete veten çfarë do të ishte një gjest i vogël kujdesi sot. Prit për një përgjigje të thjeshtë, edhe nëse nuk vjen menjëherë.",
+      "Shiko përreth dhe lëvizi supet. Merre me vete atë fjali të vogël. Mund t’i kthehesh kur të kesh nevojë, me zërin tënd."
+    ]
+  },
+  {
+    "id": "skanimi-trupit",
+    "title": "Skanimi i trupit",
+    "min": 8,
+    "tag": "STRESI",
+    "desc": "Një udhëtim i qetë nga shputat deri te fytyra.",
+    "steps": [
+      "Ulu ose shtrihu rehat. Mund t’i mbyllësh sytë, ose ta mbash shikimin në një pikë të qetë. Në çdo çast mund ta ndryshosh pozicionin ose të kalosh një pjesë të trupit.",
+      "Fillo te gishtat e këmbës së majtë. Vër re hapësirën mes tyre. Kalo te thembra, pastaj te shputa e djathtë. Ndoshta ndien presion ose ngrohtësi. Edhe mungesa e një ndjesie është në rregull.",
+      "Ndiq me mendje vijën nga kyçet e këmbëve deri te gjunjët. A ka ndonjë ndryshim mes dy anëve? Lëre vëmendjen të pushojë pak aty.",
+      "Tani kalo te kofshët dhe legeni. Dallo vendin ku pesha e trupit takohet me sipërfaqen poshtë teje. Jepi vetes leje të mbështetesh plotësisht.",
+      "Vër re pjesën e poshtme të shpinës. Ndiq ngadalë shpinën deri te shpatullat. A ka vende që prekin mbështetësen dhe vende ku mbetet pak hapësirë?",
+      "Kthehu te pjesa e përparme e trupit. Ndiej si lëviz pëlhura mbi bark dhe mbi gjoks. Nëse kjo nuk është e rehatshme, kthehu te shputat.",
+      "Sille vëmendjen te majat e gishtave të duarve. Kalo ngadalë nëpër pëllëmbë, kyçe, bërryla dhe krahë. Vër re ku përfundon pesha e secilës dorë.",
+      "Ndiej qafën dhe vendin ku koka mbështetet mbi të. Lëre nofullën të zbutet pak. Vër re faqet, qepallat dhe hapësirën mes vetullave.",
+      "Tani përfshije të gjithë trupin në një vështrim të vetëm. Nga shputat deri te maja e kokës. Qëndro për disa çaste me këtë ndjesi të tërësisë.",
+      "Dëgjo përsëri dhomën. Lëvizi duart dhe këmbët. Nëse sytë janë të mbyllur, hapi kur të jesh gati. Jepi trupit pak kohë para se të lëvizësh më tej."
+    ]
+  },
+  {
+    "id": "bregu",
+    "title": "Në breg të liqenit",
+    "min": 5,
+    "tag": "PËRFYTYRIM",
+    "desc": "Ndiq një shteg imagjinar deri te uji dhe pusho në breg.",
+    "steps": [
+      "Gjej një pozicion të rehatshëm. Ndiej tokën nën këmbë. Do të bëjmë një shëtitje të shkurtër me mendje. Nëse nuk të vijnë pamje, mjafton të dëgjosh fjalët.",
+      "Përfytyro një shteg që kalon mes pemëve. Drita bie në copa të vogla mbi tokë. Zgjidh vetë stinën dhe orën e ditës që të pëlqen më shumë.",
+      "Ec ngadalë përgjatë shtegut. Nën këmbë ka gjethe ose gurë të vegjël. Çfarë tingulli bëjnë hapat e tu? Dëgjoji për pak.",
+      "Mes degëve fillon të duket një liqen. Afrohu aq sa dëshiron. Gjej një vend të këndshëm në breg ku mund të ulesh e të shikosh ujin.",
+      "Një puhizë e lehtë krijon valë të vogla. Ndiq njërën me sy deri sa të arrijë në breg. Pastaj lëre shikimin të pushojë atje ku uji takohet me qiellin.",
+      "Zgjidh një hollësi nga ky vend. Ndoshta ngjyrën e ujit, ndoshta hijen e një dege. Qëndro edhe pak me të, pa nxituar të largohesh.",
+      "Ndiej përsëri këmbët dhe dëgjo tingujt e dhomës. Hapi sytë në ritmin tënd. Shiko nëse gjen rreth teje një ngjyrë që të kujton liqenin."
+    ]
+  },
+  {
+    "id": "mendimet",
+    "title": "Gjethe mbi ujë",
+    "min": 4,
+    "tag": "MENDIMET",
+    "desc": "Vëzhgo një mendim pa u ndier i detyruar ta ndjekësh.",
+    "steps": [
+      "Ulu diku ku mund të rrish për pak minuta. Mbështete shpinën dhe lëri duart të pushojnë. Vër re çfarë po kalon në mendje pikërisht tani.",
+      "Përfytyro një përrua të vogël. Uji ecën ngadalë dhe herë pas here një gjethe kalon para teje. Zgjidh një vend në breg nga ku mund ta shohësh.",
+      "Kur të vijë një mendim, vendose me imagjinatë mbi një gjethe. Mund të jetë një fjalë, një kujtim apo një plan. Shiko si e merr uji me vete.",
+      "Nëse një gjethe ndalet pranë një guri, lëre aty. Nuk ke pse ta shtysh. Mund të shohësh edhe pjesën tjetër të përroit ndërsa ajo qëndron aty.",
+      "Ndoshta e ke humbur pamjen e ujit dhe je futur në një histori. Kur ta vësh re, kthehu te bregu. Fillo përsëri me mendimin e radhës.",
+      "Lëre tani përroin të largohet nga imagjinata. Ndiej duart aty ku i ke vendosur. Vër re një tingull pranë teje dhe kthehu ngadalë në dhomë."
+    ]
+  },
+  {
+    "id": "mengjesi",
+    "title": "Një fillim i qetë",
+    "min": 3,
+    "tag": "MËNGJESI",
+    "desc": "Zgjidh si dëshiron t’i afrohesh ditës së sotme.",
+    "steps": [
+      "Para se të fillosh me planet e ditës, gjej një vend ku mund të ulesh. Shiko si bie drita mbi një send pranë teje. Ndiq ngadalë kufirin mes dritës dhe hijes.",
+      "Ndiej këmbët në dysheme. Pyete veten si je zgjuar sot. Mund të përgjigjesh me një fjalë të vetme. Jepi pak vend asaj fjale.",
+      "Mendo për një çast të zakonshëm që të pret sot. Ndoshta do të hapësh derën, do të përgatitësh kafen ose do të përshëndesësh dikë. Zgjidh vetëm një çast.",
+      "Si do të doje të ishe në atë moment? Me durim, me kureshtje, apo me pak më shumë butësi? Përfytyro si do të dukej kjo në një gjest të vogël.",
+      "Lëvizi duart dhe shiko përsëri dritën. Kur të vijë çasti që zgjodhe, kujtoje atë gjest. Për tani, fillo me hapin e parë të ditës."
+    ]
+  }
+];
 const speeches = [
 ['ti-nuk-je-vetem','Ti nuk je vetëm','LIDHJA',3,'Për ditët kur ndjen se askush nuk e kupton se çfarë po mban.',`Ka ditë kur dhimbja është e qetë. Nuk qan, nuk bërtet — thjesht rri aty, si një peshë e njohur mbi gjoks. Dhe në ato ditë më e vështira nuk është dhimbja. Është mendimi se je i vetmi që e ndjen kështu.
 

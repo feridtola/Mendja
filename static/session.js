@@ -1,0 +1,136 @@
+'use strict';
+const breaths=[
+ {id:'frymemarrja-478',title:'Frymëmarrja 4-7-8',times:[4,7,8],cycles:4},
+ {id:'ritmi',title:'Ritëm i barabartë',times:[4,0,4],cycles:12},
+ {id:'mbremje',title:'Frymëmarrja në shtrat',times:[3,0,5],cycles:15}
+];
+let ctx,keys,beat,phrase=0,nextNote=0,session=null;
+const el=id=>document.getElementById(id);
+function unlock(){
+ if(!ctx){
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  keys=ctx.createGain();keys.gain.value=0;keys.connect(ctx.destination);
+ }
+ return ctx.resume();
+}
+// Original slow piano miniature. Each partial decays separately after the hammer attack.
+const bars=[[41,53,60,67,69,65],[45,52,60,64,71,67],[38,50,57,65,64,60],[43,53,59,62,69,65],
+ [48,55,64,67,72,71],[40,52,59,64,67,62],[46,53,62,65,69,67],[43,50,59,65,64,62]];
+function pianoNote(midi,t,velocity){
+ const hz=440*2**((midi-69)/12);
+ for(const [multiple,level,decay] of [[1,1,4.6],[1.002,.32,3.8],[2.001,.35,2.1],[3.005,.13,1.3],[4.01,.05,.6]]){
+  const tone=ctx.createOscillator(),amp=ctx.createGain();
+  tone.frequency.value=hz*multiple;
+  amp.gain.setValueAtTime(0,t);
+  amp.gain.linearRampToValueAtTime(velocity*level,t+.014);
+  amp.gain.exponentialRampToValueAtTime(.00001,t+decay);
+  tone.connect(amp);amp.connect(keys);tone.start(t);tone.stop(t+decay+.01);
+ }
+}
+function score(){
+ nextNote=Math.max(nextNote,ctx.currentTime+.015);
+ while(nextNote<ctx.currentTime+.45){
+  const i=phrase%6,bar=bars[Math.floor(phrase/6)%bars.length];
+  pianoNote(bar[i],nextNote,i===0?.34:i===4?.23:.16);
+  nextNote+=[1.11,.57,.55,1.13,.56,.58][i];phrase++;
+ }
+}
+function accompaniment(on){
+ if(!ctx)return;
+ clearInterval(beat);
+ const enabled=music&&on;
+ keys.gain.setTargetAtTime(enabled?.064:0,ctx.currentTime,.11);
+ if(enabled){score();beat=setInterval(score,200)}
+}
+function switchMusic(b){
+ music=!music;b.setAttribute('aria-pressed',String(music));
+ if(music)unlock().catch(()=>toast('Prek përsëri për muzikën.'));
+ accompaniment(Boolean(session?.playing||remoteAudio&&!remoteAudio.paused));
+}
+function breathCard(){
+ return '<a href="/frymemarrja" class="card"><span class="badge-icon">'+icon('wind')+'</span><h3>Frymëmarrja</h3><p>Tre ushtrime me ritëm të udhëhequr.</p><div class="more">3 ushtrime '+arrow()+'</div></a>';
+}
+function breathList(){
+ shell(heading('Praktikë me ritëm','Frymëmarrja','Zgjidh një ritëm të rehatshëm. Nëse ndien parehati, ndalo dhe merr frymë si zakonisht.')+breaths.map(m=>'<a class="card rowcard" href="/frymemarrja/'+m.id+'"><span class="duration">'+icon('wind')+'</span><div><h2>'+m.title+'</h2><p>'+m.times.filter(Boolean).join(' · ')+' sekonda · '+m.cycles+' cikle</p></div>'+arrow()+'</a>').join(''),'/kategorite','Frymëmarrja');
+}
+function disposeSession(){
+ if(session){
+  session.controller.abort();session.source?.stop();session=null;
+ }
+ accompaniment(false);
+}
+function showSession(m){
+ const breathing=!!m.times;
+ const total=breathing?m.cycles*m.times.reduce((a,b)=>a+b):m.min*60;
+ const link=breathing?'/frymemarrja':'/meditimi';
+ shell(back(link,breathing?'Frymëmarrja':'Meditimet')+'<section class="player"><h1>'+m.title+'</h1><p class="desc">'+(breathing?'Ndiq ritmin vetëm nëse të vjen rehat. Mund të ndalosh kur të duash.':m.desc)+'</p><div class="orb"><div class="orb-inner"><strong id="count"></strong><span id="unit"></span></div></div><div class="progress"><div id="progress"></div></div><p class="player-label" id="step"></p><div class="actions">'+(breathing?'':voiceSwitch())+btn('Fillo','run','play','primary')+btn('Nga fillimi','restart','reset')+'</div><p id="guide-status" role="status" class="muted"></p></section>',breathing?'/kategorite':link,m.title);
+ const s=session={m,total,elapsed:0,playing:false,index:-1,controller:new AbortController(),clips:new Map()};
+ draw(s);timer=setInterval(()=>tick(s),150);
+}
+function draw(s){
+ const m=s.m,left=Math.ceil(s.total-s.elapsed);
+ el('progress').style.width=100*s.elapsed/s.total+'%';
+ el('count').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+ el('unit').textContent='KOHA';
+ if(s.elapsed>=s.total){el('step').textContent='Praktika përfundoi.';return}
+ if(m.times){
+  const [a,b,c]=m.times,t=Math.floor(s.elapsed)%(a+b+c);
+  el('count').textContent=t<a?a-t:t<a+b?a+b-t:a+b+c-t;
+  el('unit').textContent='SEKONDA';
+  el('step').textContent=t<a?'Merr frymë':t<a+b?'Mbaje':'Nxirre ngadalë';
+ }else el('step').textContent=m.steps[Math.max(0,s.index)];
+}
+function clip(s,i){
+ if(!s.clips.has(i))s.clips.set(i,(async()=>{
+  try{
+   const signal=s.controller.signal;
+   const res=await fetch('/api/audio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'meditimi',item:s.m.id+'-'+i,voice:currentVoice}),signal});
+   const data=await res.json();
+   if(!res.ok)throw Error(data.error||'ElevenLabs: '+res.status);
+   if(!/^\/api\/audio\/files\/[a-f0-9]{64}\.mp3$/.test(data.url))throw Error('Adresa e audios nuk është e vlefshme.');
+   const audio=await fetch(data.url,{signal});
+   if(!audio.ok)throw Error('Audio HTTP '+audio.status);
+   return await ctx.decodeAudioData(await audio.arrayBuffer());
+  }catch(e){return {error:e.message||'Audioja nuk mund të lexohet.'}}
+ })());
+ return s.clips.get(i);
+}
+function runLabel(label,ic){document.querySelector('[data-action="run"]').innerHTML=icon(ic)+' '+label}
+async function advance(s,i){
+ s.loading=true;el('guide-status').textContent='Po përgatitet zëri…';
+ const buf=await clip(s,i);
+ if(session!==s)return;
+ s.loading=false;
+ if(buf.error){
+  s.clips.delete(i);s.playing=false;accompaniment(false);
+  el('guide-status').textContent=buf.error;runLabel('Provo përsëri','play');return;
+ }
+ if(!s.playing)return;
+ s.index=i;s.last=ctx.currentTime;draw(s);
+ const src=s.source=ctx.createBufferSource();src.buffer=buf;
+ src.connect(ctx.destination);src.start();
+ el('guide-status').textContent=(currentVoice==='Grua'?'Lauren':'Roger')+' · '+(i+1)+' / '+s.m.steps.length;
+ src.onended=()=>{if(session===s&&s.source===src){s.source=null;el('guide-status').textContent='Pak kohë në qetësi…'}};
+ if(i+1<s.m.steps.length)clip(s,i+1);
+}
+function tick(s){
+ if(session!==s||!s.playing||s.loading)return;
+ const now=ctx.currentTime;
+ s.elapsed=Math.min(s.total,s.elapsed+Math.max(0,now-s.last));s.last=now;
+ if(!s.m.times&&!s.source&&s.index+1<s.m.steps.length&&s.elapsed>=(s.index+1)*s.total/s.m.steps.length){advance(s,s.index+1);return}
+ if(s.elapsed>=s.total&&!s.source){s.playing=false;accompaniment(false);runLabel('Përsërit','play');el('guide-status').textContent=''}
+ draw(s);
+}
+async function runSession(){
+ let s=session;if(!s)return;
+ if(s.playing){s.playing=false;runLabel('Vazhdo','play');await ctx.suspend();return}
+ if(s.elapsed>=s.total){restartSession();s=session}
+ try{
+  await unlock();if(session!==s)return;
+  s.playing=true;s.last=ctx.currentTime;runLabel('Pauzë','pause');
+  accompaniment(!s.m.times);tick(s);
+ }catch(e){el('guide-status').textContent='Nuk u nis audioja. '+e.message}
+}
+function restartSession(){
+ const m=session.m;clearInterval(timer);disposeSession();showSession(m);
+}

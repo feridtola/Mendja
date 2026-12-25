@@ -6,7 +6,6 @@ import re
 import threading
 from pathlib import Path
 from urllib.request import Request, urlopen
-from urllib.parse import urlencode
 from urllib.error import HTTPError, URLError
 
 ROOT = Path(__file__).resolve().parent
@@ -19,34 +18,12 @@ class TTSError(Exception):
         super().__init__(message)
         self.status=status
 
-def find_voice(key,name):
-    matches={}
-    token=None
-    for _ in range(10):
-        params={"search":name,"page_size":100}
-        if token: params["next_page_token"]=token
-        request=Request("https://api.elevenlabs.io/v2/voices?"+urlencode(params),headers={"xi-api-key":key,"Accept":"application/json"})
-        try:
-            with urlopen(request,timeout=30) as response:
-                result=json.loads(response.read(4*1024*1024))
-        except (HTTPError,URLError,TimeoutError,OSError,ValueError):
-            raise TTSError(502,"ElevenLabs: kontrollo API key dhe lejen Voices Read.") from None
-        for v in result.get("voices",[]):
-            if v.get("name","").casefold()==name.casefold():
-                matches[v["voice_id"]]=v
-        token=result.get("next_page_token")
-        if not result.get("has_more") or not token: break
-    if len(matches)!=1:
-        raise TTSError(503,"Zëri "+name+" nuk u gjet në mënyrë unike. Vendos Voice ID në konfigurim.")
-    return next(iter(matches))
-
 def config(voice):
     key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
     voice_id = os.environ.get("ELEVENLABS_VOICE_FEMALE" if voice == "Grua" else "ELEVENLABS_VOICE_MALE", "DODLEQrClDo8wCz460ld" if voice == "Grua" else "CwhRBWXzGAHq8TQ4Fs17").strip()
     model = os.environ.get("ELEVENLABS_MODEL", "eleven_v3").strip()
-    if not key:
-        raise TTSError(503, "ElevenLabs nuk është konfiguruar.")
-    if not voice_id: voice_id=find_voice(key,"Lauren" if voice=="Grua" else "Roger")
+
+    if not voice_id: voice_id="DODLEQrClDo8wCz460ld" if voice=="Grua" else "CwhRBWXzGAHq8TQ4Fs17"
     if not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", voice_id) or not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", model):
         raise TTSError(503, "Konfigurimi i ElevenLabs është i pavlefshëm.")
     return key,voice_id,model
@@ -68,6 +45,8 @@ def prepare_audio(kind, item, voice):
     # No diary data, mood data, name, or arbitrary text leaves the server.
     # Albanian is not officially listed as supported: omit language_code for an experimental test.
     payload={"text":text,"model_id":model}
+    if kind=="meditimi":
+        payload["voice_settings"]={"speed":0.92,"stability":0.5,"similarity_boost":0.75}
     body=json.dumps(payload,ensure_ascii=False).encode("utf-8")
     digest=hashlib.sha256(voice_id.encode()+b"\0"+body).hexdigest()
     directory=cache_directory()
@@ -75,6 +54,8 @@ def prepare_audio(kind, item, voice):
     with LOCK:
         if file.is_file() and 0<file.stat().st_size<=MAX_AUDIO:
             return file
+        if not key:
+            raise TTSError(503,"Vendos ELEVENLABS_API_KEY dhe rinis serverin.")
         request=Request(f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}?output_format=mp3_44100_128",
             data=body,headers={"xi-api-key":key,"Content-Type":"application/json","Accept":"audio/mpeg"},method="POST")
         try:
@@ -83,6 +64,7 @@ def prepare_audio(kind, item, voice):
                     raise TTSError(502,"ElevenLabs nuk ktheu audio.")
                 audio=response.read(MAX_AUDIO+1)
         except HTTPError as error:
+            if error.code==404: raise TTSError(502,"Zëri nuk është i disponueshëm. Kontrollo Voice ID.") from None
             if error.code in (401,403): raise TTSError(502,"Kontrollo API key dhe lejet e ElevenLabs.") from None
             if error.code==429: raise TTSError(429,"Kufiri i ElevenLabs është arritur. Provo më vonë.") from None
             if error.code in (400,422): raise TTSError(502,"ElevenLabs nuk pranoi tekstin, modelin ose zërin.") from None
