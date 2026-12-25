@@ -125,6 +125,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 path=prepare_audio(data["kind"],data["item"],data["voice"])
             except TTSError as e:
+                print(str(e), flush=True)
                 return self.reply(e.status,{"error":str(e)})
             return self.reply(200,{"url":"/api/audio/files/"+path.name,"bytes":path.stat().st_size})
         if p in ("/api/login","/api/register"):

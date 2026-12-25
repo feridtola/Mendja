@@ -18,6 +18,32 @@ class TTSError(Exception):
         super().__init__(message)
         self.status=status
 
+def provider_error(error, key):
+    """Expose the provider's reason without echoing credentials or request bodies."""
+    try:
+        body = json.loads(error.read(16384))
+    except (ValueError, OSError):
+        body = {}
+    detail = body.get("detail", body) if isinstance(body, dict) else {}
+    if isinstance(detail, list):
+        detail = detail[0] if detail else {}
+    if isinstance(detail, str):
+        detail = {"message": detail}
+    if not isinstance(detail, dict):
+        detail = {}
+    code = detail.get("status") or detail.get("code") or detail.get("type")
+    message = detail.get("message") or detail.get("msg")
+    loc = detail.get("loc")
+    if isinstance(loc, list):
+        loc = ".".join(str(k) for k in loc if isinstance(k, (str, int)))
+    parts = [v for v in (code, loc, message) if isinstance(v, str) and v]
+    reason = " · ".join(parts) or "Kërkesa për audio dështoi."
+    if key:
+        reason = reason.replace(key, "[redacted]")
+    reason = re.sub(r"(?i)(?:sk_|[a-f0-9]{32})[a-z0-9_-]*", "[redacted]", reason)
+    reason = " ".join(reason.split())[:350]
+    return TTSError(429 if error.code == 429 else 502, f"ElevenLabs HTTP {error.code}: {reason}")
+
 def config(voice):
     key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
     voice_id = os.environ.get("ELEVENLABS_VOICE_FEMALE" if voice == "Grua" else "ELEVENLABS_VOICE_MALE", "DODLEQrClDo8wCz460ld" if voice == "Grua" else "CwhRBWXzGAHq8TQ4Fs17").strip()
@@ -45,15 +71,21 @@ def prepare_audio(kind, item, voice):
     # No diary data, mood data, name, or arbitrary text leaves the server.
     # Albanian is not officially listed as supported: omit language_code for an experimental test.
     payload={"text":text,"model_id":model}
-    if kind=="meditimi":
-        payload["voice_settings"]={"speed":0.92,"stability":0.5,"similarity_boost":0.75}
     body=json.dumps(payload,ensure_ascii=False).encode("utf-8")
-    digest=hashlib.sha256(voice_id.encode()+b"\0"+body).hexdigest()
     directory=cache_directory()
-    file=directory/(digest+".mp3")
+    def cache_path(data):
+        digest=hashlib.sha256(voice_id.encode()+b"\0"+data).hexdigest()
+        return directory/(digest+".mp3")
+    file=cache_path(body)
+    candidates=[file]
+    if kind=="meditimi":
+        # Reuse already paid-for clips from the previous voice settings.
+        old=dict(payload,voice_settings={"speed":0.92,"stability":0.5,"similarity_boost":0.75})
+        candidates.append(cache_path(json.dumps(old,ensure_ascii=False).encode("utf-8")))
     with LOCK:
-        if file.is_file() and 0<file.stat().st_size<=MAX_AUDIO:
-            return file
+        for candidate in candidates:
+            if cached_audio(candidate.name):
+                return candidate
         if not key:
             raise TTSError(503,"Vendos ELEVENLABS_API_KEY dhe rinis serverin.")
         request=Request(f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}?output_format=mp3_44100_128",
@@ -64,11 +96,7 @@ def prepare_audio(kind, item, voice):
                     raise TTSError(502,"ElevenLabs nuk ktheu audio.")
                 audio=response.read(MAX_AUDIO+1)
         except HTTPError as error:
-            if error.code==404: raise TTSError(502,"Zëri nuk është i disponueshëm. Kontrollo Voice ID.") from None
-            if error.code in (401,403): raise TTSError(502,"Kontrollo API key dhe lejet e ElevenLabs.") from None
-            if error.code==429: raise TTSError(429,"Kufiri i ElevenLabs është arritur. Provo më vonë.") from None
-            if error.code in (400,422): raise TTSError(502,"ElevenLabs nuk pranoi tekstin, modelin ose zërin.") from None
-            raise TTSError(502,"ElevenLabs nuk mundi të krijojë audion.") from None
+            raise provider_error(error,key) from None
         except (URLError,TimeoutError,OSError):
             raise TTSError(502,"Lidhja me ElevenLabs dështoi.") from None
         if not audio or len(audio)>MAX_AUDIO:
