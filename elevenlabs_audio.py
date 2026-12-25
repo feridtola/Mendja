@@ -70,22 +70,16 @@ def prepare_audio(kind, item, voice):
     key,voice_id,model=config(voice)
     # No diary data, mood data, name, or arbitrary text leaves the server.
     # Albanian is not officially listed as supported: omit language_code for an experimental test.
-    payload={"text":text,"model_id":model}
+    payload={"text":text,"model_id":model,"voice_settings":{"speed":0.94}}
     body=json.dumps(payload,ensure_ascii=False).encode("utf-8")
     directory=cache_directory()
     def cache_path(data):
         digest=hashlib.sha256(voice_id.encode()+b"\0"+data).hexdigest()
         return directory/(digest+".mp3")
     file=cache_path(body)
-    candidates=[file]
-    if kind=="meditimi" and model=="eleven_v3":
-        # Reuse already paid-for clips from the previous voice settings.
-        old=dict(payload,voice_settings={"speed":0.92,"stability":0.5,"similarity_boost":0.75})
-        candidates.append(cache_path(json.dumps(old,ensure_ascii=False).encode("utf-8")))
     with LOCK:
-        for candidate in candidates:
-            if cached_audio(candidate.name):
-                return candidate
+        if cached_audio(file.name):
+            return file
         if not key:
             raise TTSError(503,"Vendos ELEVENLABS_API_KEY dhe rinis serverin.")
         request=Request(f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}?output_format=mp3_44100_128",

@@ -1,54 +1,367 @@
 const categories = [
-['ankthi','Ankthi','wind','Kur trupi ndez alarmin edhe pa rrezik të vërtetë.','Ankthi është një sistem alarmi që punon shumë mirë — ndonjëherë shumë shpejt. Zemra shpejtohet, gjoksi shtrëngohet, mendimet vrapojnë drejt skenarit më të keq. Kjo nuk do të thotë se je i dobët: do të thotë se trupi yt po përpiqet të të mbrojë. Praktikat më poshtë e ndihmojnë trupin të zbresë nga alarmi, pa e detyruar veten të «mendojë pozitivisht».','Zemër e shpejtë pa shkak të qartë|Tension në gjoks ose në fyt|Mendime që vrapojnë drejt më të keqes|Vështirësi për t’u përqendruar|Nevoja për të kontrolluar gjithçka','ankorimi-54321','kur-dita-eshte-e-rende',[
-
-'Ankorimi 5-4-3-2-1|Kur mendja shkon në të ardhmen, ktheje në të tashmen përmes shqisave.|Emërto 5 gjëra që sheh|4 gjëra që dëgjon|3 gjëra që prek|2 gjëra që nuhat|1 gjë që shijon',
-'Shtyje shqetësimin, mos e ushqe|Shqetësimi rritet kur e mendon pa pushim. Caki një kohë të vetme për të, dhe kthehu te dita.|Shkruaje shqetësimin në një rresht|Cakto 15 minuta sot vetëm për ta menduar|Deri atëherë, kthehu te ajo që ke përpara',
-'Nda mendimin nga fakti|Ankthi flet me fjali të sigurta: «do të shkojë keq». Prova e bën atë më të vogël.|Shkruaj mendimin ashtu siç të vjen|Shkruaj provat që e mbështesin|Shkruaj provat kundër|Shkruaj një version më të saktë të tij',
-'Ule kafeinën dhe lajmet|Kafeina dhe lajmet e shpejta ushqejnë të njëjtin alarm. Pak më pak prej tyre, shumë më shumë qetësi.|Kafeja e fundit para orës 14:00|Një orë pa lajme para gjumit|Zëvendëso skrollimin me 10 minuta jashtë',
-'Lëvizje e shkurtër|Ankthi është energji e mbajtur brenda. Lëvizja e shkarkon atë pa fjalë.|5 minuta ecje të shpejtë|Ose 20 mbledhje trupore|Vër re çfarë ndryshoi në gjoks']],
-['stresi','Stresi','waves','Kur detyrat janë më shumë se energjia që ke.','Stresi nuk është armik: ai të ndihmon të përfundosh gjëra të rëndësishme. Bëhet problem kur nuk ndalet kurrë. Këtu nuk të kërkohet të bësh më shumë — përkundrazi, të heqësh peshën e panevojshme që mban pa e vënë re.','Muskuj të tensionuar në qafë dhe supe|Ndjenja se nuk arrin kurrë|Prekje e shkurtër, gjumë i lehtë|Harresa e gjërave të thjeshta|Dëshira për t’u fshehur nga të gjithë','vemendja-5','hapi-i-vogel',[
-'Zgjidh një gjë, jo dhjetë|Lista e gjatë e rrit stresin. Një gjë e kryer e ul atë.|Shkruaj të gjitha detyrat|Rretho vetëm një për sot|Kur ta kryesh, rretho të radhës',
-'Mikro-pushimi çdo 90 minuta|Vëmendja nuk është e pafund. Pushimet e vogla e mbajnë atë të freskët.|Ngrihu dhe ec 3 minuta|Shiko larg ekranit, në dritë natyrore|Pi ujë para se të kthehesh',
-'Kufijtë: një «jo» e sjellshme|Çdo «po» e panevojshme është një «jo» për diçka që të duhet vërtet.|«Faleminderit që më mendove. Këtë javë nuk arrij.»|Mos e shpjego më shumë se një fjali|Mos e rihap: vendimi qëndron',
-'Rendit sipas energjisë, jo orës|Puna e vështirë kërkon energji, jo vetëm kohë.|Vër re kur je më i qartë gjatë ditës|Vendos detyrën më të rëndë atje|Lëri email-et për orët e ulëta',
-'Shkarko kokën në letër|Mendja mban gjithçka derisa t’i japësh një vend tjetër.|5 minuta shkrim pa ndalesë|Pa e rregulluar, pa e lexuar|Mbyll fletoren dhe vazhdo ditën']],
-['depresioni','Humori i ulët','rain','Kur gjërat që të pëlqenin nuk të thonë më asgjë.','Kur humori bie, motivimi largohet i pari. Pritja e motivimit është gracka: ai kthehet pas veprimit, jo para tij. Këtu do të gjesh hapa aq të vegjël sa nuk kërkojnë besim — vetëm lëvizje. Dhe një kujtesë: kjo është hapësirë mbështetjeje, jo zëvendësim i ndihmës profesionale.','Humbje interesi për gjëra që të pëlqenin|Lodhje që nuk shkon me gjumin|Ndjenja e fajit ose e pavlerësisë|Vështirësi për të ngrënë ose për të fjetur|Tërheqje nga njerëzit','dhembshuria','ti-nuk-je-vetem',[
-'Hapi më i vogël i mundshëm|Nëse detyra të duket e madhe, zvogëloje derisa të duket qesharake. Pastaj bëje vetëm atë.|«Bëj dush» → «Ngrihu» → «Shko te dera e banjos»|Bëj vetëm hapin e parë|Nuk ke nevojë ta bësh të gjithë',
-'Plani i tre gjërave|Aktivizimi i sjelljes: veprimi i vogël e ndryshon humorin më shumë se pritja.|Zgjidh 3 veprime të vogla për sot|Një për trupin (uji, ushqimi, lëvizja)|Një për lidhjen (një mesazh)|Një për kuptimin (diçka e vogël që të pëlqen)',
-'Dritë në mëngjes|Drita e ditës rregullon ritmin e trupit dhe ndihmon humorin.|10 minuta jashtë brenda një ore pas zgjimit|Pa syze dielli, nëse mundesh|Edhe ditë me re funksionon',
-'Kontakt i planifikuar|Tërheqja duket si mbrojtje, por e rëndon humori. Një kontakt i vogël mjafton.|Zgjidh një person|Dërgo një mesazh prej një rreshti|Nuk duhet të flasësh për gjithçka',
-'Kujdes me zërin e brendshëm|Depresioni flet me zë gjyqtari. Nuk është i vërtetë vetëm se është i zëshëm.|Shkruaj mendimin më të rëndë të ditës|Pyet: a do t’i thosha këtë një miku?|Shkruaj çfarë do t’i thoshe atij']],
-['gjumi','Gjumi','moon','Nata e qetë fillon shumë përpara se të shtrihesh.','Gjumi nuk urdhërohet — ftohet. Sa më shumë ta ndjekësh, aq më shumë largohet. Këto praktika nuk të detyrojnë të flesh; ato i krijojnë trupit kushtet që gjumi të vijë vetë.','Të duhen më shumë se 30 minuta për të fjetur|Zgjohesh natën dhe mendon pa pushim|Përdorueshmëri e telefonit në shtrat|Lodhje edhe pas 8 orësh|Fundjava që prish gjithë javën','qetesimi-para-gjumit','vlera-e-pushimit',[
-'E njëjta orë, edhe fundjavë|Trupi e do ritmin. Diferenca më e madhe se një orë e ngatërron atë për ditë.|Zgjidh një orë zgjimi realiste|Mbaje edhe të shtunën|Ora e gjumit vjen vetë nga lodhja',
-'Një orë pa ekran|Drita e telefonit i thotë trurit se është mesditë.|Cakto një orë alarm për t’u shkëputur|Lëre telefonin jashtë krevatit|Lexo diçka letër ose dëgjo audio të qetë',
-'Dhoma e ftohtë dhe e errët|Trupi fle më mirë kur bie temperatura dhe errësira është e plotë.|Ajros dhomën para gjumit|Errëso dritat artificiale|Vishni më lehtë sesa mendon',
-'Nëse nuk fle në 20 minuta, ngrihu|Krevati duhet të lidhet me gjumin, jo me mundimin.|Dil në një dhomë tjetër me dritë të dobët|Bëj diçka të mërzitshme 15 minuta|Kthehu kur të vijë gjumi']],
-
-['vetevleresimi','Vetëvlerësimi','heart','Të flasësh me veten si me dikë që do.','Vetëvlerësimi nuk është të mendosh se je perfekt. Është të mos e kthesh çdo gabim në provë kundër vetes. Zëri i brendshëm mësohet — dhe mund të rimësohet.','Kritika e ashpër për gabime të vogla|Vështirësi për të pranuar komplimente|Krahasim i vazhdueshëm me të tjerët|Ndjenja se duhet të meritojsh pushimin|Fshehja e asaj që nuk të del','dhembshuria','neser-nuk-eshte-sot',[
-'Flit me veten si me një mik|Nuk të kërkohet të bësh komplimente. Vetëm të njëjtin ton që do të përdorje me dikë që e do.|Vër re fjalinë e ashpër që i thua vetes|Pyet: çfarë do t’i thosha një miku në këtë situatë?|Thuaje me zë të ulët për veten',
-'Tri gjëra që i bëre mirë|Mendja mban gabimet dhe harron përpjekjet. Kjo e rregullon bilancin.|Në mbrëmje shkruaj 3 gjëra|Nuk duhet të jenë të mëdha|«U ngrita» është e vlefshme',
-'Nda kritikën nga e vërteta|Kritika e brendshme përdor fjalë absolute: gjithmonë, kurrë, të gjithë.|Nënvizo fjalët absolute në mendim|Zëvendësoji me një version real: «këtë herë»|Mbaj mësimin, hidh gjykimin',
-'Ndal krahasimin 24 orë|Rrjetet sociale tregojnë fundin e historisë së të tjerëve, jo fillimin.|Një ditë pa hapjen e rrjetit në mëngjes|Vër re çfarë ndjen|Kthehu me një kufi: 20 minuta në ditë',
-'Pranoje komplimentin|Refuzimi i një komplimenti e mëson trurin ta shohë veten më keq.|Thuaj vetëm «faleminderit»|Mos e zbërthe, mos e kthe mbrapsht|Merr një frymë dhe qëndro me të']],
-['zemerimi','Zemërimi','flame','Energjia që mbron diçka që ka rëndësi për ty.','Zemërimi nuk është i keq në vetvete: shpesh tregon një kufi që është shkelur ose një nevojë që nuk dëgjohet. Problemi nuk është ndjenja — është shpejtësia me të cilën veprojmë prej saj.','Trupi nxehet para se të mendosh|Fjalë që i thuash pastaj i pendosh|Të duhet ta «fitosh» debatin|Tension në nofull dhe duar të shtrënguara|Heshtje që ndëshkon','vemendja-5','hapi-i-vogel',[
-'Ndal para se të flasësh|Jepi vetes kohë për të zgjedhur fjalët.|Ndalo bisedën për një çast|Vër re çfarë po ndien|Pyet veten çfarë dëshiron të kuptojë tjetri',
-'Zbërtheje zemërimit|Nën zemërim fshihet zakonisht lëndim ose frikë.|Çfarë ndodhi konkretisht?|Çfarë mendova për veten në atë moment?|Çfarë nevoje nuk u plotësua?',
-'Shkarkoje në trup|Zemërimi është energji; nëse nuk del, mbetet në muskuj.|Ec shpejt 5 minuta|Shtrëngo dhe lësho duart 10 herë|Shkruaj gjithçka pa filtër, pastaj mos e dërgo',
-'Fjalët që e ulin tensionin|Gjuha e qetë e ndryshon bisedën më shumë se volumi.|«Më ndihmon të të kuptoj...»|«Kur ndodhi kjo, ndjeva...»|«Çfarë mund të bëjmë ndryshe?»',
-'Rregulli 24 orësh|Mesazhet e zemëruara nuk kanë dërgim të vonuar. Ti e ke.|Shkruaje mesazhin|Ruaje si draft|Lexoje nesër para se ta dërgosh']],
-['trishtimi','Trishtimi dhe humbja','drop','Kur diçka që do, nuk është më aty si më parë.','Trishtimi nuk është sëmundje: është përgjigja e dashurisë ndaj asaj që humbi. Nuk ka orar të saktë dhe nuk «kalon» duke e shtypur. Kalon duke e përjetuar, me mbështetje pranë.','Valë trishtimi që vijnë pa paralajmërim|Ndjenja se nuk duhet të qash|Kërkim i asaj që mungon në gjëra të vogla|Lodhje e thellë|Ndjenja e largësisë nga të tjerët','dhembshuria','ti-nuk-je-vetem',[
-'Lejoje, mos e mbulo|Ajo që shtypet kthehet më e fortë. Ajo që pranohet, zbutet.|Cakto 10 minuta në ditë vetëm për të|Qaj nëse të vjen|Pastaj kthehu te dita, pa faj',
-'Një ritual i vogël|Ritualet i japin formë asaj që nuk ka fjalë.|Zgjidh një gjë të vogël: një qiri, një foto, një shëtitje|Bëje në të njëjtën orë|Thuaj me zë një falënderim',
-'Mbaj lidhjen|Humbja nuk kërkon harresë. Kërkon një mënyrë të re për të mbajtur lidhjen.|Shkruaji një letër asaj që humbe|Thuaj çfarë nuk arrite t’i thuash|Mos e dërgo askund',
-'Kujdes për trupin e trishtuar|Trishtimi harxhon energji, edhe kur duket se nuk bën asgjë.|Ujë dhe një vakt i vogël, edhe pa oreks|10 minuta jashtë|Gjumë i rregullt, edhe pa gjumë të thellë',
-'Prano ndihmën|Trishtimi i rëndë nuk kërkon të kalosh vetëm. Të kërkosh shoqëri është forcë, jo dobësi.|Zgjidh një person të sigurt|Thuaj thjesht: «Nuk jam mirë»|Mos e shpjego më shumë nëse nuk do']],
-['marredheniet','Marrëdhëniet','users','Afërsia ndërtohet me fjalë të vogla, çdo ditë.','Shumica e konflikteve nuk vijnë nga mungesa e dashurisë, por nga mungesa e qartësisë. Këto praktika nuk të mësojnë të «fitosh» biseda — të mësojnë të mbetesh i lidhur edhe kur nuk pajtohesh.','Të njëjtat debate që përsëriten|Heshtje që zgjat ditë|Ndjenja se nuk dëgjohesh|Të flasësh më shumë me telefonin sesa me njeriun pranë|Kërkesa që mbeten të pashprehura','vemendja-5','neser-nuk-eshte-sot',[
-'Dëgjo pa e ndërprerë|Shumica e njerëzve nuk duan zgjidhje — duan të ndihen të kuptuar.|Lëre tjetrin të flasë deri në fund|Përsërit me fjalët e tua atë që kuptove|Pyet: «A e kuptova mirë?»',
-'«Unë» në vend të «ti»|«Ti nuk kujdesesh» mbyllet me mbrojtje. «Ndjeva se isha vetëm» hap derën.|Thuaj çfarë ndjeve, jo çfarë është tjetri|Përmend faktin konkret|Thuaj çfarë do të ndihmonte',
-'Kërkesë e qartë, jo ankesë|Askush nuk lexon mendjen, edhe kur të do shumë.|Zëvendëso «kurrë nuk më ndihmon» me «mund ta bësh ti sot?»|Një kërkesë në një kohë|Prano një «jo» pa e kthyer në luftë',
-'20 minuta pa ekrane|Prania e vërtetë është forma më e thjeshtë e dashurisë.|Cakto një kohë të përditshme|Telefonat në një dhomë tjetër|Bisedo pa agjendë',
-'Kufij me dashuri|Kufiri nuk largon njeriun. Ruan marrëdhënien nga hidhërimi.|Thuaj çfarë nuk pranon|Thuaj çfarë do në vend të saj|Qëndro i qetë kur të testohet']]
-].map(([id,title,icon,desc,intro,symptoms,med,speech,practices])=>({id,title,icon,desc,intro,symptoms:symptoms.split('|'),med,speech,practices:practices.map(s=>s.split('|'))}));
+  {
+    "id": "ankthi",
+    "title": "Ankthi",
+    "icon": "wind",
+    "desc": "Kur mendja të pyet pa pushim «Po sikur…?»",
+    "intro": "Një telefonatë që vonon mund të të sjellë ndër mend njëqind arsye pse diçka ka shkuar keq. Për pak çaste, lëri përgjigjet të presin. Shiko çfarë ke pranë.",
+    "symptoms": [
+      "Mendime të përsëritura",
+      "Shqetësim",
+      "Vështirësi në përqendrim"
+    ],
+    "med": "ankorimi-54321",
+    "speech": "kur-dita-eshte-e-rende",
+    "practices": [
+      [
+        "Pesë shqisat",
+        "Ktheje vëmendjen te dhoma ku je.",
+        "Gjej pesë gjëra që sheh dhe katër tinguj që dëgjon.",
+        "Prek tri sipërfaqe. Dallo dy aroma dhe një shije, nëse mundesh."
+      ],
+      [
+        "Një kohë për shqetësimet",
+        "Zgjidh një çast kur mund të mendosh me qetësi.",
+        "Shëno çfarë të shqetëson.",
+        "Cakto dhjetë minuta për ta parë më vonë. Pastaj kthehu te puna që kishe në dorë."
+      ],
+      [
+        "Çfarë di me siguri?",
+        "Provo të dallosh një hamendësim nga një fakt.",
+        "Shkruaj «Nuk më ka kthyer përgjigje».",
+        "Krahasoje me «Më mban inat». Çfarë shpjegimi tjetër mund të ketë?"
+      ],
+      [
+        "Pak larg lajmeve",
+        "Vër re si ndihesh pasi lexon lajmet.",
+        "Fiki njoftimet për pak kohë.",
+        "Zgjidh kur do t’i shohësh përsëri."
+      ],
+      [
+        "Një shëtitje e shkurtër",
+        "Zgjidh një rrugë të njohur.",
+        "Ec me ritmin tënd, nëse mundesh.",
+        "Gjej një hollësi që zakonisht të shpëton."
+      ]
+    ]
+  },
+  {
+    "id": "stresi",
+    "title": "Stresi",
+    "icon": "waves",
+    "desc": "Kur edhe pushimi të duket si një detyrë tjetër.",
+    "intro": "Po i përgjigjesh një mesazhi dhe ndërkohë mendon për tri punë të tjera. Provo t’i hedhësh në letër. Pastaj shiko cila prej tyre ka vërtet nevojë për ty tani.",
+    "symptoms": [
+      "Shpatulla të tendosura",
+      "Nxitim",
+      "Harresë"
+    ],
+    "med": "vemendja-5",
+    "speech": "hapi-i-vogel",
+    "practices": [
+      [
+        "Një punë për tani",
+        "Jepi një rend ditës.",
+        "Shkruaj çfarë ke për të bërë.",
+        "Rretho një gjë dhe shëno si do ta nisësh."
+      ],
+      [
+        "Pushim mes dy punëve",
+        "Lër pak kohë mes dy takimeve.",
+        "Largoji sytë nga ekrani.",
+        "Çliro shpatullat dhe pi pak ujë."
+      ],
+      [
+        "Kur ke shumë për të bërë",
+        "Provo një përgjigje të sinqertë.",
+        "Thuaj «Sot nuk kam kohë ta marr përsipër».",
+        "Propozo një ditë tjetër vetëm nëse të përshtatet."
+      ],
+      [
+        "Kur ke më shumë energji?",
+        "Vëzhgo si ndryshon përqendrimi gjatë ditës.",
+        "Shëno kur e ke më të lehtë të punosh.",
+        "Nëse mundesh, lëre një punë të vështirë për atë orar."
+      ],
+      [
+        "Çfarë mund të presë?",
+        "Përdor një fletë të ndarë në dy pjesë.",
+        "Shkruaj «sot» në njërën anë dhe «më vonë» në tjetrën.",
+        "Vendos të paktën një punë në anën e dytë."
+      ]
+    ]
+  },
+  {
+    "id": "depresioni",
+    "title": "Humori i ulët",
+    "icon": "rain",
+    "desc": "Kur edhe të çohesh nga shtrati të kushton.",
+    "intro": "Ndoshta ke anuluar një takim që mezi e prisje. Në ditë të tilla mund të zgjedhësh një mënyrë më të lehtë për të qenë pranë dikujt. Nëse kjo gjendje zgjat ose të pengon në përditshmëri, fol me mjekun ose me një psikolog.",
+    "symptoms": [
+      "Mungesë interesi",
+      "Lodhje",
+      "Tërheqje nga shoqëria"
+    ],
+    "med": "mengjesi",
+    "speech": "ti-nuk-je-vetem",
+    "practices": [
+      [
+        "Nise nga një cep",
+        "Zgjidh një detyrë që po e shtyn.",
+        "Nëse kuzhina të duket shumë, laje vetëm një gotë.",
+        "Vendos vetë nëse do të vazhdosh."
+      ],
+      [
+        "Diçka që të pëlqente",
+        "Kujto një aktivitet të dashur për ty.",
+        "Provo një pjesë të vogël të tij, për shembull një faqe libri.",
+        "Vër re si të erdhi, edhe nëse nuk ndjeve kënaqësi."
+      ],
+      [
+        "Pak dritë",
+        "Fillo aty ku je.",
+        "Hap perden ose afrohu te dritarja.",
+        "Vër re ngjyrën e qiellit sot."
+      ],
+      [
+        "Një ftesë e vogël",
+        "Zgjidh dikë me të cilin ndihesh rehat.",
+        "Shkruaji «A dalim për një ecje të shkurtër?»",
+        "Nëse s’të bëhet të dalësh, propozo një telefonatë."
+      ],
+      [
+        "Një fjalë më e butë",
+        "Vër re si e përshkruan ditën.",
+        "Provo të zëvendësosh «S’bëra asgjë» me «Sot e pata të vështirë».",
+        "Kujto një përpjekje që bëre."
+      ]
+    ]
+  },
+  {
+    "id": "gjumi",
+    "title": "Gjumi",
+    "icon": "moon",
+    "desc": "Kur shtrihesh dhe nis ta mendosh gjithë ditën nga e para.",
+    "intro": "Në qetësinë e mbrëmjes dalin shpesh në pah punët e pambaruara. Një shënim i vogël për nesër mund të të ndihmojë t’i lësh mënjanë për sonte.",
+    "symptoms": [
+      "Mendime para gjumit",
+      "Zgjime gjatë natës",
+      "Lodhje në mëngjes"
+    ],
+    "med": "qetesimi-para-gjumit",
+    "speech": "vlera-e-pushimit",
+    "practices": [
+      [
+        "Ora e zgjimit",
+        "Zgjidh një orar që i përshtatet jetës tënde.",
+        "Vendos alarmin për mëngjes.",
+        "Përpiqu të zgjohesh afërsisht në të njëjtën orë çdo ditë."
+      ],
+      [
+        "Mbrëmje pa njoftime",
+        "Krijo pak qetësi para gjumit.",
+        "Heshti njoftimet që mund të presin.",
+        "Zgjidh disa faqe libri ose muzikë të qetë."
+      ],
+      [
+        "Dhoma ku fle",
+        "Shiko çfarë të pengon të pushosh.",
+        "Zbut dritën ose zhurmat që të bezdisin.",
+        "Rregullo temperaturën sipas rehatisë tënde."
+      ],
+      [
+        "Kur gjumi vonon",
+        "Lëre orën mënjanë.",
+        "Nëse po mundohesh të flesh, çohu dhe bëj diçka të qetë në dritë të zbehtë.",
+        "Kthehu në shtrat kur të të vijë gjumi."
+      ]
+    ]
+  },
+  {
+    "id": "vetevleresimi",
+    "title": "Vetëvlerësimi",
+    "icon": "heart",
+    "desc": "Kur një gabim i vogël të bën të dyshosh te vetja.",
+    "intro": "A do t’i flisje një miku ashtu siç i flet vetes pas një gabimi? Provo të gjesh fjalë që të ndihmojnë ta ndreqësh atë që ndodhi, pa e ulur veten.",
+    "symptoms": [
+      "Krahasim me të tjerët",
+      "Vetëkritikë",
+      "Frikë nga gabimet"
+    ],
+    "med": "dhembshuria",
+    "speech": "neser-nuk-eshte-sot",
+    "practices": [
+      [
+        "Në vend të një miku",
+        "Mendo për dikë që e do.",
+        "Çfarë do t’i thoshe po të bënte të njëjtin gabim?",
+        "Lexoji ato fjalë për vete."
+      ],
+      [
+        "Një përpjekje që vlen",
+        "Kujto një çast të ditës së sotme.",
+        "Shkruaj çfarë provove të bëje.",
+        "Çfarë të kërkoi durim?"
+      ],
+      [
+        "Fjala «kurrë»",
+        "Shiko sa e saktë është fjalia «Nuk ia dal kurrë».",
+        "Gjej një rast kur ia dole, qoftë edhe pjesërisht.",
+        "Rishkruaje fjalinë duke përmendur vetëm atë që ndodhi sot."
+      ],
+      [
+        "Kur krahasohesh",
+        "Vër re cilat postime të rëndojnë.",
+        "Bëj një pushim nga ato llogari.",
+        "Zgjidh një qëllim që ka rëndësi për ty."
+      ],
+      [
+        "Pranoje komplimentin",
+        "Provo ta dëgjosh deri në fund.",
+        "Thuaj «Faleminderit».",
+        "Jepi vetes një çast para se të shpjegosh pse të duket i pamerituar."
+      ]
+    ]
+  },
+  {
+    "id": "zemerimi",
+    "title": "Zemërimi",
+    "icon": "flame",
+    "desc": "Kur përgjigjja të vjen në majë të gjuhës.",
+    "intro": "Mund ta vësh re zemërimin te duart që shtrëngohen ose te zëri që ngrihet. Ky është një çast i mirë për të kërkuar pak kohë para se të vazhdosh bisedën.",
+    "symptoms": [
+      "Nxehtësi në fytyrë",
+      "Nofulla të shtrënguara",
+      "Zë i ngritur"
+    ],
+    "med": "pauza",
+    "speech": "para-se-te-pergjigjesh",
+    "practices": [
+      [
+        "Pak kohë",
+        "Vër re shenjën e parë të zemërimit.",
+        "Numëro deri në dhjetë para se të përgjigjesh.",
+        "Kërko një pushim nëse të duhet."
+      ],
+      [
+        "Çfarë më preku?",
+        "Kujto ngjarjen me pak fjalë.",
+        "Çfarë ndodhi konkretisht?",
+        "Çfarë do të doje të ishte ndryshe?"
+      ],
+      [
+        "Lëviz pak",
+        "Nëse mundesh, largohu për pak nga biseda.",
+        "Ec me ritmin tënd.",
+        "Vër re si ndihen duart dhe nofullat."
+      ],
+      [
+        "Një fjali e qartë",
+        "Thuaj çfarë të pengoi.",
+        "Provo «Kur më ndërpret, e humbas fillin».",
+        "Shto «Dua ta mbaroj mendimin»."
+      ],
+      [
+        "Mesazhi mund të presë",
+        "Shkruaje përgjigjen te shënimet.",
+        "Lëre telefonin mënjanë.",
+        "Lexoje përsëri kur të jesh qetësuar."
+      ]
+    ]
+  },
+  {
+    "id": "trishtimi",
+    "title": "Trishtimi dhe humbja",
+    "icon": "drop",
+    "desc": "Kur të merr malli në mes të një dite të zakonshme.",
+    "intro": "Një këngë ose një erë e njohur mund të të kthejë papritur te dikush që të mungon. Mund të ndalesh te kujtimi ose ta lësh për një herë tjetër. Ti e zgjedh ritmin.",
+    "symptoms": [
+      "Mall",
+      "Lot të papritur",
+      "Ndjenjë zbrazëtie"
+    ],
+    "med": "kujtimi",
+    "speech": "me-mori-malli",
+    "practices": [
+      [
+        "Kur vjen një valë malli",
+        "Mund të ndalosh atë që po bën.",
+        "Gjej një vend ku ndihesh rehat.",
+        "Vendos nëse do pak kohë vetëm apo me dikë."
+      ],
+      [
+        "Një zakon i dashur",
+        "Nëse dëshiron, kujto diçka që bënit bashkë.",
+        "Zgjidh një recetë ose një rrugë të njohur.",
+        "Fto dikë të të shoqërojë nëse të bën mirë."
+      ],
+      [
+        "Një letër për vete",
+        "Shkruaj vetëm nëse të vjen natyrshëm.",
+        "Nise me «Sot doja të të tregoja…»",
+        "Mund ta mbyllësh letrën pas një fjalie."
+      ],
+      [
+        "Kujdesi i përditshëm",
+        "Pyete veten çfarë të duhet tani.",
+        "Mbase të duhet një vakt ose pak pushim.",
+        "Kërko ndihmë për një punë të ditës."
+      ],
+      [
+        "Kur dikush të ofron ndihmë",
+        "Mendo për një kërkesë konkrete.",
+        "Provo «A mund të më sjellësh diçka nga dyqani?»",
+        "Ose «A mund të rrish pak me mua?»"
+      ]
+    ]
+  },
+  {
+    "id": "marredheniet",
+    "title": "Marrëdhëniet",
+    "icon": "users",
+    "desc": "Kur flisni për të njëjtën gjë dhe prapë nuk kuptoheni.",
+    "intro": "Pas një debati mund të jetë e vështirë ta nisësh bisedën nga e para. Nëse ndihesh mirë dhe ke besim te personi tjetër, fillo me një pyetje dhe dëgjoje përgjigjen deri në fund.",
+    "symptoms": [
+      "Keqkuptime",
+      "Heshtje pas debatit",
+      "Ndjesia se nuk të dëgjojnë"
+    ],
+    "med": "degjimi",
+    "speech": "te-degjoj",
+    "practices": [
+      [
+        "Dëgjo deri në fund",
+        "Jepi tjetrit kohë të mbarojë mendimin.",
+        "Përsërit me fjalët e tua çfarë dëgjove.",
+        "Pyet «A të kuptova mirë?»"
+      ],
+      [
+        "Fol për përvojën tënde",
+        "Zgjidh një ngjarje të vetme.",
+        "Trego çfarë ndjeve kur ndodhi.",
+        "Shpjego çfarë të duhej në atë çast."
+      ],
+      [
+        "Kërko diçka konkrete",
+        "Zgjidh një punë për ta ndarë.",
+        "Pyet «A mund ta përgatitësh ti darkën sonte?»",
+        "Dëgjo çfarë mund të marrë përsipër tjetri."
+      ],
+      [
+        "Pak kohë bashkë",
+        "Gjeni një çast që ju përshtatet të dyve.",
+        "Lërini telefonat mënjanë.",
+        "Pyet «Çfarë të bëri të buzëqeshësh sot?»"
+      ],
+      [
+        "Kufijtë e tu",
+        "Vendos kur do ta ndërpresësh një bisedë.",
+        "Thuaj «Nuk dua të vazhdoj kur ka fyerje».",
+        "Nëse ndihesh në rrezik, kërko një vend të sigurt dhe mbështetje."
+      ]
+    ]
+  }
+];
 const meditations = [
   {
     "id": "ankorimi-54321",
@@ -179,89 +492,124 @@ const meditations = [
       "Si do të doje të ishe në atë moment? Me durim, me kureshtje, apo me pak më shumë butësi? Përfytyro si do të dukej kjo në një gjest të vogël.",
       "Lëvizi duart dhe shiko përsëri dritën. Kur të vijë çasti që zgjodhe, kujtoje atë gjest. Për tani, fillo me hapin e parë të ditës."
     ]
+  },
+  {
+    "id": "pauza",
+    "title": "Pak kohë para përgjigjes",
+    "tag": "ZEMËRIMI",
+    "desc": "Vër re tensionin në duar dhe zgjidh si do të vazhdosh bisedën.",
+    "min": 3,
+    "steps": [
+      "Gjej një vend ku mund të rrish pak më vete. Nëse po mban diçka në dorë, lëre mënjanë. Shiko përreth dhe gjej një pikë ku të pushosh shikimin.",
+      "Ktheje vëmendjen te duart. Vër re gishtin e madh të secilës dorë. Sa fort po i shtyp gishtat e tjerë? Nëse do, lër pak hapësirë mes tyre.",
+      "Mbështeti pëllëmbët mbi kofshë. Ndjeje peshën e tyre. Pastaj vër re shpatullat. A mund t’i lësh të ulen fare pak?",
+      "Pyete veten me ngadalë. Çfarë më preku kaq shumë? Ndoshta ke nevojë të të dëgjojnë. Ndoshta dikush e kaloi një kufi. Lëre përgjigjen të vijë me fjalët e tua.",
+      "Tani zgjidh një fjali të shkurtër që fillon me fjalët, kam nevojë. Thuaje me vete. Dëgjoje si tingëllon kur i jep kohë secilës fjalë.",
+      "Lëvizi gishtat. Shiko edhe një herë pikën që zgjodhe në fillim. Ti mund të vendosësh nëse do të flasësh tani apo do të kërkosh edhe pak kohë."
+    ]
+  },
+  {
+    "id": "kujtimi",
+    "title": "Kur vjen malli",
+    "tag": "TRISHTIMI",
+    "desc": "Një çast për të kujtuar dikë, me lirinë për t’u ndalur kur të duash.",
+    "min": 3,
+    "steps": [
+      "Ulu ku ndihesh rehat. Mbaji sytë hapur nëse dëshiron. Gjej një ngjyrë në dhomë që të pëlqen. Mund të kthehesh tek ajo gjatë gjithë kësaj kohe.",
+      "Ndiej ku të mbështetet shpina. Prek me gishta mëngën ose një copë të butë pranë teje. Vër re si ndihet nën mollëzat e gishtave.",
+      "Nëse dëshiron, sill ndër mend një çast të zakonshëm me dikë që të mungon. Ndoshta një mëngjes në kuzhinë. Nëse sot është e vështirë, qëndro te ngjyra që zgjodhe.",
+      "Ndoshta të kujtohet një tingull, një gjest, një fjalë. Lëri pak vend. Mund të qëndrosh me këtë hollësi për aq kohë sa të bën mirë.",
+      "Ktheje vëmendjen te gishtat. Preke përsëri atë copë. Vër re dritën në dhomën ku je tani. Dëgjo një tingull që vjen nga afër.",
+      "Pyete veten çfarë do të të bënte mirë pas këtyre minutave. Pak ujë, pak ajër, apo zëri i dikujt në telefon? Merr kohën tënde para se të ngrihesh."
+    ]
+  },
+  {
+    "id": "degjimi",
+    "title": "Hapësirë për të dëgjuar",
+    "tag": "MARRËDHËNIET",
+    "desc": "Ushtroje dëgjimin me tingujt që të rrethojnë, përpara një bisede.",
+    "min": 3,
+    "steps": [
+      "Vendosu si të vjen më lehtë. Lëri duart të pushojnë. Për disa çaste, dëgjo çfarë ndodh në hapësirën përreth teje.",
+      "Zgjidh një tingull që dallon lehtë. Ndiqe nga fillimi derisa të zbehet. Nëse vazhdon pa ndërprerje, vër re si ndryshon nga një çast në tjetrin.",
+      "Tani zgjeroje pak vëmendjen. A dëgjon diçka tjetër përtej atij tingulli? Mund t’i lësh të dy të arrijnë te ti njëkohësisht.",
+      "Ndoshta e kape veten duke kërkuar se nga vjen një zhurmë. Vëre re atë mendim. Pastaj kthehu me butësi te vetë tingulli.",
+      "Kujto një njeri me të cilin të pëlqen të flasësh. Përfytyro sikur po të tregon si i shkoi dita. Lëre ta mbarojë fjalinë. Prit edhe një çast.",
+      "Dëgjo edhe një herë dhomën ku je. Lëvizi pak shpatullat. Kur të flasësh me dikë sot, provo t’ia dhurosh atë çast të vogël heshtjeje."
+    ]
   }
 ];
 const speeches = [
-['ti-nuk-je-vetem','Ti nuk je vetëm','LIDHJA',3,'Për ditët kur ndjen se askush nuk e kupton se çfarë po mban.',`Ka ditë kur dhimbja është e qetë. Nuk qan, nuk bërtet — thjesht rri aty, si një peshë e njohur mbi gjoks. Dhe në ato ditë më e vështira nuk është dhimbja. Është mendimi se je i vetmi që e ndjen kështu.
-
-Nuk je.
-
-Në këtë moment, mijëra njerëz janë zgjuar me të njëjtin nyjë në fyt. Disa prej tyre kanë buzëqeshur në takime sot, kanë përgjigjur «mirë, faleminderit» dhe janë kthyer në shtëpi të lodhur nga mbajtja. Askush nuk e vuri re. Kjo nuk do të thotë se nuk ishte e vërtetë. Do të thotë vetëm se disa gjëra nuk duken.
-
-Ti nuk ke nevojë të provosh asgjë për të merituar shoqëri. Nuk ke nevojë të jesh më i fortë, më i qartë, më mirë. Mjafton të jesh këtu, duke u përpjekur, edhe kur përpjekja është thjesht të zgjohesh dhe të vazhdosh.
-
-Nëse sot nuk ke dikë pranë, mos e mbaj vetëm. Një mesazh prej një rreshti mjafton. «Nuk jam mirë sot.» Nuk duhet të shpjegosh më shumë. Njerëzit shpesh nuk dinë si të ndihmojnë — por shumica prej tyre duan.
-
-Dhe nëse dikush të thotë «thirr kur të duash», merre me mend seriozisht. Mos prit ditën kur do të ndihesh i gatshëm. Ajo ditë vjen më shpejt kur dikush është pranë.
-
-Ti nuk je një barrë. Je një njeri që po kalon një periudhë. Këto nuk janë e njëjta gjë.`],
-['hapi-i-vogel','Hapi i vogël','VEPRIMI',3,'Kur gjithçka duket shumë, mos e bëj gjithçka. Bëj një gjë.',`Kur nuk ke energji, lista e gjërave «që duhen bërë» kthehet në një mur. Dhe muri nuk të motivon — të ndal.
-
-Pra mos e shiko murin. Shiko një tullë.
-
-Nuk ke nevojë të bësh dush sot. Ke nevojë të ngrihesh. Nuk ke nevojë të rregullosh shtëpinë. Ke nevojë të hapësh dritaren. Nuk ke nevojë të zgjidhësh jetën. Ke nevojë të pijësh një gotë ujë.
-
-Kjo nuk është mashtrim i mendjes. Kështu punon ajo: veprimi i vogël e ndryshon humorin më shpejt se mendimi i madh. Trupi lëviz i pari, ndjenja e ndjek.
-
-Dhe kur ta kryesh hapin e vogël, mos e kalosh menjëherë te i radhës. Qëndro një sekondë dhe thuaj me zë: «E bëra.» Kjo nuk është fëmijërore. Kjo është si i mëson trurit se je ende në lojë.
-
-Nesër do të jetë një hap tjetër. Dhe pasnesër një tjetër. Asnjë prej tyre nuk duket si revolucion. Së bashku, janë.
-
-Nuk ke nevojë të bësh një ditë të mirë. Mjafton një orë e mirë. Dhe nëse as ajo nuk vjen, mjafton një minutë ku nuk u dorëzove.`],
-['kur-dita-eshte-e-rende','Kur dita është e rëndë','QËNDRESA',4,'Një zë i qetë për momentet kur ankthi të merr frymën.',`Ndihesh sikur diçka po shtrëngohet brenda teje dhe nuk po të lëshon. Zemra shpejton. Mendimet vrapojnë. Trupi është gati të ikë, edhe pse nuk ka ku.
-
-Nuk po çmendesh. Trupi yt po bën pikërisht atë që është ndërtuar të bëjë: të mbrojë. Problemi është se alarmi ndizet edhe pa zjarr. Ai nuk është i kalibruar mirë — por nuk është armik.
-
-Merr një frymëmarrje. Jo të përsosur. Thjesht një.
-
-Tani shiko një gjë rreth teje dhe përshkruaje me fjalë: ngjyra, forma, materia. Kjo nuk është shpërqendrim. Kjo është urë nga e tashmja, sepse ankthi jeton në të ardhmen dhe ti je këtu.
-
-Asgjë nuk duhet zgjidhur në këto pesë minuta. Asgjë. Mendja do të thotë se duhet — ajo gjithmonë thotë kështu. Nuk është e vërtetë.
-
-Kur vala zbret — dhe zbret, gjithmonë zbret — do të shohësh se nuk ishe në rrezik. Ishe në një stuhi. Stuhitë kalojnë mbi njerëz që qëndrojnë.
-
-Dhe ti qëndrove. Edhe këtë herë.
-
-Nëse kjo ndodh shpesh, kjo nuk është diçka që duhet ta mbash vetëm. Ka njerëz të trajnuar për këtë, dhe kërkimi i tyre nuk është dorëzim. Është të mësosh ta drejtosh varkën.`],
-['neser-nuk-eshte-sot','Nesër nuk është sot','VETËVLERËSIMI',3,'Për kur krahasimi me të tjerët të bën të ndihesh pas.',`Ti po shikon jetën e njerëzve në momentin e tyre më të mirë, dhe po e krahason me ditën tënde më të lodhur. Ky krahasim nuk është i drejtë. Nuk është as i vërtetë.
-
-Ajo që sheh në ekran është fundi i një historie. Nuk sheh natën pa gjumë, as mosvendimet, as frikën. Askush nuk e poston atë pjesë.
-
-Ti nuk je pas. Je në një pikë tjetër të rrugës tënde, me një bagazh që askush nuk e sheh. Krahasimi i një flete me një libër tjetër nuk të thotë asgjë për librin tënd.
-
-Sot, nuk ke nevojë të bëhesh versioni më i mirë i vetes. Ke nevojë të jesh i sjellshëm me versionin aktual — ai është ai që po mban peshën.
-
-Nëse do të flisje me një mik që ndihej si ti, nuk do t'i thoshe «mblidhu». Do t'i thoshe «të shoh». Thuaje atë edhe për veten.
-
-Progresi nuk duket si një vijë e drejtë. Duket si ditë të mira, ditë të këqija dhe ditë që thjesht i kalove. Të tria numërohen.
-
-Nuk je vonë. Nuk je pas. Je këtu, dhe kjo është pika e nisjes.`],
-['vlera-e-pushimit','Vlera e pushimit','PUSHIMI',3,'Për kur ndihesh fajtor që nuk po prodhon asgjë.',`Ti nuk je një makinë që duhet të justifikojë çdo minutë të ndalur. Pushimi nuk është shpërblim për punën e bërë — është kusht për të vazhduar.
-
-Kultura na mëson se vlera jote matet me atë që prodhon. Kjo është një mashtrim i mirë, sepse nuk mbaron kurrë: gjithmonë ka më shumë që mund të bësh. Nëse e pranon atë masë, nuk do të jesh kurrë i mjaftueshëm.
-
-Vlera jote nuk është produktiviteti. Është fakti se je njeri.
-
-Kur pushon, trupi riparohet. Mendja rregullon atë që nuk e kupton ende. Kujtimet vendosen. Kreativiteti kthehet. Asnjë prej këtyre nuk ndodh ndërsa vazhdon.
-
-Sot, merr dhjetë minuta pa qëllim. Pa podcast, pa lajme, pa «duhet». Vetëm ti dhe një dritare.
-
-Nëse faji vjen, vëre atë dhe mos e ndjek. Faji është një zakon i vjetër, jo një ligj.
-
-Ti nuk po humb kohë. Po e fiton veten.`],
-['trupi-yte-te-degjon','Trupi yt të dëgjon','TRUPI',3,'Për kur mendja ka harruar se ka një trup që e mban.',`Gjithë ditën ke qenë në kokë. Në mendime, në plane, në shqetësime. Trupi ka qenë aty gjithë kohën, duke pritur.
-
-Ai të dërgon mesazhe vazhdimisht: supet lart, nofulla e shtrënguar, një therje në stomak, një lodhje që nuk shpjegohet me gjumin. Ne i quajmë «stres» dhe vazhdojmë. Ato janë fjalë të trupit që kërkojnë vëmendje.
-
-Tani, pa ndryshuar asgjë, vëre ku je. Shputat në dysheme. Peshën e trupit në karrige. Ajrin që hyn.
-
-Lësho supet një centimetër. Vetëm aq.
-
-Merr një frymëmarrje më të gjatë sesa zakonisht. Nuk ka nevojë të jetë e thellë. Thjesht më e gjatë.
-
-Trupi nuk kërkon shumë. Kërkon të vërehet.
-
-Dhe kur e vëren, ai e ul alarmin. Kjo nuk është filozofi — është fiziologji. Një trup i vërejtur pushon më shpejt se një trup i harruar.
-
-Sot, kthehu te trupi tri herë. Ai ka qenë besnik gjithë kohën.`]
-].map(([id,title,tag,min,desc,body])=>({id,title,tag,min,desc,body}));
+  {
+    "id": "kur-dita-eshte-e-rende",
+    "title": "Kur dita është e rëndë",
+    "tag": "ANKTHI",
+    "desc": "Kur pret një përgjigje dhe mendja i sajon të gjitha vetë.",
+    "min": 2,
+    "body": "E ke parë telefonin disa herë. E ke lënë me ekranin poshtë. Pas pak e ke kthyer përsëri. Ende asnjë lajm.\n\nNdoshta po pret një përgjigje krejt tjetër. Sido që të jetë, e njeh atë çast kur mendja fillon ta mbushë heshtjen me gjithçka që mund të shkojë keq.\n\nA mund të rrimë pak këtu, bashkë, pa e ditur ende përgjigjen?\n\nNëse të vjen mirë, mbështeti këmbët në dysheme. Zgjidh diçka që sheh përballë. Ndiq me sy një vijë të saj, nga njëri skaj te tjetri. Ngadalë. Ke kohë.\n\nKur të kthehet mendimi, provo t’i thuash vetes me zë të ulët. Po më shqetëson ajo që mund të ndodhë. Ende nuk e di çfarë do të ndodhë.\n\nKa vend për të dyja këto fjali. Ka vend edhe për një gllënjkë ujë, një dritare të hapur, një bisedë me dikë që të njeh mirë.\n\nÇfarë do të doje të bëje në këto pak minuta që ke përpara? Mund ta marrësh atë vendim të vogël edhe duke pritur."
+  },
+  {
+    "id": "hapi-i-vogel",
+    "title": "Hapi i vogël",
+    "tag": "STRESI",
+    "desc": "Një mënyrë për të nisur kur çdo punë duket urgjente.",
+    "min": 2,
+    "body": "U fto kafeja. E bëre për vete dhe pastaj dikush të kërkoi diçka. Erdhi një mesazh. T’u kujtua një afat. Dhe ja ku je, me filxhanin ende plot.\n\nPara se të vazhdosh, lëri duart të pushojnë pak. Për këto pak çaste, askujt s’i detyrohesh një përgjigje të menjëhershme.\n\nMendo për punën që të rëndon më shumë. Po ta kishe pranë një njeri që të thoshte, hajde ta nisim bashkë, çfarë do të bënit së pari?\n\nNdoshta do të hapnit një dokument. Do të kërkonit një numër telefoni. Ose do të pyesnit se çfarë mund të presë deri nesër.\n\nZgjidh vetëm atë pjesë. Jepi pesë minuta. Kur të kalojnë, mund të vendosësh nëse ke fuqi të vazhdosh apo nëse të duhet ndihmë.\n\nEdhe kjo është një fjali që mund ta përdorësh sot. Sot mund ta mbaroj njërën prej këtyre punëve. Cila ka më shumë rëndësi?\n\nDhe kur të bësh kafenë tjetër, ulu për gllënjkën e parë. Sa është ende e ngrohtë."
+  },
+  {
+    "id": "ti-nuk-je-vetem",
+    "title": "Ti nuk je vetëm",
+    "tag": "HUMORI I ULËT",
+    "desc": "Si të kërkosh pak shoqëri kur të mungojnë fjalët.",
+    "min": 2,
+    "body": "Të shkruan dikush. Si je? E hap mesazhin. Shkruan mirë, pastaj e fshin. E vërteta është pak më e gjatë dhe sot s’ke fuqi ta tregosh të gjithën.\n\nMund të thuash vetëm aq sa ke mundësi. Sot e kam pak të vështirë. A ke kohë të rrish pak me mua?\n\nMbase do të donit të dilnit deri te furra e bukës. Mbase do të rrinit në kuzhinë, njëri duke bërë çaj, tjetri duke parë nga dritarja. Edhe heshtja me dikë që të kupton mund të jetë shoqëri e mirë.\n\nNëse edhe një mesazh të duket shumë për sot, le ta nisim më afër. Shiko ku bie drita në dhomë. Nëse do, hape pak perden. Jepi vetes kohë të mësohesh me dritën.\n\nNuk ke pse të ndihesh më mirë menjëherë. Mund të kërkosh mbështetje pikërisht kështu siç je.\n\nDhe nëse dikush të pyet si mund të të ndihmojë, ndoshta sot përgjigjja është fare e shkurtër. Rri edhe pak."
+  },
+  {
+    "id": "vlera-e-pushimit",
+    "title": "Për sonte, mjafton",
+    "tag": "GJUMI",
+    "desc": "Lëri punët e nesërme në një copë letër.",
+    "min": 2,
+    "body": "Sapo e fik dritën, të kujtohet ajo gjëja që harrove të bëje. Pastaj një tjetër. Dhe pa e kuptuar, ke filluar ta jetosh ditën e nesërme që sonte.\n\nNëse të ndihmon, shkruaje atë që ke frikë se do ta harrosh. Mjaftojnë dy a tri fjalë. Lëre letrën aty ku do ta gjesh në mëngjes.\n\nTani ndiej si të mbështet jastëku. Nëse do, lëvize pak kokën derisa të gjesh një vend më të rehatshëm. Lëre nofullën të çlirohet. Lëri duart të pushojnë si të duan.\n\nNdoshta dëgjon ndonjë makinë që kalon larg. Për pak çaste tingulli afrohet. Pastaj zbehet. Ti mund të rrish këtu ndërsa ai largohet.\n\nEdhe nëse je ende zgjuar kur të mbarojë ky zë, s’ke pse të shohësh sa është ora. Mund t’i japësh vetes pak qetësi pa e matur me minuta.\n\nAjo letra do të jetë aty në mëngjes. Për sonte, mjafton."
+  },
+  {
+    "id": "neser-nuk-eshte-sot",
+    "title": "Si do t’i flisje një miku?",
+    "tag": "VETËVLERËSIMI",
+    "desc": "Një bisedë më e drejtë me veten pas një gabimi.",
+    "min": 2,
+    "body": "Mbaroi takimi. U ktheve në shtëpi. Dhe nga gjithë ajo bisedë, po të sillet në mendje vetëm një fjali. Ajo që do të doje ta kishe thënë ndryshe.\n\nPër një çast, përfytyro sikur po ta tregon këtë një mik. E ke përballë. E sheh sa shumë po e mundon ajo fjali.\n\nÇfarë do t’i thoshe? Merr pak kohë. Dëgjoje edhe tonin e zërit tënd kur i flet.\n\nNdoshta do t’i thoshe se e kupton pse i ka mbetur merak. Ndoshta do ta pyesje nëse do t’i bënte mirë ta sqaronte nesër. Dhe me siguri do të kujtoje edhe sa shumë u përgatit për atë takim.\n\nTani provo ta thuash për vete njërën nga ato fjali. Me po atë durim.\n\nMë ka mbetur merak si e thashë. Mund të kthehem tek ajo bisedë dhe të shpjegohem më mirë.\n\nNëse ka diçka për të ndrequr, mund ta ndreqësh. Edhe ti meriton të kesh dikë në krah teksa mëson. Sot mund të fillosh duke i qëndruar pranë vetes."
+  },
+  {
+    "id": "para-se-te-pergjigjesh",
+    "title": "Para se ta dërgosh mesazhin",
+    "tag": "ZEMËRIMI",
+    "desc": "Pak kohë për të zgjedhur çfarë dëshiron të thuash.",
+    "min": 2,
+    "body": "E ke shkruar përgjigjen. Gishti është gati të shtypë butonin. Prit pak. Mesazhi mund të rrijë aty edhe për disa çaste.\n\nNëse mundesh, vendose telefonin mbi tavolinë. Hapi pëllëmbët. Vër re sa fort e mbaje në dorë.\n\nÇfarë të preku më shumë? Ndoshta dikush vendosi për ty pa të pyetur. Ndoshta po prisje një lajm dhe e more vesh i fundit.\n\nMund të kesh arsye të forta për t’u zemëruar. Jepi vetes kohë të gjesh fjalët që e tregojnë qartë atë që të lëndoi.\n\nProvoje një herë me vete. Më erdhi keq që e mora vesh kështu. Herën tjetër dua të flasim përpara se të vendosim.\n\nSi të tingëllon? Ndryshoje derisa të të ngjajë ty. Dhe nëse ende e ndien zemërimin të fortë, mund të shkruash vetëm kaq. Më duhet pak kohë. Do të të telefonoj pas darkës.\n\nTani vendos kur dëshiron ta marrësh sërish telefonin në dorë."
+  },
+  {
+    "id": "me-mori-malli",
+    "title": "Sot më mori malli",
+    "tag": "TRISHTIMI DHE HUMBJA",
+    "desc": "Për ato gjëra të vogla që do të doje t’ia tregoje ende dikujt.",
+    "min": 2,
+    "body": "Ndonjëherë ndodh në dyqan. Sheh diçka në raft dhe mendon, sa shumë i pëlqente kjo. Për një çast të vjen ta blesh.\n\nOse të ndodh diçka për të qeshur dhe e di menjëherë kë do të doje të merrje në telefon.\n\nSa shumë mall mund të mbajë një çast kaq i zakonshëm.\n\nNëse sot të bën mirë të kujtosh, zgjidh një hollësi të vogël. Si e shqiptonte emrin tënd ai njeri? Si qeshte kur përpiqej të tregonte një histori dhe e zinte e qeshura pa arritur në fund?\n\nNëse të dhemb shumë, mund ta lësh kujtimin këtu. Shiko përreth. Ndiej mbështetjen e karriges. Merr kohën që të duhet.\n\nNdoshta më vonë do të duash t’i shkruash dikujt që e ka njohur. Sot m’u kujtua një gjë. A të kujtohet edhe ty?\n\nDhe nëse sot s’ke dëshirë të flasësh, edhe kaq mjafton. Sot më mori malli."
+  },
+  {
+    "id": "te-degjoj",
+    "title": "A të dëgjova mirë?",
+    "tag": "MARRËDHËNIET",
+    "desc": "Një fillim i ri për një bisedë të lënë përgjysmë.",
+    "min": 2,
+    "body": "Ndonjëherë, kur tjetri është ende duke folur, ne e kemi gati përgjigjen. Po kërkojmë fjalët për t’u mbrojtur dhe na humbet fundi i fjalisë.\n\nMendo për një bisedë që do të doje ta provoje edhe një herë. Zgjidh diçka të vogël, me një njeri pranë të cilit ndihesh mirë.\n\nSi do të ishte ta nisje kështu? Dje të ndërpreva. Dua ta dëgjoj deri në fund atë që po më thoshe. A ke kohë tani?\n\nNëse përgjigjja është po, provo të dëgjosh për një gjë të vetme. Çfarë kishte rëndësi për atë njeri?\n\nPastaj thuaje me fjalët e tua atë që kuptove. Të mbeti hatri që nuk të lajmërova kur ndryshuan planet. A të kuptova mirë?\n\nLër pak heshtje pas pyetjes. Ndoshta do të dëgjosh diçka që të kishte shpëtuar.\n\nEdhe ti ke diçka për të thënë. Kur të vijë radha jote, mund të kërkosh të njëjtën gjë. A mund të më dëgjosh pak edhe mua?"
+  },
+  {
+    "id": "trupi-yte-te-degjon",
+    "title": "Si po rri tani?",
+    "tag": "TRUPI",
+    "min": 1,
+    "desc": "Një pushim i vogël për duart, sytë dhe shpatullat.",
+    "body": "A të ka ndodhur të ngrihesh nga tavolina dhe vetëm atëherë ta kuptosh sa gjatë ke qëndruar në të njëjtin pozicion?\n\nPara se të vazhdosh me punën tjetër, vër re si po rri tani. Ku mbështeten bërrylat? Po këmbët? A ka një vend ku do të doje pak më shumë mbështetje?\n\nProvo të ndryshosh vetëm një gjë. Afroje karrigen. Ose vendos një jastëk pas shpine. Prit pak dhe vër re si të duket tani.\n\nLëre shikimin të shkojë pak më larg se ekrani. Ndoshta deri te një pemë përtej dritares. Ndiq me sy një degë, deri te maja e saj.\n\nKur të kthehesh te puna, kujtoje atë ndryshim të vogël që të bëri të ndihesh më rehat. Mund ta përsëritësh sa herë të duash."
+  }
+];

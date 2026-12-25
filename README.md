@@ -12,7 +12,7 @@ Eigenständiger Nachbau der albanischen Mendja-Webanwendung. Keine Base44-Abhän
 
 ## Funktionen
 
-- Fünf Hauptseiten und alle Unterseiten: acht Themen mit 39 Praktiken, eine eigene Kategorie für drei Atemübungen, acht geführte Meditationen und sechs Reden.
+- Fünf Hauptseiten und alle Unterseiten: acht Themen mit 39 Praktiken, eine eigene Kategorie für drei Atemübungen, elf geführte Meditationen und neun Hörtexte.
 - Albanische Oberfläche, responsive Karten, Navigation und Original-Startbild über Unsplash.
 - Stimmungsauswahl mit lokal gespeicherter Historie; Empfehlungen, Atemtimer, Meditationszeitgeber und Lesestatus.
 - Tagebuch mit Erstellen, Ändern und Löschen.
@@ -69,3 +69,9 @@ Datenbank und audio_cache bleiben lokal. Für bestehende Installationen diese be
 ## Audioplayer
 
 Bei den Reden erscheint nach Dëgjo der Browserplayer. Bei blockiertem Autostart ▶ drücken. Hap MP3 öffnet die Datei direkt. Shkarko MP3 lädt sie herunter. Der lokale Server unterstützt Teilabrufe der MP3-Dateien.
+
+## Texte und Ton
+
+Die albanischen Texte sind eigenständig verfasst. Anregungen für die Übungen geben [WHO, Doing What Matters in Times of Stress](https://www.who.int/publications/i/item/9789240003927) und die NHS Beiträge zu [Sorgen](https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/tackling-your-worries/), [Trauer](https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/grief-bereavement-loss/), [Ärger](https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/anger/) und [Beziehungen](https://www.nhs.uk/every-mind-matters/lifes-challenges/maintaining-healthy-relationships-and-mental-wellbeing/).
+
+Beide Stimmen verwenden das Tempo 0,94. Geänderte Texte oder Stimmeinstellungen erzeugen beim ersten Abspielen neue Dateien und können Credits kosten. Alte Aufnahmen bleiben auf der Festplatte.

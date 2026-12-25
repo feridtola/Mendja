@@ -39,7 +39,7 @@ function accompaniment(on){
  if(!ctx)return;
  clearInterval(beat);
  const enabled=music&&on;
- keys.gain.setTargetAtTime(enabled?.064:0,ctx.currentTime,.11);
+ keys.gain.setTargetAtTime(enabled ? 0.081 : 0,ctx.currentTime,.11);
  if(enabled){score();beat=setInterval(score,200)}
 }
 function switchMusic(b){
