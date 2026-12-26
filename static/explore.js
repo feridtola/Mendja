@@ -47,7 +47,7 @@ function dashboard(d){
  <div class="stamp">${sqDate(d)} · Fjalimi i ditës</div>
  <h1><a href="/fjalime/${daily.id}">${esc(daily.title)}</a></h1>
  <button class="roundplay" data-action="start" data-url="/fjalime/${daily.id}" aria-label="Luaj ${esc(daily.title)}">${icon('play')}</button>
- <small>≈ ${daily.min} min</small></section>
+ <small>${durationLabel(daily)}</small></section>
  <div class="evening">${emblem(3)}<a href="/meditimi/${sleep.id}"><small>Meditimi i mbrëmjes</small><strong>${sleep.title}</strong></a>
  <button class="roundplay" data-action="start" data-url="/meditimi/${sleep.id}" aria-label="Luaj ${sleep.title}">${icon('play')}</button></div>
  <div class="sectionline"><h2>Për ty</h2><a href="/kategorite">Të gjitha temat ${arrow()}</a></div>
@@ -97,7 +97,7 @@ function track(m,name=m.title,collection,count){
  const kind=m.times?'frymemarrja':meditations.includes(m)?'meditimi':'fjalime';
  const url='/'+kind+'/'+m.id;
  const dur=m.times?m.times.reduce((a,b)=>a+b)*m.cycles:0;
- const time=dur?Math.floor(dur/60)+':'+String(dur%60).padStart(2,'0'):'≈ '+m.min+' min';
+ const time=dur?Math.floor(dur/60)+':'+String(dur%60).padStart(2,'0'):durationLabel(m);
  const tag=m.times?'Ritmi '+m.times.filter(Boolean).join(' · '):kind==='meditimi'?'Meditim':'Fjalim';
  const meta=collection?count+' audio '+arrow():tag+' · '+time+(kind==='fjalime'&&state.read.includes(m.id)?' ✓':'');
  const cover=['/meditimi','/frymemarrja'].includes(collection)?collection.slice(1):m.id;

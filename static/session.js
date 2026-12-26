@@ -55,6 +55,22 @@ function disposeSession(){
  }
  accompaniment(false);
 }
+// Estimate before the first listen. Keep measured lengths separate by voice and tempo.
+function durationKey(item){
+ return 'mendja:duration:075:'+currentVoice+':'+item.id+':'+item.body.length;
+}
+function rememberDuration(item,seconds){
+ if(!Number.isFinite(seconds)||seconds<=0)return;
+ try{localStorage.setItem(durationKey(item),String(seconds))}catch{}
+}
+function durationLabel(item){
+ let measured=0;
+ try{measured=Number(localStorage.getItem(durationKey(item)))}catch{}
+ const known=Number.isFinite(measured)&&measured>0;
+ const words=item.body.trim().split(/\s+/).length;
+ const seconds=known?Math.ceil(measured):5*Math.round(words*60/(140*.75)/5);
+ return (known?'':'≈ ')+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+}
 function showSession(m){
  const breathing=!!m.times;
  const total=breathing?m.cycles*m.times.reduce((a,b)=>a+b):0;
@@ -66,8 +82,8 @@ function showSession(m){
 }
 function draw(s){
  if(!s.total){
-  el('count').textContent=s.loading?'…':'≈ '+s.m.min;
-  el('unit').textContent=s.loading?'':'MIN';
+  el('count').textContent=s.loading?'…':durationLabel(s.m);
+  el('unit').textContent=s.loading?'':'MIN : SEK';
   el('step').textContent=s.loading?'Po përgatitet meditimi i plotë…':'Fillo kur të jesh gati.';
   el('progress').style.width='0%';return;
  }
@@ -125,6 +141,7 @@ async function runSession(){
    if(!s.buffer)s.buffer=await recording(s);
    if(session!==s)return;
    s.total=s.buffer.duration;
+   rememberDuration(s.m,s.total);
    if(!s.source){
     const src=ctx.createBufferSource();
     src.buffer=s.buffer;src.connect(ctx.destination);

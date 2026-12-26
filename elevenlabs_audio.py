@@ -74,7 +74,7 @@ def prepare_audio(kind, item, voice):
     # Give the whole meditation a single delivery cue, outside the visible transcript.
     if meditation and model in ("eleven_v4", "eleven_v4_turbo", "eleven_v3"):
         text = "[soft, relaxed, slightly lower register] " + text
-    payload={"text":text,"model_id":model,"voice_settings":{"speed":0.86 if meditation else 0.94}}
+    payload={"text":text,"model_id":model,"voice_settings":{"speed":0.75}}
     body=json.dumps(payload,ensure_ascii=False).encode("utf-8")
     directory=cache_directory()
     def cache_path(data):
