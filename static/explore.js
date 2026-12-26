@@ -109,7 +109,10 @@ function playControl(action){
  return '<button type="button" class="roundplay" aria-label="Luaj" data-action="'+action+'">'+icon('play')+'</button>'
 }
 function setPlay(b,ic,label){
- b.innerHTML=icon(ic);
+ const loading=ic==='loading';
+ b.innerHTML=icon(loading?'play':ic);
  b.setAttribute('aria-label',label);
- b.classList.toggle('waiting',ic==='clock')
+ b.setAttribute('aria-busy',String(loading));
+ b.disabled=loading;
+ b.classList.toggle('waiting',loading)
 }

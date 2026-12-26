@@ -112,7 +112,7 @@ async function recording(s){
  if(!audio.ok)throw Error('Audio HTTP '+audio.status);
  return ctx.decodeAudioData(await audio.arrayBuffer());
 }
-function runLabel(label,ic){setPlay(document.querySelector('[data-action="run"]'),ic==='headphones'?'clock':ic,label)}
+function runLabel(label,ic){setPlay(document.querySelector('[data-action="run"]'),ic,label)}
 function finish(s){
  if(session!==s)return;
  s.finished=true;s.playing=false;s.elapsed=s.total;s.source=null;
@@ -137,7 +137,7 @@ async function runSession(){
  s.loading=true;button.disabled=true;
  try{
   el('guide-status').textContent='';
-  if(!s.m.times&&!s.buffer){runLabel('Po ngarkohet…','headphones');draw(s)}
+  if(!s.m.times&&!s.buffer){runLabel('Po ngarkohet…','loading');draw(s)}
   await unlock();if(session!==s)return;
   if(!s.m.times){
    if(!s.buffer)s.buffer=await recording(s);

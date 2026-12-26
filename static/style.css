@@ -115,3 +115,10 @@ main{padding:10px clamp(14px,4.6vw,28px) calc(110px + env(safe-area-inset-bottom
 .mood-button{height:auto;min-height:80px}
 @media(hover:hover){.topic-grid a:hover{border-color:var(--accent)}}
 @media(max-width:350px){.topic-grid a{font-size:10px}}
+
+.roundplay.waiting:disabled{position:relative;opacity:1;cursor:progress}
+.roundplay.waiting::after{content:"";position:absolute;inset:-5px;border:3px solid #94dfd640;border-top-color:var(--accent);border-radius:50%;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .roundplay.waiting::after{animation:audio-loading 1s linear infinite}
+}
+@keyframes audio-loading{to{transform:rotate(360deg)}}

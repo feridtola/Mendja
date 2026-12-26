@@ -46,11 +46,11 @@ let remoteAudio=null,audioEpoch=0,voiceAbort=null;
 function statusVoice(message,error=false){
  const el=document.getElementById('voice-status');if(el){el.textContent=message;el.classList.toggle('error',error)}
 }
-function playerMarkup(){return '<section id="voice-panel" class="voice-panel" hidden><div id="voice-status" role="status" aria-live="polite"></div><audio id="voice-audio" controls preload="metadata" playsinline hidden></audio><div class="voice-links"><a id="voice-file" href="#" target="_blank" rel="noopener" hidden>Hap MP3</a><a id="voice-download" href="#" download="mendja.mp3" hidden>Shkarko MP3</a></div></section>'}
+function playerMarkup(){return '<section id="voice-panel" class="voice-panel" hidden><div id="voice-status" role="status" aria-live="polite"></div><audio id="voice-audio" controls preload="metadata" playsinline hidden></audio><div class="voice-links"><button type="button" class="pill" data-action="cancelvoice" id="cancel-voice" hidden>Anulo ngarkimin</button><a id="voice-file" href="#" target="_blank" rel="noopener" hidden>Hap MP3</a><a id="voice-download" href="#" download="mendja.mp3" hidden>Shkarko MP3</a></div></section>'}
 function stopAudio(){
  accompaniment(false);
  audioEpoch++; if(voiceAbort){voiceAbort.abort();voiceAbort=null}
- if(remoteAudio){const old=remoteAudio;remoteAudio=null;old.onplay=null;old.onpause=null;old.onended=null;old.onerror=null;old.onloadedmetadata=null;old.onwaiting=null;old.pause();old.removeAttribute('src');old.load();old.hidden=true}
+ if(remoteAudio){const old=remoteAudio;remoteAudio=null;old.onplaying=null;old.onpause=null;old.onended=null;old.onerror=null;old.onloadedmetadata=null;old.onwaiting=null;old.pause();old.removeAttribute('src');old.load();old.hidden=true}
  const panel=document.getElementById('voice-panel');if(panel)panel.hidden=true;
  if('speechSynthesis' in window)speechSynthesis.cancel();audioActive=false
 }
@@ -62,11 +62,12 @@ async function playVoice(kind,item,text,b){
   else remoteAudio.pause();
   return
  }
- if(audioActive){stopAudio();resetVoiceButtons();return}
- stopAudio();const epoch=audioEpoch;audioActive=true;voiceAbort=new AbortController();setPlay(b,'clock','Anulo ngarkimin');
+ if(audioActive)return;
+ stopAudio();const epoch=audioEpoch;audioActive=true;voiceAbort=new AbortController();setPlay(b,'loading','Po ngarkohet…');
+ const cancel=el('cancel-voice');cancel.hidden=false;
  const panel=document.getElementById('voice-panel');panel.hidden=false;
  document.getElementById('voice-file').hidden=true;document.getElementById('voice-download').hidden=true;
- statusVoice('Po përgatitet audioja në ElevenLabs…');
+ statusVoice('Po përgatitet audioja. Do të nisë automatikisht…');
  try{
   const res=await fetch('/api/audio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,item,voice:currentVoice}),signal:voiceAbort.signal});
   if(epoch!==audioEpoch)return;
@@ -79,14 +80,12 @@ async function playVoice(kind,item,text,b){
   const file=document.getElementById('voice-file'),download=document.getElementById('voice-download');
   file.href=result.url;file.hidden=false;download.href=result.url;download.download='mendja-'+item+'.mp3';download.hidden=false;
   a.hidden=false;a.muted=false;a.volume=1;
-  statusVoice('Audioja u krijua. Shtyp ▶ për ta dëgjuar.');
-  setPlay(b,'play','Luaj');
+  statusVoice('Po ngarkohet audioja…');
   a.onloadedmetadata=()=>{if(epoch!==audioEpoch)return;
    rememberDuration(selectedSpeech,a.duration);
    el('speech-duration').textContent=durationLabel(selectedSpeech);
    if(a.paused)statusVoice('Gati · '+durationLabel(selectedSpeech)+'. Shtyp ▶.')};
-  a.onplaying=()=>{if(epoch===audioEpoch)accompaniment(true)};
-  a.onplay=()=>{if(epoch!==audioEpoch)return;setPlay(b,'pause','Pauzë');statusVoice('Po luhet · '+(currentVoice==='Grua'?'Lauren':'Roger'))};
+  a.onplaying=()=>{if(epoch!==audioEpoch)return;accompaniment(true);setPlay(b,'pause','Pauzë');statusVoice('Po luhet · '+(currentVoice==='Grua'?'Lauren':'Roger'))};
   a.onpause=()=>{if(epoch===audioEpoch)accompaniment(false);if(epoch!==audioEpoch)return;setPlay(b,'play','Luaj');statusVoice('Në pauzë. Shtyp ▶ për të vazhduar.')};
   a.onwaiting=()=>{if(epoch===audioEpoch)accompaniment(false);if(epoch===audioEpoch)statusVoice('Po ngarkohet audioja…')};
   a.onended=()=>{if(epoch===audioEpoch)accompaniment(false);if(epoch!==audioEpoch)return;setPlay(b,'play','Luaj');statusVoice('Audioja përfundoi.')};
@@ -96,6 +95,7 @@ async function playVoice(kind,item,text,b){
   // The visible player is always available for a direct, user-initiated play.
   try{await a.play()}catch(e){if(epoch===audioEpoch){statusVoice('Audioja është gati. Shtyp ▶ në player.');setPlay(b,'play','Luaj')}}
  }catch(error){if(epoch!==audioEpoch)return;audioActive=false;resetVoiceButtons();statusVoice('Lidhja me serverin dështoi. '+(error.message||''),true)}
+ finally{if(epoch===audioEpoch)cancel.hidden=true}
 }
 function cleanup(){disposeSession();if(timer){clearInterval(timer);timer=null}stopAudio()}
 function shell(content,section,title){
@@ -115,7 +115,8 @@ function journal(){let html=heading('Vetëm për sytë e tu','Ditari','Shkrimi i
 function noteDialog(id){const n=id?state.notes.find(x=>x.id===id):null;modal.innerHTML='<div class="overlay"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="modal-heading"><button class="iconbtn close" data-action="close" aria-label="Mbyll">'+icon('close')+'</button><h2 id="modal-heading">'+(n?'Ndrysho shënimin':'Shënim i ri')+'</h2><form id="note-form" data-id="'+esc(id||'')+'"><label for="title">Titulli (opsional)</label><input id="title" placeholder="Si e quaj këtë ditë?" value="'+esc(n?.title||'')+'" maxlength="120"><label for="note">Shënimi</label><textarea id="note" required placeholder="Shkruaj lirshëm. Askush tjetër nuk e lexon." maxlength="30000">'+esc(n?.body||'')+'</textarea><div class="actions">'+btn('Anulo','close')+'<button class="button primary" type="submit">Ruaj</button></div></form></div></div>';document.getElementById('title').focus()}
 function auth(){cleanup();const reg=location.pathname==='/register';document.title='Mendja — '+(reg?'Regjistrohu':'Hyr');app.innerHTML='<div class="login"><div class="login-box"><div class="brand"><img class="logo" src="/static/mendja.svg" width="44" height="44" alt="">Mendja</div><h1>'+(reg?'Krijo llogari':'Mirë se u ktheve')+'</h1><p class="muted">'+(reg?'Regjistrohu në Mendja':'Hyr në llogarinë tënde')+'</p><form id="auth-form" data-mode="'+(reg?'register':'login')+'">'+(reg?'<label for="name">Emri</label><input id="name" required autocomplete="name">':'')+'<label for="email">Email</label><input id="email" type="email" required autocomplete="email"><label for="password">Fjalëkalimi</label><input id="password" type="password" required '+(reg?'minlength="10" autocomplete="new-password"':'autocomplete="current-password"')+'><div id="auth-error" class="error"></div><button type="submit" class="button primary">'+(reg?'Regjistrohu':'Hyr')+'</button></form><p class="muted">'+(reg?'Ke llogari? <a href="/login">Hyr</a>':'Nuk ke llogari? <a href="/register">Krijo llogari</a>')+'</p><button class="button" data-action="demo">Vazhdo pa llogari (demo)</button><p class="tiny muted">Demo: të dhënat ruhen vetëm në këtë shfletues.</p></div></div>'}
 function render(){cleanup();modal.innerHTML='';const p=location.pathname.replace(/\/$/,'')||'/',[_,section,id]=p.split('/');if(!user||section==='login'||section==='register'){auth();return}if(section==='qetesi')relax();else if(section==='sos')sos();else if(section==='profili')profile();else if(section==='frymemarrja'||id==='frymemarrja-478'){const m=find(breaths,id);m?showSession(m):breathList()}else if(section==='kategorite'){const c=find(categories,id);id&&c?category(c):categoryList()}else if(section==='meditimi'){const m=find(meditations,id);id&&m?showSession(m):medList()}else if(section==='fjalime'){const s=find(speeches,id);id&&s?speech(s):categoryList()}else if(section==='ditari')journal();else home()}
-document.addEventListener('click',async e=>{const a=e.target.closest('a');if(a&&a.getAttribute('href')?.startsWith('/')&&!a.hasAttribute('download')&&a.target!=='_blank'&&!a.getAttribute('href').startsWith('/api/audio/')&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();if(a.hasAttribute('data-return')&&history.state?.from){history.back();return}navigate(a.getAttribute('href'));return}const b=e.target.closest('[data-action]');if(!b)return;const [action,param]=b.dataset.action.split(':');if(action==='start'){
+document.addEventListener('click',async e=>{const a=e.target.closest('a');if(a&&a.getAttribute('href')?.startsWith('/')&&!a.hasAttribute('download')&&a.target!=='_blank'&&!a.getAttribute('href').startsWith('/api/audio/')&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();if(a.hasAttribute('data-return')&&history.state?.from){history.back();return}navigate(a.getAttribute('href'));return}const b=e.target.closest('[data-action]');if(!b)return;const [action,param]=b.dataset.action.split(':');if(action==='cancelvoice'){stopAudio();resetVoiceButtons();return}
+if(action==='start'){
  navigate(b.dataset.url);
  document.querySelector('[data-action="run"],[data-action="listen"]')?.click();return
 }else if(action==='search'){
