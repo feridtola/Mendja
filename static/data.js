@@ -450,6 +450,78 @@ const meditations = [
     "desc": "Provo si ndihet të lësh pak vend mes asaj që dëgjon dhe asaj që thua.",
     "min": 2,
     "body": "Ulu si të vjen më lehtë. Lëre shikimin të pushojë diku përpara teje. Për një çast dëgjo zërin tim. Vër re si ngrihet pak në fillim të fjalisë dhe si zbutet kur ajo mbaron.\n\nTani, përtej zërit tim, çfarë dëgjon? Ndoshta një hap në korridor. Një makinë jashtë. Një gumëzhimë e ulët që deri tani s’e kishe vënë re.\n\nZgjidh një nga ata tinguj. Ndiqe si të ndiqje një vijë me laps. Ku bëhet më i fortë? Ku mezi dëgjohet? Kur të shuhet, vër re cili tingull zë vendin e tij.\n\nNdoshta mendja ka filluar të kërkojë se nga vjen zhurma. Kështu na ndodh edhe në biseda. Teksa tjetri flet, ne fillojmë të përgatisim përgjigjen. Sapo ta vësh re, mund të kthehesh te zëri që po dëgjon.\n\nPërfytyro tani dikë që të pëlqen ta dëgjosh. Po të tregon si i shkoi dita. Vër re fytyrën e atij njeriu, mënyrën si flet. Lëre fjalinë të mbarojë… Prit edhe një çast. Ndoshta ka diçka tjetër për të shtuar.\n\nÇfarë do të doje ta pyesje me kureshtje të sinqertë? Ndoshta, si ishte për ty ai çast? Dëgjoje si tingëllon pyetja me zërin tënd.\n\nTani kthehu te tingujt e dhomës. Lëvizi shpatullat. Në bisedën e ardhshme, provo të presësh edhe atë çast të vogël. Shiko çfarë dëgjon."
+  },
+  {
+    "id": "pritja",
+    "title": "Kur pret një përgjigje",
+    "min": 1,
+    "tag": "ANKTHI",
+    "desc": "Ktheje vëmendjen te dhoma ku ndodhesh ndërsa pret një lajm.",
+    "body": "Ndoshta sapo e kontrollove telefonin dhe ende nuk ka ardhur asgjë. Nëse do, vendose pranë vetes me ekranin poshtë. Për pak çaste, le të shohim çfarë ka këtu, në këtë dhomë.\n\nGjej me sy një vijë. Mund të jetë buza e tavolinës ose korniza e një dritareje. Ndiqe ngadalë nga njëri skaj në tjetrin. Aty ku mbaron vija, lëre shikimin të pushojë.\n\nNëse të vjen mendimi se çfarë do të thotë kjo heshtje, thuaji vetes me butësi, ende nuk e di. Ndiej peshën e duarve mbi gjunjë. Dëgjo një tingull që vjen nga larg.\n\nTani zgjidh diçka të vogël që mund ta bësh ndërsa pret. Ndoshta do ta pish çajin sa është ende i ngrohtë. Merre filxhanin me të dyja duart. Ke kohë për këtë gllënjkë.",
+    "topic": "ankthi"
+  },
+  {
+    "id": "pas-ekranit",
+    "title": "Pak hapësirë pas ekranit",
+    "min": 1,
+    "tag": "STRESI",
+    "desc": "Një pushim për sytë, duart dhe shpatullat mes dy detyrave.",
+    "body": "Lëri duart të pushojnë larg tastierës. Nëse mban diçka në dorë, vendose mbi tavolinë. Vëre si hapen gishtat kur nuk kanë më çfarë të mbajnë.\n\nTani shiko përtej ekranit. Gjej pikën më të largët që mund të shohësh pa u sforcuar. Ndoshta sheh një çati, ndoshta vetëm murin përballë. Lëri sytë të puliten lirshëm.\n\nKtheje vëmendjen te shpina. Mbështetu pak më mirë në karrige. Lëvizi shpatullat me një rreth të vogël, nëse të bën mirë. Kur të ndalosh, ndiej ku prehen krahët.\n\nPara se të kthehesh te puna, zgjidh vetëm një gjë që do të hapësh në ekran. Të tjerat mund të presin radhën. Merr edhe një çast për të parë larg. Pastaj kthehu me ritmin tënd.",
+    "topic": "stresi"
+  },
+  {
+    "id": "ngjyra",
+    "title": "Një ngjyrë në një ditë gri",
+    "min": 1,
+    "tag": "HUMORI I ULËT",
+    "desc": "Një ushtrim i lehtë vëzhgimi për çastet kur të mungon energjia.",
+    "body": "Mund të qëndrosh pikërisht aty ku je. Për këtë çast mjafton të hapësh sytë dhe të shohësh rreth vetes. Cila ngjyrë të bie në sy e para?\n\nNdoshta është e kaltra e një cope rrobe. Shikoje pak më gjatë. Ku duket më e çelët? Ku e mbulon hija? Ndiq me sy mënyrën si ndryshon ngjyra nëpër palat e rrobës ose në sipërfaqen që ke zgjedhur.\n\nTani kërko një grimcë të asaj ngjyre diku tjetër. Nëse nuk e gjen, lëre shikimin të ndalet te një ngjyrë e dytë. Vëri një emër me mendje.\n\nNuk ke pse të ndihesh ndryshe në fund të këtij ushtrimi. Mjafton që për një çast i kushtove vëmendje diçkaje pranë teje. Kur të duash, lëvizi pak duart dhe zgjidh si do të vazhdosh.",
+    "topic": "depresioni"
+  },
+  {
+    "id": "pikat",
+    "title": "Shi në dritare",
+    "min": 1,
+    "tag": "GJUMI",
+    "desc": "Një përfytyrim i qetë për fundin e ditës.",
+    "body": "Rregulloje jastëkun derisa koka të mbështetet rehat. Lëri krahët aty ku ndihen mirë. Nëse do, mbylli sytë dhe përfytyro një dritare në një mbrëmje me shi.\n\nJashtë, drita e një llambe rruge bie mbi xham. Një pikë e vogël shiu kap atë dritë. Për një çast qëndron pa lëvizur. Pastaj rrëshqet ngadalë dhe bashkohet me një pikë tjetër.\n\nLëre pamjen të zbehet pak. Përfytyro vetëm zhurmën e butë të shiut mbi parvaz. Herë dëgjon disa pika bashkë, herë ka pak qetësi mes tyre.\n\nNëse të kujtohet diçka për nesër, mund ta lësh të kalojë si ajo pikë në xham. Ndjeje përsëri jastëkun nën faqe. Lëre nofullën të çlodhet. Tani edhe zëri im do të pushojë. Ti mund të rrish kështu, ngrohtë, nën mbulesë.",
+    "topic": "gjumi"
+  },
+  {
+    "id": "pasqyra",
+    "title": "Si do t’i flisje një miku?",
+    "min": 1,
+    "tag": "VETËVLERËSIMI",
+    "desc": "Provo një mënyrë më të drejtë për t’i folur vetes pas një gabimi.",
+    "body": "Gjej një pozicion të rehatshëm. Sill ndër mend një gabim të vogël të ditëve të fundit. Zgjidh diçka që mund ta kujtosh pa u rënduar shumë.\n\nDëgjo për një çast fjalët që i the vetes atë ditë. Vëre tonin e tyre. Tani përfytyro sikur një mik po të rrëfen të njëjtën ngjarje. Ai e di ku gaboi. Po pret të dëgjojë çfarë ke për t’i thënë.\n\nSi do ta nisje fjalinë? Ndoshta do t’i thoshe, e kuptoj sa shumë të interesonte kjo punë. Mund ta provojmë përsëri bashkë.\n\nLëre fytyrën e mikut të largohet nga përfytyrimi. Me të njëjtin ton, thuaja vetes fjalinë që zgjodhe. Jepi pak kohë të të tingëllojë e natyrshme. Kur të ngrihesh, merre me vete atë ton, sidomos kur të vijë koha për ta ndrequr gabimin.",
+    "topic": "vetevleresimi"
+  },
+  {
+    "id": "duart",
+    "title": "Kur të shtrëngohen grushtet",
+    "min": 1,
+    "tag": "ZEMËRIMI",
+    "desc": "Vëre tensionin dhe krijo një çast për të zgjedhur përgjigjen.",
+    "body": "Nëse mundesh, largohu për pak nga biseda. Gjej një vend ku mund të rrish pa të ndërprerë kush. Shiko duart. Si po i mban në këtë çast?\n\nLëre gishtin e madh të largohet pak nga pëllëmba. Pastaj jepu hapësirë gishtave të tjerë. Ktheji pëllëmbët lart, nëse të vjen natyrshëm, dhe mbështeti mbi këmbë.\n\nVëre ndryshimin mes dorës së majtë dhe së djathtës. Ndoshta njëra është më e ngrohtë. Ndoshta ende ndien tension. Mund ta lësh aty pa e shtyrë të largohet.\n\nTani pyete veten çfarë do që tjetri të kuptojë. Provoje me një fjali të vetme, në heshtje. Nëse ende të vjen të bërtasësh, jepi vetes më shumë kohë. Ti mund të vendosësh kur je gati për ta vazhduar bisedën.",
+    "topic": "zemerimi"
+  },
+  {
+    "id": "stina",
+    "title": "Një vend për mallin",
+    "min": 1,
+    "tag": "TRISHTIMI",
+    "desc": "Një kujtim i vogël, me mundësinë për t’u kthyer në të tashmen kur të duash.",
+    "body": "Ndjeje mbështetjen poshtë këmbëve. Shiko rreth vetes dhe zgjidh një send të njohur. Sa herë të duash, mund ta kthesh vëmendjen te ky send.\n\nNëse sot të bën mirë, kujto një stinë që të lidh me dikë që të mungon. Ndoshta është vjeshtë dhe po ecni nëpër gjethe. Ndoshta është verë dhe nga dritarja hyn era e detit.\n\nZgjidh vetëm një hollësi nga ai çast. Një tingull, një aromë, një ngjyrë. Rri pak me të. Nëse të vjen një buzëqeshje, lëre të vijë. Edhe lotët kanë vend këtu.\n\nTani shiko sërish sendin që zgjodhe në fillim. Vëre formën e tij. Ndjeje dyshemenë nën këmbë. Kujtimin mund ta vizitosh përsëri një ditë tjetër. Për tani, kthehu ngadalë këtu.",
+    "topic": "trishtimi"
+  },
+  {
+    "id": "biseda",
+    "title": "Para një bisede të vështirë",
+    "min": 1,
+    "tag": "MARRËDHËNIET",
+    "desc": "Gjej fjalinë me të cilën do ta nisësh bisedën.",
+    "body": "Ulu rehat dhe lëre shikimin të pushojë në një pikë përpara teje. Përfytyro dy karrige përballë njëra tjetrës. Në njërën je ti. Tjetra është ende bosh.\n\nPara se të përfytyrosh personin tjetër, pyete veten çfarë do të doje të ndryshonte pas bisedës. Jepi vetes kohë për të gjetur një përgjigje të thjeshtë.\n\nNdoshta dëshiron që të kaloni pak kohë bashkë. Provo t’i thuash me zë të ulët këto fjalë. Më ka marrë malli të rrimë bashkë. A mund të dalim për një shëtitje këtë javë?\n\nGjej tani fjalët e tua. Thuaji ngadalë dhe vër re si ndihesh kur i dëgjon. Lëre përgjigjen e tjetrit për bisedën e vërtetë. Shiko karrigen ku je ulur tani. Nga ky ushtrim merr me vete vetëm fjalinë e parë.",
+    "topic": "marredheniet"
   }
 ];
 const speeches = [
@@ -524,5 +596,77 @@ const speeches = [
     "min": 2,
     "desc": "Për ditët kur e shtyn kujdesin për veten deri pas punës së fundit.",
     "body": "Ke vënë re sa shpejt e kupton kur lodhet dikush që do? I afron një karrige. I mbush një gotë ujë. I thua, ulu pak, se e mbaroj unë këtë.\n\nPo kur je ti ai njeri, sa herë i thua vetes, edhe pak, sa të mbaroj këtë punë?\n\nMendo për një çast si ke ardhur deri këtu sot. Këmbët të kanë mbajtur. Duart kanë punuar. Sytë kanë ndjekur faqe të tëra me fjalë. Dhe tani, ndërsa më dëgjon, mbase e vë re se nofullën ende e mban të shtrënguar.\n\nLëre të çlirohet pak. Ndrysho pozicionin nëse dëshiron. Pyete veten çfarë do t’i ofroje tani një njeriu që e do, po ta shihje ulur ashtu si je ti.\n\nNdoshta një vakt të ngrohtë. Ndoshta pak ajër. Ndoshta do t’i merrje njërën prej punëve nga duart.\n\nZgjidh një gjë që mund ta bësh për vete sot. Vendose diku në ditën tënde, aty ku zakonisht gjen kohë për të gjithë të tjerët.\n\nDhe kur të dëgjosh atë zërin e njohur që thotë, edhe pak, provo t’i përgjigjesh me fjalët që i thua aq lehtë dikujt tjetër. Ulu pak. Kemi kohë."
+  },
+  {
+    "id": "dy-kolona",
+    "title": "Çfarë di dhe çfarë po hamendësoj?",
+    "min": 1,
+    "tag": "ANKTHI",
+    "desc": "Si të dallosh një fakt nga një skenar që ende nuk ka ndodhur.",
+    "body": "Ke marrë një mesazh të shkurtër. Flasim nesër. Dy fjalë. Deri në darkë, në mendjen tënde biseda ka ndodhur dhjetë herë dhe çdo herë ka përfunduar keq.\n\nMerr një fletë dhe ndaje në dy pjesë. Në të majtë shkruaj çfarë di. Dikush dëshiron të flasë me mua nesër. Në të djathtë shkruaj çfarë po hamendëson. Ndoshta kam bërë diçka gabim. Shiko sa e shkurtër është ana e majtë.\n\nKa raste kur mund të kërkosh një sqarim. A ka diçka që duhet ta përgatis për nesër? Nëse e ke bërë tashmë pyetjen, lëre përgjigjen të vijë kur të vijë.\n\nSonte, kur të fillojë përsëri ajo bisedë në mendjen tënde, kthehu te fleta. Lexo anën e majtë. Pastaj palose fletën dhe vazhdo mbrëmjen tënde.",
+    "topic": "ankthi"
+  },
+  {
+    "id": "mbylle-diten",
+    "title": "Lëre punën te dera",
+    "min": 1,
+    "tag": "STRESI",
+    "desc": "Një ritual i shkurtër për të mbyllur ditën e punës.",
+    "body": "E ke fikur kompjuterin, por ndërsa lan enët, ende po i përgjigjesh një mesazhi pune në mendje. Të kujtohet një shifër që duhet kontrolluar. Pastaj një telefonatë. Papritur, je përsëri në zyrë.\n\nProvo diçka para se të largohesh sot. Shkruaj ku e le punën dhe cili është veprimi i parë që do të bësh nesër. Për shembull, e mbarova tabelën. Në mëngjes do të kontrolloj kolonën e fundit me Arbenin.\n\nLëre shënimin atje ku do ta gjesh kur të ulesh për të punuar. Tani mbylle kompjuterin. Nëse punon nga shtëpia, ço filxhanin në kuzhinë dhe ndërro vend.\n\nKur të kujtohet sërish ajo shifër, mund t’i thuash vetes, e kam shënuar ku do të vazhdoj. Sonte dua ta dëgjoj deri në fund historinë që po më tregojnë në tavolinë.",
+    "topic": "stresi"
+  },
+  {
+    "id": "ftesa",
+    "title": "Një ftesë e vogël",
+    "min": 1,
+    "tag": "HUMORI I ULËT",
+    "desc": "Si të kërkosh pak shoqëri kur të mungojnë fjalët.",
+    "body": "Ndonjëherë e hap bisedën në telefon, shkruan tri fjalë dhe i fshin. Si t’ia shpjegosh dikujt një ditë që mezi e kupton edhe vetë?\n\nMendo për një njeri me të cilin mund të rrish edhe në heshtje. Çfarë do të të bënte mirë të bëje me të sot? Një ecje deri te furra e bukës? Një telefonatë e shkurtër ndërsa përgatit darkën?\n\nMund t’i shkruash kështu. Sot e kam pak të vështirë të flas. A ke kohë të më bësh shoqëri për një kafe? Kjo është një ftesë e plotë. Mund t’i tregosh më shumë kur të jesh gati.\n\nNëse ai person sot nuk ka kohë, mund të caktoni një ditë tjetër ose t’i drejtohesh dikujt tjetër. Për tani, zgjidh një emër dhe shkruaj një fjali që tingëllon si ti.",
+    "topic": "depresioni"
+  },
+  {
+    "id": "ora",
+    "title": "Kur shikon orën gjatë natës",
+    "min": 1,
+    "tag": "GJUMI",
+    "desc": "Një mënyrë për ta lënë mënjanë llogaritjen e orëve deri në mëngjes.",
+    "body": "Zgjohesh në mes të natës. Dora të shkon te telefoni dhe menjëherë fillon llogaria. Nëse më zë gjumi tani, sa orë më mbeten? Kalojnë disa minuta dhe llogaria nis nga e para.\n\nNëse alarmi është vendosur, mund ta kthesh ekranin nga ana tjetër. Mëngjesi ka një sinjal të vetin. Nuk ke nevojë ta presësh duke numëruar minutat.\n\nProvo të kujtosh një rrugicë të njohur. Nisu nga dera e shtëpisë. Në cilën anë është pema e parë? Çfarë ngjyre ka porta e fqinjit? Ec në mendje aq ngadalë sa të duash.\n\nNëse diku të humbet filli, lëre aty. Edhe po të jesh ende zgjuar, mund të rrish rehat për pak. Sonte, kur të të vijë dëshira për të bërë një llogari tjetër, kujto vetëm pemën e parë.",
+    "topic": "gjumi"
+  },
+  {
+    "id": "krahasimi",
+    "title": "Kur të duket se ke mbetur prapa",
+    "min": 1,
+    "tag": "VETËVLERËSIMI",
+    "desc": "Mat përparimin tënd me një shembull nga jeta jote.",
+    "body": "Një shoqe njofton se ka gjetur punën që donte. Ti gëzohesh për të. Pastaj mbyll telefonin dhe të lind një pyetje që të dhemb. Po unë, ku jam?\n\nProvo t’i përgjigjesh duke parë gjashtë muajt e tu të fundit. Cila punë të merrte një pasdite të tërë dhe sot e bën për një orë? Cilin kufi arrin ta vendosësh sot kur dikur pranoje çdo kërkesë?\n\nNdoshta përparimi yt këtë muaj ka qenë të kërkosh ndihmë më herët. Pak njerëz e kanë parë atë çast. Ti e di sa të ka kushtuar.\n\nShkruaj një fjali që fillon me fjalët, dikur e kisha të vështirë. Pastaj shkruaj si e bën sot. Ruaje këtë shembull. Kur të pyesësh përsëri ku je, do të kesh një përgjigje që vjen nga jeta jote.",
+    "topic": "vetevleresimi"
+  },
+  {
+    "id": "riparimi",
+    "title": "Pas një fjale që lëndoi",
+    "min": 1,
+    "tag": "ZEMËRIMI",
+    "desc": "Si të kërkosh falje duke marrë përgjegjësi për atë që the.",
+    "body": "Pak më parë ngrite zërin. Tani po kërkon fjalët për t’u kthyer në bisedë. Mund të ndiesh ende zemërim për atë që ndodhi dhe njëkohësisht të të vijë keq për mënyrën si fole.\n\nFillo me veprimin tënd. Të ndërpreva dhe të thashë se nuk kupton asgjë. Ishte e padrejtë. Më vjen keq. Ndale fjalinë këtu. Jepi personit tjetër kohë të të përgjigjet, edhe nëse përgjigjja është se i duhet pak hapësirë.\n\nKur të jeni gati, thuaj çfarë do të bësh herën tjetër. Kur ta kuptoj se po e ngre zërin, do të kërkoj pak pushim dhe do të caktojmë kur të vazhdojmë.\n\nZgjidh një premtim që mund ta mbash. Herën e ardhshme kur biseda të nxehet, kujtoje atë fjali dhe bëj pikërisht atë që premtove.",
+    "topic": "zemerimi"
+  },
+  {
+    "id": "receta",
+    "title": "Receta që mbeti në shtëpi",
+    "min": 1,
+    "tag": "TRISHTIMI",
+    "desc": "Një mënyrë e thjeshtë për të ndarë një kujtim me dikë.",
+    "body": "Te disa receta të shtëpisë mungon gjithmonë një masë. Sa miell duhet? Aq sa të marrë brumi. Dhe papritur të merr malli për duart që e dinin saktësisht kur duhej ndalur.\n\nNëse sot ke dëshirë, zgjidh një ushqim që të kujton dikë. Mund të jetë edhe një fetë buke e thekur. Shkruaj si e përgatiste, në cilën pjatë ta sillte dhe çfarë thoshte kur uleshit për të ngrënë.\n\nNdoshta dikush tjetër në familje kujton një hollësi që ty të ka shpëtuar. Mund ta pyesësh, a të kujtohet çfarë i hidhte sipër? Lëre bisedën të shkojë ku të dojë.\n\nNëse sot të duket shumë, shkruaj vetëm emrin e gatimit. Fleta mund të presë. Kur të kesh dëshirë, pranë përbërësve shto edhe atë fjali që dëshiron ta mbash mend.",
+    "topic": "trishtimi"
+  },
+  {
+    "id": "pyetja",
+    "title": "Dëshiron të të dëgjoj apo të të ndihmoj?",
+    "min": 1,
+    "tag": "MARRËDHËNIET",
+    "desc": "Një pyetje që i jep tjetrit hapësirë të tregojë çfarë i duhet.",
+    "body": "Një njeri i afërt të rrëfen një ditë të keqe. Pa e mbaruar mirë fjalinë, ti ke gati tri zgjidhje. Ia thua të parën dhe e sheh si i bie fytyra. Ti deshe t’ia lehtësoje ditën. Çfarë ndodhi?\n\nProvo një pyetje të vogël. Do që thjesht të të dëgjoj, apo të mendojmë bashkë çfarë mund të bësh? Pastaj prit. Edhe heshtja i jep kohë tjetrit të kuptojë çfarë i duhet.\n\nNëse do të flasë, lëre telefonin mënjanë. Kur të ndalet, mund ta pyesësh cila pjesë e ditës e lodhi më shumë. Nëse kërkon ide, filloni me një të vetme.\n\nEdhe ti mund ta përdorësh këtë fjali kur ke një ditë të vështirë. Provoje sonte. Kam diçka për të të treguar dhe do të më bënte mirë vetëm të më dëgjoje.",
+    "topic": "marredheniet"
   }
 ];
