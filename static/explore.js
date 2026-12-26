@@ -43,7 +43,13 @@ function panicNotice(){
 }
 function topicTracks(c){
  if(!c)return [];
- const extras={ankthi:['mendimet'],stresi:['skanimi-trupit','trupi-yte-te-degjon'],gjumi:['bregu']};
+ const extras={
+  ankthi:['ankorimi-54321','mendimet'],
+  stresi:['vemendja-5','skanimi-trupit','trupi-yte-te-degjon'],
+  depresioni:['mengjesi'],gjumi:['qetesimi-para-gjumit','bregu'],
+  vetevleresimi:['dhembshuria'],zemerimi:['pauza'],
+  trishtimi:['kujtimi'],marredheniet:['degjimi']
+ };
  const matches=item=>item.topic===c.id||extras[c.id]?.includes(item.id);
  const ordered=[find(meditations,c.med),find(speeches,c.speech),...meditations.filter(matches),...speeches.filter(matches)];
  return [...new Map(ordered.filter(Boolean).map(item=>[item.id,item])).values()]

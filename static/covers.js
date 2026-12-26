@@ -1,5 +1,14 @@
 /* Each recording has a permanent landscape and colourway. */
 const coverArt = {
+ 'ankthi-trupi':[2,0,'Ankthi'],
+ 'stresi-trupi':[5,1,'Stresi'],
+ 'humori-i-ulet-trupi':[0,5,'Humori'],
+ 'gjumi-trupi':[3,2,'Gjumi'],
+ 'vetevleresimi-trupi':[1,4,'Vetëvlerësimi'],
+ 'zemerimi-trupi':[4,3,'Zemërimi'],
+ 'humbja-trupi':[2,2,'Humbja'],
+ 'marredheniet-trupi':[5,0,'Afërsia'],
+ 'panika-trupi':[4,6,'Panika'],
  'panika-tani':[5,6,'Këtu'],
  'panika-fryma':[0,0,'Ritmi'],
  'panika-sendi':[1,3,'Prekja'],
@@ -26,7 +35,7 @@ const coverArt = {
  meditimi:[3,6,'Meditim'],frymemarrja:[4,6,'Fryma']
 };
 function landscape(id){
- const [scene,tone,label]=coverArt[id];
+ const [scene,tone,label]=coverArt[id] ?? coverArt.meditimi;
  const [sky,haze,far,near,ink]=[
   ['69c4cb','ffdfaa','739faa','397686','113b50'],
   ['98bbde','ffd6ce','9797bf','63689a','2c315b'],
