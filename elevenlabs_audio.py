@@ -10,6 +10,7 @@ from urllib.error import HTTPError, URLError
 
 ROOT = Path(__file__).resolve().parent
 CATALOG = json.loads((ROOT / "audio_catalog.json").read_text(encoding="utf-8"))
+PHYSIOLOGY_CATALOG = json.loads((ROOT / "physiology_catalog.json").read_text(encoding="utf-8"))
 LOCK = threading.Lock()
 MAX_AUDIO = 24 * 1024 * 1024
 
@@ -66,8 +67,8 @@ def cached_audio(filename):
 def prepare_audio(kind, item, voice):
     if not isinstance(kind,str) or not isinstance(item,str) or voice not in ("Grua", "Burrë"):
         raise TTSError(400,"Audioja nuk u gjet.")
-    if kind == "meditimi" and item == "panika-trupi":
-        text = json.loads((ROOT / "panic_intro.json").read_text(encoding="utf-8"))["body"]
+    if kind == "meditimi" and item in PHYSIOLOGY_CATALOG:
+        text = PHYSIOLOGY_CATALOG[item]["body"]
     elif kind in CATALOG and item in CATALOG[kind]:
         text = CATALOG[kind][item]
     else:
