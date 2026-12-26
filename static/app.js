@@ -67,18 +67,17 @@ async function playVoice(kind,item,text,b){
  const cancel=el('cancel-voice');cancel.hidden=false;
  const panel=document.getElementById('voice-panel');panel.hidden=false;
  document.getElementById('voice-file').hidden=true;document.getElementById('voice-download').hidden=true;
- statusVoice('Po përgatitet audioja. Do të nisë automatikisht…');
+ statusVoice('Po hapet MP3 lokale…');
  try{
-  const res=await fetch('/api/audio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,item,voice:currentVoice}),signal:voiceAbort.signal});
+  const url=mp3Url(kind,item);
+  const res=await fetch(url,{method:'HEAD',signal:voiceAbort.signal});
   if(epoch!==audioEpoch)return;
-  const result=await res.json();if(epoch!==audioEpoch)return;
   if(!res.ok){
-   audioActive=false;resetVoiceButtons();statusVoice(result.error||('Gabim HTTP '+res.status),true);return;
+   audioActive=false;resetVoiceButtons();statusVoice(missingMp3,true);return;
   }
-  if(typeof result.url!=='string'||!/^\/api\/audio\/files\/[a-f0-9]{64}\.mp3$/.test(result.url))throw new Error('URL e pavlefshme');
   remoteAudio=document.getElementById('voice-audio');const a=remoteAudio;
   const file=document.getElementById('voice-file'),download=document.getElementById('voice-download');
-  file.href=result.url;file.hidden=false;download.href=result.url;download.download='mendja-'+item+'.mp3';download.hidden=false;
+  file.href=url;file.hidden=false;download.href=url;download.download='mendja-'+item+'.mp3';download.hidden=false;
   a.hidden=false;a.muted=false;a.volume=1;
   statusVoice('Po ngarkohet audioja…');
   a.onloadedmetadata=()=>{if(epoch!==audioEpoch)return;
@@ -90,7 +89,7 @@ async function playVoice(kind,item,text,b){
   a.onwaiting=()=>{if(epoch===audioEpoch)accompaniment(false);if(epoch===audioEpoch)statusVoice('Po ngarkohet audioja…')};
   a.onended=()=>{if(epoch===audioEpoch)accompaniment(false);if(epoch!==audioEpoch)return;setPlay(b,'play','Luaj');statusVoice('Audioja përfundoi.')};
   a.onerror=()=>{if(epoch===audioEpoch)accompaniment(false);if(epoch!==audioEpoch)return;statusVoice('Gabim i player-it ('+(a.error?.code||'e panjohur')+'). Provo Hap MP3.',true);setPlay(b,'play','Luaj')};
-  a.src=result.url;a.load();
+  a.src=url;a.load();
   // Safari / mobile may block autoplay after an asynchronous API call.
   // The visible player is always available for a direct, user-initiated play.
   try{await a.play()}catch(e){if(epoch===audioEpoch){statusVoice('Audioja është gati. Shtyp ▶ në player.');setPlay(b,'play','Luaj')}}
@@ -123,7 +122,7 @@ function noteDialog(id){const n=id?state.notes.find(x=>x.id===id):null;modal.inn
 function auth(){cleanup();const reg=location.pathname==='/register';document.title='Mendja — '+(reg?'Regjistrohu':'Hyr');app.innerHTML='<div class="login"><div class="login-box"><div class="brand"><img class="logo" src="/static/mendja.svg" width="44" height="44" alt="">Mendja</div><h1>'+(reg?'Krijo llogari':'Mirë se u ktheve')+'</h1><p class="muted">'+(reg?'Regjistrohu në Mendja':'Hyr në llogarinë tënde')+'</p><form id="auth-form" data-mode="'+(reg?'register':'login')+'">'+(reg?'<label for="name">Emri</label><input id="name" required autocomplete="name">':'')+'<label for="email">Email</label><input id="email" type="email" required autocomplete="email"><label for="password">Fjalëkalimi</label><input id="password" type="password" required '+(reg?'minlength="10" autocomplete="new-password"':'autocomplete="current-password"')+'><div id="auth-error" class="error"></div><button type="submit" class="button primary">'+(reg?'Regjistrohu':'Hyr')+'</button></form><p class="muted">'+(reg?'Ke llogari? <a href="/login">Hyr</a>':'Nuk ke llogari? <a href="/register">Krijo llogari</a>')+'</p><button class="button" data-action="demo">Vazhdo pa llogari (demo)</button><p class="tiny muted">Demo: të dhënat ruhen vetëm në këtë shfletues.</p></div></div>'}
 function render(){cleanup();modal.innerHTML='';const p=location.pathname.replace(/\/$/,'')||'/',[_,section,id]=p.split('/');if(!user||section==='login'||section==='register'){auth();return}if(section==='qetesi')relax();else if(section==='sos')sos();else if(section==='profili')profile();else if(section==='frymemarrja'||id==='frymemarrja-478'){const m=find(breaths,id);m?showSession(m):breathList()}else if(section==='kategorite'){const legacy=['depresioni','trishtimi','zemerimi','vetevleresimi','marredheniet'];
  const c=find(categories,legacy.includes(id)?'ndjenjat':id);id&&c?category(c):categoryList()}else if(section==='meditimi'){const m=find(meditations,id);id&&m?showSession(m):medList()}else if(section==='fjalime'){const s=find(speeches,id);id&&s?speech(s):categoryList()}else if(section==='ditari')journal();else home()}
-document.addEventListener('click',async e=>{const a=e.target.closest('a');if(a&&a.getAttribute('href')?.startsWith('/')&&!a.hasAttribute('download')&&a.target!=='_blank'&&!a.getAttribute('href').startsWith('/api/audio/')&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();if(a.hasAttribute('data-return')&&history.state?.from){history.back();return}navigate(a.getAttribute('href'));return}const b=e.target.closest('[data-action]');if(!b)return;const [action,param]=b.dataset.action.split(':');if(action==='cancelvoice'){stopAudio();resetVoiceButtons();return}
+document.addEventListener('click',async e=>{const a=e.target.closest('a');if(a&&a.getAttribute('href')?.startsWith('/')&&!a.hasAttribute('download')&&a.target!=='_blank'&&!a.getAttribute('href').startsWith('/audio/')&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();if(a.hasAttribute('data-return')&&history.state?.from){history.back();return}navigate(a.getAttribute('href'));return}const b=e.target.closest('[data-action]');if(!b)return;const [action,param]=b.dataset.action.split(':');if(action==='cancelvoice'){stopAudio();resetVoiceButtons();return}
 if(action==='start'){
  navigate(b.dataset.url);
  document.querySelector('[data-action="run"],[data-action="listen"]')?.click();return

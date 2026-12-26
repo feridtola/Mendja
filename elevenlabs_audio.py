@@ -72,7 +72,7 @@ def cached_audio(filename):
     path=cache_directory()/filename
     return path if path.is_file() and 0<path.stat().st_size<=MAX_AUDIO else None
 
-def audio_request(kind, item, voice):
+def script_text(kind, item, voice):
     if not isinstance(kind,str) or not isinstance(item,str) or voice not in ("Grua", "Burrë"):
         raise TTSError(400,"Audioja nuk u gjet.")
     if kind == "meditimi" and item in PHYSIOLOGY_CATALOG:
@@ -81,6 +81,11 @@ def audio_request(kind, item, voice):
         text = CATALOG[kind][item]
     else:
         raise TTSError(400,"Audioja nuk u gjet.")
+    return text
+
+
+def audio_request(kind, item, voice):
+    text=script_text(kind,item,voice)
     key,voice_id,model=config(voice)
     # No diary data, mood data, name, or arbitrary text leaves the server.
     # Albanian is not officially listed as supported: omit language_code for an experimental test.
@@ -95,7 +100,34 @@ def audio_request(kind, item, voice):
     return directory/(digest+".mp3"), key, voice_id, body
 
 
+def reference(kind, item, voice):
+    # A model or speed change alone must not trigger a paid regeneration.
+    text = script_text(kind,item,voice)
+    digest = hashlib.sha256((kind+"\0"+voice+"\0"+text).encode()).hexdigest()
+    return cache_directory()/"refs"/(digest+".txt")
+
+
+def local_recording(kind, item, voice):
+    ref = reference(kind,item,voice)
+    if ref.is_file():
+        path = cached_audio(ref.read_text().strip())
+        if path:
+            return path
+    # Adopt existing MP3s made by earlier versions.
+    return cached_audio(audio_request(kind,item,voice)[0].name)
+
+
+def remember(kind,item,voice,path):
+    ref = reference(kind,item,voice)
+    ref.parent.mkdir(parents=True,exist_ok=True)
+    temp = ref.with_suffix(".tmp")
+    temp.write_text(path.name)
+    temp.replace(ref)
+
+
 def prepare_audio(kind, item, voice):
+    existing=local_recording(kind,item,voice)
+    if existing:return existing
     file,key,voice_id,body=audio_request(kind,item,voice)
     # Completed files appear atomically. Never queue a hit behind the provider.
     if cached_audio(file.name):
@@ -125,36 +157,41 @@ def prepare_audio(kind, item, voice):
         temp.write_bytes(audio)
         os.chmod(temp,0o600)
         temp.replace(file)
+        remember(kind,item,voice,file)
         return file
 
-def get_audio(kind,item,voice):
-    return prepare_audio(kind,item,voice).read_bytes()
-
-def prepare_meditations(check_only=False):
-    """Resume the fixed catalogue. Never generate audio during a status check."""
-    pending = []
+def prepare_meditations(check_only=False, voices=("Grua","Burrë"), topics=(), intros=False, limit=None):
+    rows = [r for r in SERIES if (not topics or r["topic"] in topics)
+            and (not intros or r["num"] == "01")]
+    pending = {}
     ready = 0
-    seen = set()
-    for parts in SEGMENTS.values():
-        for voice in ("Grua", "Burrë"):
+    for row in rows:
+        for voice in voices:
             complete = True
-            for item in parts:
-                path, _, _, _ = audio_request("meditimi", item, voice)
-                if cached_audio(path.name):
+            for item in SEGMENTS[row["id"]]:
+                args = ("meditimi",item,voice)
+                existing = local_recording(*args)
+                if existing:
+                    if not check_only and not reference(*args).exists():
+                        remember(*args, existing)
                     continue
                 complete = False
-                if path not in seen:
-                    seen.add(path)
-                    pending.append((item, voice))
+                path, _, _, body = audio_request(*args)
+                pending[path] = (item, voice, len(json.loads(body)["text"]))
             ready += int(complete)
-    print(f"Serien: {ready}/{len(SEGMENTS)*2} Aufnahmen komplett. Fehlende MP3-Abschnitte: {len(pending)}", flush=True)
+    chars = sum(p[2] for p in pending.values())
+    print(f"Serien: {ready}/{len(rows)*len(voices)} komplett. Fehlend: {len(pending)} MP3s, {chars} Zeichen inklusive Sprechhinweisen.", flush=True)
     if check_only:
-        return
-    for index, (item, voice) in enumerate(pending, 1):
+        return True
+    if limit is not None and chars > limit:
+        print(f"Zeichenlimit {limit} überschritten. Kein API-Aufruf.", flush=True)
+        return False
+    for index, (item, voice, _) in enumerate(pending.values(), 1):
         try:
             prepare_audio("meditimi", item, voice)
         except (TTSError, OSError) as exc:
             print(f"Vorbereitung gestoppt bei {item} ({voice}): {exc}", flush=True)
-            return
+            return False
         print(f"MP3 {index}/{len(pending)} bereit: {item} ({voice})", flush=True)
-    print("Alle Serien sind lokal verfügbar.", flush=True)
+    print("Alle ausgewählten Aufnahmen sind lokal verfügbar.", flush=True)
+    return True

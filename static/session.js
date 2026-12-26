@@ -130,15 +130,13 @@ async function recording(s){
  chunks.forEach((chunk,i)=>result.copyToChannel(chunk.getChannelData(0),0,offsets[i]));
  return result;
 }
+function mp3Url(kind,item){
+ return '/audio/'+kind+'/'+encodeURIComponent(item)+'/'+(currentVoice==='Grua'?'lauren':'roger')+'.mp3';
+}
+const missingMp3='MP3 mungon për këtë zë. Provo zërin tjetër ose lexo tekstin.';
 async function loadPart(s,item){
- const signal=s.controller.signal;
- const res=await fetch('/api/audio',{method:'POST',headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({kind:'meditimi',item,voice:currentVoice}),signal});
- const data=await res.json();
- if(!res.ok)throw Error(data.error||'ElevenLabs: '+res.status);
- if(!/^\/api\/audio\/files\/[a-f0-9]{64}\.mp3$/.test(data.url))throw Error('Adresa e audios nuk është e vlefshme.');
- const audio=await fetch(data.url,{signal});
- if(!audio.ok)throw Error('Audio HTTP '+audio.status);
+ const audio=await fetch(mp3Url('meditimi',item),{signal:s.controller.signal});
+ if(!audio.ok)throw Error(audio.status===404?missingMp3:'Audio HTTP '+audio.status);
  return ctx.decodeAudioData(await audio.arrayBuffer());
 }
 function runLabel(label,ic){setPlay(document.querySelector('[data-action="run"]'),ic,label)}

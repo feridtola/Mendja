@@ -51,3 +51,44 @@ class Recordings(unittest.TestCase):
         audio.prepare_meditations()
         self.request.assert_called_once()
         self.assertFalse(list(audio.cache_directory().glob("*.mp3")))
+
+    @patch("builtins.print")
+    def test_limit_and_incremental_update(self, output):
+        opts = dict(voices=("Grua",), topics=["panika"], intros=True)
+        self.assertFalse(audio.prepare_meditations(limit=1, **opts))
+        self.request.assert_not_called()
+        self.assertTrue(audio.prepare_meditations(**opts))
+        count = self.request.call_count
+        part = audio.SEGMENTS["panika-audio-01"][0]
+        with patch.dict(os.environ, {"ELEVENLABS_MODEL":"different"}):
+            self.assertTrue(audio.prepare_meditations(**opts))
+            self.assertEqual(self.request.call_count, count)
+        with patch.dict(audio.CATALOG["meditimi"], {part:"Teksti i ri."}):
+            self.assertIsNone(audio.local_recording("meditimi",part,"Grua"))
+            self.assertTrue(audio.prepare_meditations(**opts))
+            self.assertEqual(self.request.call_count, count+1)
+
+    def test_http_player_never_generates(self):
+        from server import Handler, ThreadingHTTPServer
+        from threading import Thread
+        from urllib.request import urlopen
+        from urllib.error import HTTPError
+        with ThreadingHTTPServer(("127.0.0.1",0),Handler) as server:
+            Thread(target=server.serve_forever,daemon=True).start()
+            try:
+                base = "http://127.0.0.1:%s" % server.server_port
+                url = base+"/audio/meditimi/panika-audio-01.0/lauren.mp3"
+                with self.assertRaises(HTTPError) as err:
+                    urlopen(url)
+                self.assertEqual(err.exception.code,404)
+                with self.assertRaises(HTTPError) as err:
+                    urlopen(base+"/api/audio",data=b"{}")
+                self.assertEqual(err.exception.code,410)
+                self.request.assert_not_called()
+                audio.prepare_audio("meditimi","panika-audio-01.0","Grua")
+                del os.environ["ELEVENLABS_API_KEY"]
+                with urlopen(url) as r:
+                    self.assertEqual(r.read(),b"mock-audio")
+                self.request.assert_called_once()
+            finally:
+                server.shutdown()

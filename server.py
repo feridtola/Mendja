@@ -5,7 +5,7 @@ from urllib.parse import urlparse
 from http.cookies import SimpleCookie
 import threading
 import hashlib, hmac, json, os, re, secrets, sqlite3, time, argparse, mimetypes
-from elevenlabs_audio import prepare_meditations, prepare_audio, cached_audio, TTSError
+from elevenlabs_audio import SERIES, prepare_meditations, local_recording, cached_audio, TTSError
 
 ROOT=Path(__file__).resolve().parent
 DB=Path(os.environ.get("MENDJA_DB", str(ROOT/"mendja.sqlite3")))
@@ -90,7 +90,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status);self.headers_common()
         self.send_header("Content-Type","audio/mpeg")
         self.send_header("Accept-Ranges","bytes")
-        self.send_header("Cache-Control","private, max-age=3600")
+        self.send_header("Cache-Control","private, no-cache")
         self.send_header("Content-Length",str(length))
         if status==206:self.send_header("Content-Range",f"bytes {start}-{end}/{total}")
         if self.send_body() and not head:
@@ -104,13 +104,29 @@ class Handler(BaseHTTPRequestHandler):
                         self.wfile.write(chunk);remaining-=len(chunk)
             except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
                 self.close_connection = True
+    def local_mp3(self, p, head=False):
+        match = re.fullmatch(r"/audio/(meditimi|fjalime)/([a-z0-9._-]+)/(lauren|roger)\.mp3", p)
+        if match:
+            kind, item, name = match.groups()
+            try:
+                path = local_recording(kind, item, "Grua" if name == "lauren" else "Burrë")
+                if path:
+                    return self.audio_response(path.name, head)
+            except TTSError:
+                pass
+        self.send_response(404)
+        self.headers_common()
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", "0")
+        self.send_body()
+
     def do_HEAD(self):
         p=urlparse(self.path).path
-        if p.startswith("/api/audio/files/"):return self.audio_response(p.rsplit("/",1)[1],head=True)
+        if p.startswith("/audio/"):return self.local_mp3(p, True)
         self.send_response(405);self.send_body()
     def do_GET(self):
         p=urlparse(self.path).path
-        if p.startswith("/api/audio/files/"):return self.audio_response(p.rsplit("/",1)[1])
+        if p.startswith("/audio/"):return self.local_mp3(p)
         if p=="/api/session":
             u=self.user();return self.reply(200,self.user_data(u) if u else {"user":None,"state":EMPTY})
         if p.startswith("/api/"):return self.reply(404,{"error":"Nuk u gjet."})
@@ -130,16 +146,7 @@ class Handler(BaseHTTPRequestHandler):
             if n>1000000:return self.reply(413,{"error":"Shënimi është shumë i gjatë."})
             data=json.loads(self.rfile.read(n));assert isinstance(data,dict)
         except (ValueError,TypeError,AssertionError):return self.reply(400,{"error":"Kërkesë e pavlefshme."})
-        if p=="/api/audio":
-            # Same-origin local app, a fixed catalogue; no arbitrary TTS.
-            if not origin or set(data)!={"kind","item","voice"}:
-                return self.reply(403,{"error":"Kërkesë e palejuar."})
-            try:
-                path=prepare_audio(data["kind"],data["item"],data["voice"])
-            except TTSError as e:
-                print(str(e), flush=True)
-                return self.reply(e.status,{"error":str(e)})
-            return self.reply(200,{"url":"/api/audio/files/"+path.name,"bytes":path.stat().st_size})
+        if p=="/api/audio":return self.reply(410,{"error":"Rifresko faqen për të hapur MP3 lokale."})
         if p in ("/api/login","/api/register"):
             email=str(data.get("email","")).lower().strip();password=str(data.get("password",""))
             if len(email)>254 or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+",email) or len(password)>256:return self.reply(400,{"error":"Email ose fjalëkalim i pavlefshëm."})
@@ -181,14 +188,23 @@ if __name__=="__main__":
     mode=parser.add_mutually_exclusive_group()
     mode.add_argument("--audio-status",action="store_true",help="Lokale MP3s ohne API-Aufruf prüfen")
     mode.add_argument("--prepare-audio",action="store_true",help="Fehlende Meditationen mit beiden Stimmen erzeugen (kostet ElevenLabs-Credits)")
+    mode.add_argument("--sync-audio",action="store_true",help="Fehlende oder geänderte MP3s erstellen, dann beenden (verbraucht Credits)")
+    parser.add_argument("--voice",choices=["lauren","roger","both"],default="both")
+    parser.add_argument("--topic",action="append",choices=sorted({r["topic"] for r in SERIES}),default=[])
+    parser.add_argument("--intros",action="store_true",help="Nur die erste Folge jeder ausgewählten Reihe")
+    parser.add_argument("--max-characters",type=int,default=22000,help="Zeichenlimit vor dem ersten Aufruf, kein Credit-Limit")
     args=parser.parse_args()
+    voices={"lauren":("Grua",),"roger":("Burrë",),"both":("Grua","Burrë")}[args.voice]
+    options=dict(voices=voices,topics=args.topic,intros=args.intros,limit=args.max_characters)
+    if args.sync_audio:
+        raise SystemExit(0 if prepare_meditations(**options) else 1)
     if args.audio_status:
-        prepare_meditations(check_only=True)
+        prepare_meditations(check_only=True, **options)
         raise SystemExit
     init()
     server=ThreadingHTTPServer(("127.0.0.1",args.port),Handler)
     print(f"Mendja läuft auf http://127.0.0.1:{args.port}",flush=True)
     if args.prepare_audio:
-        threading.Thread(target=prepare_meditations,daemon=True).start()
+        threading.Thread(target=prepare_meditations,kwargs=options,daemon=True).start()
     try:server.serve_forever()
     except KeyboardInterrupt:server.server_close()
