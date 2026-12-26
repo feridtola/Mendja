@@ -78,3 +78,11 @@ Die albanischen Texte sind eigenständig verfasst. Anregungen für die Übungen 
 Für Lauren und Roger gilt bei Meditationen und Reden das Tempo 0,75. Bei Eleven v4, v4 Turbo und v3 erhält jede Meditation zusätzlich die Anweisung, sanft, entspannt und in etwas tieferer Lage zu sprechen. Die tatsächliche Tonlage kann variieren. Geänderte Texte oder Stimmeinstellungen erzeugen beim ersten Abspielen neue Dateien und können Credits kosten. Alte Aufnahmen bleiben auf der Festplatte.
 
 Inhaltliche Anregungen für die eigenen albanischen Texte waren die Visualisierung bei [Jay Shetty](https://news.jayshetty.me/products/meditation-101), der Einstieg in kleinen Schritten bei [Mel Robbins](https://www.melrobbins.com/episode/episode-377/) und der lösungsorientierte Blick von [Les Brown](https://www.lesbrown.com/).
+
+## Meditationen lokal speichern
+
+`python3 server.py --audio-status` zählt vorhandene und fehlende Aufnahmen für beide Stimmen ohne Internetzugriff.
+
+`python3 server.py --port 8001 --prepare-audio` startet die App und erzeugt fehlende Meditationen im Hintergrund. Dies verbraucht ElevenLabs-Credits. Bei einem Fehler oder Abbruch denselben Befehl erneut ausführen. Fertige Dateien bleiben erhalten. Für den normalen Betrieb genügt `python3 server.py --port 8001`.
+
+Der lokale Server spielt vorhandene Dateien auch ohne API-Schlüssel oder Internet ab. Behalte dafür dieselben Einstellungen für Stimme, Modell und Cache-Verzeichnis. Das Verzeichnis `audio_cache` liegt standardmäßig im Projekt und bleibt außerhalb von Git. Mit `MENDJA_AUDIO_CACHE` kannst du einen anderen lokalen Pfad festlegen. Das Klavier wird während der Wiedergabe im Browser erzeugt.

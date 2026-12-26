@@ -3,8 +3,9 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import urlparse
 from http.cookies import SimpleCookie
+import threading
 import hashlib, hmac, json, os, re, secrets, sqlite3, time, argparse, mimetypes
-from elevenlabs_audio import prepare_audio, cached_audio, TTSError
+from elevenlabs_audio import prepare_meditations, prepare_audio, cached_audio, TTSError
 
 ROOT=Path(__file__).resolve().parent
 DB=Path(os.environ.get("MENDJA_DB", str(ROOT/"mendja.sqlite3")))
@@ -130,7 +131,7 @@ class Handler(BaseHTTPRequestHandler):
             data=json.loads(self.rfile.read(n));assert isinstance(data,dict)
         except (ValueError,TypeError,AssertionError):return self.reply(400,{"error":"Kërkesë e pavlefshme."})
         if p=="/api/audio":
-            # Same-origin local app, a fixed list of 12 public scripts; no arbitrary TTS.
+            # Same-origin local app, a fixed catalogue; no arbitrary TTS.
             if not origin or set(data)!={"kind","item","voice"}:
                 return self.reply(403,{"error":"Kërkesë e palejuar."})
             try:
@@ -175,8 +176,19 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200,{"ok":True})
         return self.reply(404,{"error":"Nuk u gjet."})
 if __name__=="__main__":
-    parser=argparse.ArgumentParser();parser.add_argument("--port",type=int,default=8000);args=parser.parse_args();init()
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--port",type=int,default=8000)
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument("--audio-status",action="store_true",help="Lokale MP3s ohne API-Aufruf prüfen")
+    mode.add_argument("--prepare-audio",action="store_true",help="Fehlende Meditationen mit beiden Stimmen erzeugen (kostet ElevenLabs-Credits)")
+    args=parser.parse_args()
+    if args.audio_status:
+        prepare_meditations(check_only=True)
+        raise SystemExit
+    init()
     server=ThreadingHTTPServer(("127.0.0.1",args.port),Handler)
     print(f"Mendja läuft auf http://127.0.0.1:{args.port}",flush=True)
+    if args.prepare_audio:
+        threading.Thread(target=prepare_meditations,daemon=True).start()
     try:server.serve_forever()
     except KeyboardInterrupt:server.server_close()

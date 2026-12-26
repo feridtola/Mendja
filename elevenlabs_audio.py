@@ -64,7 +64,7 @@ def cached_audio(filename):
     path=cache_directory()/filename
     return path if path.is_file() and 0<path.stat().st_size<=MAX_AUDIO else None
 
-def prepare_audio(kind, item, voice):
+def audio_request(kind, item, voice):
     if not isinstance(kind,str) or not isinstance(item,str) or voice not in ("Grua", "Burrë"):
         raise TTSError(400,"Audioja nuk u gjet.")
     if kind == "meditimi" and item in PHYSIOLOGY_CATALOG:
@@ -83,11 +83,18 @@ def prepare_audio(kind, item, voice):
     payload={"text":text,"model_id":model,"voice_settings":{"speed":0.75}}
     body=json.dumps(payload,ensure_ascii=False).encode("utf-8")
     directory=cache_directory()
-    def cache_path(data):
-        digest=hashlib.sha256(voice_id.encode()+b"\0"+data).hexdigest()
-        return directory/(digest+".mp3")
-    file=cache_path(body)
+    digest=hashlib.sha256(voice_id.encode()+b"\0"+body).hexdigest()
+    return directory/(digest+".mp3"), key, voice_id, body
+
+
+def prepare_audio(kind, item, voice):
+    file,key,voice_id,body=audio_request(kind,item,voice)
+    # Completed files appear atomically. Never queue a hit behind the provider.
+    if cached_audio(file.name):
+        return file
+    directory=file.parent
     with LOCK:
+        # Another request may have finished while we waited.
         if cached_audio(file.name):
             return file
         if not key:
@@ -114,3 +121,25 @@ def prepare_audio(kind, item, voice):
 
 def get_audio(kind,item,voice):
     return prepare_audio(kind,item,voice).read_bytes()
+
+def prepare_meditations(check_only=False):
+    """Resume the fixed catalogue. Never generate audio during a status check."""
+    ids = dict.fromkeys([*PHYSIOLOGY_CATALOG, *CATALOG["meditimi"]])
+    pending = []
+    for item in ids:
+        for voice in ("Grua", "Burrë"):
+            path, _, _, _ = audio_request("meditimi", item, voice)
+            if not cached_audio(path.name):
+                pending.append((item, voice))
+    total = len(ids) * 2
+    print(f"Meditationen: {total-len(pending)}/{total} MP3s vorhanden. Fehlend: {len(pending)}", flush=True)
+    if check_only:
+        return
+    for index, (item, voice) in enumerate(pending, 1):
+        try:
+            prepare_audio("meditimi", item, voice)
+        except (TTSError, OSError) as exc:
+            print(f"Vorbereitung gestoppt bei {item} ({voice}): {exc}", flush=True)
+            return
+        print(f"MP3 {index}/{len(pending)} bereit: {item} ({voice})", flush=True)
+    print("Alle Meditationen sind lokal verfügbar.", flush=True)
