@@ -12,7 +12,7 @@ Eigenständiger Nachbau der albanischen Mendja-Webanwendung. Keine Base44-Abhän
 
 ## Funktionen
 
-- Fünf Hauptseiten und alle Unterseiten: acht Themen mit 39 Praktiken, eine eigene Kategorie für drei Atemübungen, 19 geführte Meditationen und 17 Reden.
+- Fünf Hauptseiten und alle Unterseiten: neun Themen mit 40 Praktiken, eine eigene Kategorie für drei Atemübungen, 29 geführte Meditationen und Hilfen (davon zehn unter Panika) und 17 Reden.
 - Dunkle Oberfläche mit eigenem Mendja-Logo, Tagesempfehlung und eigenen botanischen SVG-Illustrationen. Die fünf Tabs sind Sot, Qetësi, SOS, Tema und Profili. SOS öffnet eine Liste mit Übungen und tätigt keinen Anruf.
 - Stimmungsauswahl mit lokal gespeicherter Historie; Empfehlungen, Atemtimer, Meditationszeitgeber und Lesestatus.
 - Tagebuch mit Erstellen, Ändern und Löschen.

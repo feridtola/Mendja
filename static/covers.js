@@ -1,5 +1,15 @@
 /* Each recording has a permanent landscape and colourway. */
 const coverArt = {
+ 'panika-tani':[5,6,'Këtu'],
+ 'panika-fryma':[0,0,'Ritmi'],
+ 'panika-sendi':[1,3,'Prekja'],
+ 'panika-tingujt':[3,1,'Tinguj'],
+ 'panika-radha':[4,4,'Mes njerëzve'],
+ 'panika-pasagjer':[2,5,'Rrugës'],
+ 'panika-nata':[0,2,'Natën'],
+ 'panika-mendimi':[5,3,'Mendimi'],
+ 'panika-prane':[1,1,'Pranë'],
+ 'panika-pas':[3,0,'Më pas'],
  'ankorimi-54321':[0,0,'Këtu'], 'vemendja-5':[1,1,'Vëmendje'],
  'qetesimi-para-gjumit':[2,2,'Natën e mirë'], dhembshuria:[3,3,'Butësi'],
  'skanimi-trupit':[4,4,'Çlodhje'], bregu:[5,5,'Bregu'], mendimet:[0,1,'Mendimet'],

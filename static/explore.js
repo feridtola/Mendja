@@ -51,10 +51,15 @@ function dashboard(d){
  <div class="evening">${emblem(3)}<a href="/meditimi/${sleep.id}"><small>Meditimi i mbrëmjes</small><strong>${sleep.title}</strong></a>
  <button class="roundplay" data-action="start" data-url="/meditimi/${sleep.id}" aria-label="Luaj ${sleep.title}">${icon('play')}</button></div>
  <div class="sectionline"><h2>Për ty</h2><a href="/kategorite">Të gjitha temat ${arrow()}</a></div>
+ <a class="panic-entry" href="/kategorite/panika">${emblem(1)}<span><strong>Panika</strong><small>Ndihmë tani · 10 audio</small></span>${arrow()}</a>
  <div class="topic-grid">${[7,4,5,8,0,2,6,3].map(tile).join('')}</div>
  <a href="/sos" class="support">${emblem(1)}Mbështetje tani ${arrow()}</a>`;
 }
+function panicNotice(){
+ return '<p class="panic-help">Për dhimbje të forta në gjoks, vështirësi të rënda në frymëmarrje ose urgjencë mjekësore, telefono <a href="tel:112">112</a> menjëherë.</p>'
+}
 function topicTracks(c){
+ if(c.id==='panika')return meditations.filter(m=>m.topic===c.id);
  const extras={ankthi:['mendimet'],stresi:['skanimi-trupit','trupi-yte-te-degjon'],gjumi:['bregu']};
  const matches=item=>item.topic===c.id||extras[c.id]?.includes(item.id);
  return [find(meditations,c.med),find(speeches,c.speech),...meditations.filter(matches),...speeches.filter(matches)]
@@ -67,7 +72,7 @@ function menu(title,items,tab){
   const pack=list||topicTracks(find(categories,id));
   return track(pack[0],name,url,pack.length);
  });
- shell(subhead(title,'/')+'<div class="playlist">'+rows.join('')+'</div>'+(tab==='/sos'?notice():''),tab,title)
+ shell(subhead(title,'/')+(tab==='/sos'?panicNotice():'')+'<div class="playlist">'+rows.join('')+'</div>'+(tab==='/sos'?notice():''),tab,title)
 }
 function relax(){
  menu('Kohë për veten',[
@@ -76,7 +81,7 @@ function relax(){
 }
 function sos(){
  menu('Mbështetje tani',[
- ['Po ndiej panik','/meditimi/ankorimi-54321'],['Dua të qetësohem','/frymemarrja/ritmi'],['Mendimet nuk më ndalen','/meditimi/mendimet'],
+ ['Po ndiej panik','/kategorite/panika'],['Dua të qetësohem','/frymemarrja/ritmi'],['Mendimet nuk më ndalen','/meditimi/mendimet'],
  ['Ndihem pa rrugëdalje','/fjalime/ti-nuk-je-vetem'],['Kam frikë të provoj','/fjalime/kur-dita-eshte-e-rende'],
  ['Ndiej tension në trup','/meditimi/skanimi-trupit'],['Po zemërohem','/meditimi/pauza']],'/sos')
 }

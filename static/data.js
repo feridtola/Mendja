@@ -360,6 +360,27 @@ const categories = [
         "Nëse ndihesh në rrezik, kërko një vend të sigurt dhe mbështetje."
       ]
     ]
+  },
+  {
+    "id": "panika",
+    "title": "Panika",
+    "icon": "heart",
+    "desc": "Ndihmë gjatë dhe pas një vale paniku.",
+    "intro": "Zgjidh ushtrimin që të përshtatet. Nëse përqendrimi te fryma të shqetëson, provo ushtrimin me një send në dorë ose me tingujt përreth.",
+    "symptoms": [
+      "Frikë e papritur",
+      "Dëshirë për t’u larguar",
+      "Frikë se paniku do të përsëritet"
+    ],
+    "practices": [
+      [
+        "Nëse nuk mund të dëgjosh audion",
+        "Provo këto hapa në një vend të sigurt.",
+        "Shiko një send pranë teje dhe përshkruaje me dy fjalë.",
+        "Ndiej ku mbështeten këmbët. Lëre frymën të vijë natyrshëm.",
+        "Nëse do shoqëri, kërkoji dikujt të qëndrojë pranë teje."
+      ]
+    ]
   }
 ];
 const meditations = [
@@ -522,6 +543,86 @@ const meditations = [
     "desc": "Gjej fjalinë me të cilën do ta nisësh bisedën.",
     "body": "Ulu rehat dhe lëre shikimin të pushojë në një pikë përpara teje. Përfytyro dy karrige përballë njëra tjetrës. Në njërën je ti. Tjetra është ende bosh.\n\nPara se të përfytyrosh personin tjetër, pyete veten çfarë do të doje të ndryshonte pas bisedës. Jepi vetes kohë për të gjetur një përgjigje të thjeshtë.\n\nNdoshta dëshiron që të kaloni pak kohë bashkë. Provo t’i thuash me zë të ulët këto fjalë. Më ka marrë malli të rrimë bashkë. A mund të dalim për një shëtitje këtë javë?\n\nGjej tani fjalët e tua. Thuaji ngadalë dhe vër re si ndihesh kur i dëgjon. Lëre përgjigjen e tjetrit për bisedën e vërtetë. Shiko karrigen ku je ulur tani. Nga ky ushtrim merr me vete vetëm fjalinë e parë.",
     "topic": "marredheniet"
+  },
+  {
+    "id": "panika-tani",
+    "title": "Po ndiej panik. Çfarë të bëj tani?",
+    "tag": "PANIKA",
+    "desc": "Shiko një send pranë teje. Vër re ngjyrën e tij. Ndiej ku mbështeten këmbët.",
+    "body": "Jam këtu me ty. Nëse je në një vend të sigurt, ndalu pak. Mbaji sytë hapur. Shiko një send pranë teje.\n\nÇfarë ngjyre ka? Thuaje me vete. Tani ndiqe me sy njërën anë të tij, ngadalë, deri në fund.\n\nNdiej ku mbështeten këmbët. Lëre frymën të vijë e të ikë vetë. Nuk ke pse të bësh asgjë tjetër tani.\n\nShikoje edhe një herë atë send. Ti sapo i kushtove vëmendje diçkaje përreth, edhe pse kishe frikë. Mund të rrish këtu edhe pak. Nëse do shoqëri, thuaji dikujt pranë teje, të lutem, rri pak me mua.",
+    "topic": "panika"
+  },
+  {
+    "id": "panika-fryma",
+    "title": "Frymë me ritmin tënd",
+    "tag": "PANIKA",
+    "desc": "Ndiq disa frymëmarrje të lehta, pa e mbajtur frymën.",
+    "body": "Gjej një pozicion ku mund të rrish rehat. Lëri shpatullat të ulen pak. Nëse të bezdis të mendosh për frymëmarrjen, dëgjo vetëm zërin tim ose një tingull në dhomë.\n\nNëse ndihesh mirë kështu, lëre ajrin të hyjë lehtë nga hunda. Aq sa të vjen natyrshëm. Pastaj nxirre butë nga goja, sikur po ftoh pak çajin në filxhan.\n\nPrit derisa fryma tjetër të vijë vetë. Lëre ajrin të hyjë. Kur ta nxjerrësh, vër re si zbuten buzët. S’ka nevojë të numërosh apo ta mbushësh kraharorin me zor.\n\nVazhdo edhe pak në ritmin tënd. Nëse ky ritëm nuk të përshtatet, kthehu te frymëmarrja jote e zakonshme. Shiko përreth dhe gjej një vend ku mund ta lësh shikimin të pushojë.",
+    "topic": "panika"
+  },
+  {
+    "id": "panika-sendi",
+    "title": "Një send në pëllëmbë",
+    "tag": "PANIKA",
+    "desc": "Përdor prekjen kur e ke të vështirë të përqendrohesh.",
+    "body": "A ke pranë një send të vogël që mund ta mbash në dorë? Ndoshta një çelës, një stilolaps ose cepin e mëngës. Zgjidh atë që ke më afër.\n\nMbaje lehtë. Vëre pikën ku sendi prek pëllëmbën. Si të duket aty? I freskët, i ngrohtë, apo pothuajse në të njëjtën temperaturë me dorën?\n\nKaloje ngadalë gishtin e madh mbi sipërfaqe. Kërko një hollësi që zakonisht nuk e vëren. Ndoshta një gërvishtje të vogël, një tegel ose një kthesë të lëmuar.\n\nNëse mendja të shkon te frika, mund ta kthesh gishtin tek ajo hollësi. Provo ta përshkruash me dy fjalë. Pastaj lëre sendin aty ku ishte. Hape dorën dhe mbështete rehat mbi këmbë.",
+    "topic": "panika"
+  },
+  {
+    "id": "panika-tingujt",
+    "title": "Kur të frikësojnë ndjesitë në trup",
+    "tag": "PANIKA",
+    "desc": "Dëgjo çfarë ndodh afër dhe larg, me sytë hapur.",
+    "body": "Për pak çaste do të dëgjojmë së bashku. Mund t’i mbash sytë hapur. Fillo me zërin tim. Vër re si tingëllon fillimi i një fjale dhe si shuhet tingulli në fund.\n\nTani dëgjo çfarë ka përtej zërit tim. Ndoshta dëgjon një motor në rrugë, hapa në korridor ose një pajisje që punon pranë teje. Zgjidh vetëm një tingull.\n\nNga cila anë vjen? A qëndron njësoj apo ndryshon? Nëse pushon, dëgjo çfarë mbetet pas tij. Edhe në një dhomë shumë të qetë, mund t’i fërkosh lehtë majat e gishtave dhe të dëgjosh atë zhurmë të vogël.\n\nTani lëri të gjithë tingujt të jenë aty bashkë. Kur të duash, zgjidh përsëri njërin prej tyre. Ti vendos cilin do të ndjekësh.",
+    "topic": "panika"
+  },
+  {
+    "id": "panika-radha",
+    "title": "Kur të kap paniku mes njerëzve",
+    "tag": "PANIKA",
+    "desc": "Një ushtrim i heshtur në radhë, në dyqan ose në një sallë pritjeje.",
+    "body": "Nëse je mes njerëzve dhe po të vjen një valë frike, mund ta bësh këtë ushtrim pa folur. Nëse ke nevojë të ulesh, kërko një vend ose ndihmë nga dikush aty pranë.\n\nShiko përpara. Gjej një fjalë të shkruar diku. Mund të jetë në një tabelë, në një paketim ose në ekranin e telefonit. Lexoje ngadalë, shkronjë pas shkronje.\n\nTani shiko hapësirën rreth asaj fjale. Çfarë ngjyre ka sfondi? A ka një figurë pranë saj? Lëre shikimin të zgjerohet derisa të shohësh edhe çfarë ka përreth.\n\nKujto për çfarë erdhe këtu. Ndoshta doje të blije bukë. Nëse ndihesh në gjendje të vazhdosh, mendo vetëm për hapin e radhës. Nëse të duhet pushim, mund të thuash, më duhet të ulem pak.",
+    "topic": "panika"
+  },
+  {
+    "id": "panika-pasagjer",
+    "title": "Si pasagjer në autobus ose tren",
+    "tag": "PANIKA",
+    "desc": "Gjej pika të qëndrueshme rreth teje gjatë udhëtimit.",
+    "body": "Ky ushtrim është për ty që po udhëton si pasagjer. Nëse po drejton mjetin, lëre këtë audio për më vonë dhe mbaje vëmendjen te rruga.\n\nNëse je ulur, ndiej mbështetësen e sediljes pas shpine. Nëse qëndron në këmbë, mbahu mirë. Shiko një pikë brenda autobusit ose trenit, ndoshta një dorezë ose numrin e një sediljeje.\n\nJashtë dritares pamja ndryshon. Brenda, ajo pikë që zgjodhe qëndron në vendin e vet. Kthehu tek ajo sa herë të duash. Ndërkohë dëgjo ritmin e rrotave. Vëre si ndryshon zhurma kur mjeti ngadalëson.\n\nNuk ke pse ta përfytyrosh gjithë udhëtimin tani. Mjafton të dish ku ndodhesh dhe cili është stacioni i radhës. Nëse të duhet ndihmë, drejtoju një pasagjeri ose personelit.",
+    "topic": "panika"
+  },
+  {
+    "id": "panika-nata",
+    "title": "Kur zgjohesh me frikë",
+    "tag": "PANIKA",
+    "desc": "Njihu përsëri me dhomën në qetësinë e natës.",
+    "body": "Sapo je zgjuar dhe ndoshta për një çast nuk e ke të qartë ku je. Nëse do, ndiz një dritë të zbehtë. Lëri sytë të mësohen me të.\n\nShiko një send që e njeh mirë. Ndoshta është dera e dhomës ose një rrobë mbi karrige. Thuaji vetes ku ndodhesh. Jam këtu, në këtë dhomë. Është natë. Sapo u zgjova.\n\nPrek cepin e jastëkut. Ndiqe me gishta vijën ku bashkohen dy anët e këllëfit. Ndiej si ndryshon pëlhura kur e lëshon nga dora.\n\nPër momentin mund ta lësh mënjanë pyetjen se kur do të të zërë gjumi. Nëse të bën mirë të rrish ulur, rri ashtu edhe pak. Kur të jesh gati, rregulloje jastëkun dhe gjej një pozicion të rehatshëm.",
+    "topic": "panika"
+  },
+  {
+    "id": "panika-mendimi",
+    "title": "Kur mendja thotë «Po sikur…?»",
+    "tag": "PANIKA",
+    "desc": "Dallo një parashikim të frikshëm nga ajo që po ndodh tani.",
+    "body": "Ndonjëherë një mendim vjen aq shpejt sa tingëllon si një lajm i sigurt. Po sikur të mos ia dal? Po sikur të më kapë prapë paniku para të gjithëve?\n\nZgjidh vetëm njërën nga këto pyetje. Tani provo t’i shtosh disa fjalë në fillim. Po vë re se po më vjen mendimi që mund të më kapë përsëri paniku.\n\nSi tingëllon tani? Nuk ke pse ta bindësh veten se e di me siguri çfarë do të ndodhë. Mund ta lësh pyetjen hapur për pak.\n\nKthehu te një gjë që e di në këtë çast. Për shembull, po dëgjoj një zë. Po mbaj telefonin. Jam ulur pranë dritares. Zgjidh fjalinë që është e vërtetë për ty. Pastaj pyete veten, çfarë më duhet në këtë çast?",
+    "topic": "panika"
+  },
+  {
+    "id": "panika-prane",
+    "title": "Si t’i kërkosh dikujt të rrijë me ty",
+    "tag": "PANIKA",
+    "desc": "Gjej fjalët për të kërkuar shoqëri ose për të bërë një telefonatë.",
+    "body": "Kur frika është e fortë, ndonjëherë është e vështirë të shpjegosh çfarë po ndodh. Mund ta nisësh me një kërkesë të shkurtër.\n\nNëse ke dikë pranë, provo këto fjalë. Po ndiej shumë frikë. A mund të ulesh pak këtu me mua? Nëse të bezdisin pyetjet, mund të shtosh, më ndihmon nëse rrimë pak në heshtje.\n\nNëse je vetëm, mendo për një njeri të cilit mund t’i telefonosh. Mund t’i dërgosh edhe një mesazh. A mund të më marrësh në telefon? Do të më bënte mirë të dëgjoja zërin tënd.\n\nZgjidh fjalinë që të përshtatet. Mund ta ndalosh këtu audion dhe ta bësh telefonatën tani. Nëse personi i parë nuk përgjigjet, provo të kontaktosh dikë tjetër që i beson.",
+    "topic": "panika"
+  },
+  {
+    "id": "panika-pas",
+    "title": "Pasi kalon vala e parë",
+    "tag": "PANIKA",
+    "desc": "Kujdesu për veten dhe zgjidh si të vazhdosh pas një episodi paniku.",
+    "body": "Nëse frika ka nisur të zbutet, jepi vetes pak kohë. Mund të ndihesh ende pa fuqi ose të të vijë për të qarë. Zgjidh një vend ku mund të pushosh për pak.\n\nPyete veten çfarë do të të bënte mirë tani. Pak ujë? Një vend më i qetë? Apo dikush me të cilin mund të flasësh? Zgjidh njërën dhe, nëse mundesh, bëje tani.\n\nMë vonë, kur të kesh më shumë qetësi, kujto një gjë që të ndihmoi qoftë edhe pak. Ndoshta dikush u ul pranë teje. Ndoshta të ndihmoi të shikoje jashtë dritares. Mund ta shënosh me fjalët e tua.\n\nNëse këto episode përsëriten ose frika po të pengon në jetën e përditshme, fol me mjekun e familjes ose me një psikolog. Mund ta nisësh bisedën duke treguar pikërisht çfarë përjetove sot.",
+    "topic": "panika"
   }
 ];
 const speeches = [

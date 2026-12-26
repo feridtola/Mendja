@@ -76,7 +76,9 @@ function showSession(m){
  const total=breathing?m.cycles*m.times.reduce((a,b)=>a+b):0;
  const transcript=breathing?'':'<details class="transcript"><summary>Lexo meditimin</summary><article class="reading">'+m.body.split('\n\n').map(p=>'<p>'+esc(p)+'</p>').join('')+'</article></details>';
  const link=breathing?'/frymemarrja':'/meditimi';
- shell(back(link,breathing?'Frymëmarrja':'Meditimet')+'<section class="player"><h1>'+m.title+'</h1><p class="desc">'+(breathing?'Ndiq ritmin vetëm nëse të vjen rehat. Mund të ndalosh kur të duash.':m.desc)+'</p><div class="orb"><div class="orb-inner"><strong id="count"></strong><span id="unit"></span></div></div><div class="progress"><div id="progress"></div></div><p class="player-label" id="step"></p><div class="actions">'+(breathing?'':voiceSwitch())+playControl('run')+btn('Nga fillimi','restart','reset')+'</div><p id="guide-status" role="status" class="muted"></p></section>'+transcript,link,m.title);
+ const panic=m.topic==='panika';
+ shell(back(panic?'/kategorite/panika':link,panic?'Panika':breathing?'Frymëmarrja':'Meditimet')+(panic?panicNotice():'')+'<section class="player"><h1>'+m.title+'</h1><p class="desc">'+(breathing?'Ndiq ritmin vetëm nëse të vjen rehat. Mund të ndalosh kur të duash.':m.desc)+'</p><div class="orb"><div class="orb-inner"><strong id="count"></strong><span id="unit"></span></div></div><div class="progress"><div id="progress"></div></div><p class="player-label" id="step"></p><div class="actions">'+(breathing?'':voiceSwitch())+playControl('run')+btn('Nga fillimi','restart','reset')+'</div><p id="guide-status" role="status" class="muted"></p></section>'+transcript,link,m.title);
+ if(panic)document.querySelector('.transcript').open=true;
  const s=session={m,total,elapsed:0,playing:false,loading:false,finished:false,controller:new AbortController()};
  draw(s);timer=setInterval(()=>tick(s),150);
 }
