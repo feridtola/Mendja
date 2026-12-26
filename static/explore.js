@@ -42,10 +42,11 @@ function panicNotice(){
  return '<p class="panic-help">Për dhimbje të forta në gjoks, vështirësi të rënda në frymëmarrje ose urgjencë mjekësore, telefono <a href="tel:112">112</a> menjëherë.</p>'
 }
 function topicTracks(c){
- if(c.id==='panika')return meditations.filter(m=>m.topic===c.id);
+ if(!c)return [];
  const extras={ankthi:['mendimet'],stresi:['skanimi-trupit','trupi-yte-te-degjon'],gjumi:['bregu']};
  const matches=item=>item.topic===c.id||extras[c.id]?.includes(item.id);
- return [find(meditations,c.med),find(speeches,c.speech),...meditations.filter(matches),...speeches.filter(matches)]
+ const ordered=[find(meditations,c.med),find(speeches,c.speech),...meditations.filter(matches),...speeches.filter(matches)];
+ return [...new Map(ordered.filter(Boolean).map(item=>[item.id,item])).values()]
 }
 function menu(title,items,tab){
  const rows=items.map(([name,url])=>{
