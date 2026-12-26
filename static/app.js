@@ -136,7 +136,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();if(e.target.id==
 document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.innerHTML=''});window.addEventListener('popstate',render);
 (async()=>{
  try{
-  const res=await fetch('/static/series.json?v=19');
+  const res=await fetch('/static/series.json?v=21');
   if(!res.ok)throw Error();
   installSeries(await res.json());
  }catch{

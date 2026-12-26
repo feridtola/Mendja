@@ -93,12 +93,12 @@ python3 server.py --port 8001
 
 `--intros` wählt die neun ersten Beiträge. Alternativ z.B. `--topic ankthi --topic panika --voice lauren`. Ohne Filter sind beide Stimmen und alle 90 Titel ausgewählt. Nur explizite Aufträge mit `--sync-audio` oder dem bisherigen Hintergrundmodus `--prepare-audio` verwenden ElevenLabs. Bei mehr als 22.000 fehlenden Zeichen wird der gesamte Auftrag abgelehnt. `--max-characters` ändert die Grenze pro Auftrag. Sie ist kein Kontolimit. Bei Abbruch denselben Befehl wiederholen. Keine zwei Aufträge gleichzeitig starten.
 
-Der Ordner `audio_cache/refs` ordnet Text und Stimme den fertigen Dateien zu. Bitte die gesamte Ablage sichern. Änderungen an Titel, Reihenfolge oder Pausen benötigen keine Sprachgenerierung. Fehlende oder geänderte Abschnitte werden beim nächsten expliziten Abgleich erzeugt.
+Der Ordner `audio_cache/refs` ordnet Text und Stimme den fertigen Dateien zu. Bitte die gesamte Ablage sichern. Änderungen an Titel oder Reihenfolge benötigen keine Sprachgenerierung. Fehlende oder geänderte Abschnitte werden beim nächsten expliziten Abgleich erzeugt.
 
 Der lokale Server spielt vorhandene Dateien auch ohne API-Schlüssel oder Internet ab. Behalte dafür dieselben Einstellungen für Stimme, Modell und Cache-Verzeichnis. Das Verzeichnis `audio_cache` liegt standardmäßig im Projekt und bleibt außerhalb von Git. Mit `MENDJA_AUDIO_CACHE` kannst du einen anderen lokalen Pfad festlegen. Das Klavier wird während der Wiedergabe im Browser erzeugt.
 
 ### Katalog
 
-Die Startseite und die Themenübersicht verwenden die neun Reihen aus `static/series.json`. Jeder Eintrag enthält die nummerierten Texte, die geschätzte Gesamtdauer in Sekunden und die Pausen zwischen den Abschnitten. Der Browser setzt die gespeicherten MP3-Abschnitte mit Stille zusammen und zeigt die verbleibende Pausenzeit. Pro Titel und Stimme können mehrere API-Aufrufe anfallen. Die vollständige Vorbereitung beider Stimmen kann erhebliche Credits verbrauchen. Beim normalen Start und beim Abspielen entstehen keine API-Kosten.
+Die Startseite und die Themenübersicht verwenden die neun Reihen aus `static/series.json`. Jeder Eintrag enthält die nummerierten Texte, die geschätzte Gesamtdauer in Sekunden. Der Browser reiht die gespeicherten MP3-Abschnitte ohne zusätzliche Stille aneinander. Pro Titel und Stimme können mehrere API-Aufrufe anfallen. Die vollständige Vorbereitung beider Stimmen kann erhebliche Credits verbrauchen. Beim normalen Start und beim Abspielen entstehen keine API-Kosten.
 
 Unter Qetësi → Arkivi bleiben bisherige Beiträge verfügbar. Der Status und die Vorabgenerierung beziehen sich nur auf die neuen Reihen. Die alten MP3s bleiben erhalten.

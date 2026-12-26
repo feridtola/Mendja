@@ -57,7 +57,7 @@ function disposeSession(){
 }
 // Estimate before the first listen. Keep measured lengths separate by voice and tempo.
 function durationKey(item){
- return 'mendja:duration:075:'+currentVoice+':'+item.id+':'+item.body.length;
+ return 'mendja:duration:075:'+(item.parts?'continuous:':'')+currentVoice+':'+item.id+':'+item.body.length;
 }
 function rememberDuration(item,seconds){
  if(!Number.isFinite(seconds)||seconds<=0)return;
@@ -100,15 +100,12 @@ function draw(s){
   el('unit').textContent='SEKONDA';
   el('step').textContent=t<a?'Merr frymë':t<a+b?'Mbaje':'Nxirre ngadalë';
  }else{
-  const gap=s.gaps?.find(([start,end])=>s.elapsed>=start&&s.elapsed<end);
-  el('step').textContent=!s.playing?'Në pauzë':gap?
-   'Pauzë e udhëzuar · '+Math.ceil(gap[1]-s.elapsed)+' s':'Po dëgjon meditimin';
+  el('step').textContent=s.playing?'Po dëgjon meditimin':'Në pauzë';
  }
 }
 async function recording(s){
  const m=s.m;
  if(!m.parts)return loadPart(s,m.id);
- s.gaps=[];
  const chunks=[];
  const offsets=[];
  let frames=0;
@@ -119,11 +116,6 @@ async function recording(s){
   offsets.push(frames);
   chunks.push(chunk);
   frames+=chunk.length;
-  if(m.pauses[i]){
-   const start=frames/ctx.sampleRate;
-   frames+=Math.round(m.pauses[i]*ctx.sampleRate);
-   s.gaps.push([start,frames/ctx.sampleRate]);
-  }
  }
  // decodeAudioData resamples every segment to the context rate.
  const result=ctx.createBuffer(1,frames,ctx.sampleRate);
