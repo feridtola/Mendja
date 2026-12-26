@@ -13,7 +13,7 @@ Eigenständiger Nachbau der albanischen Mendja-Webanwendung. Keine Base44-Abhän
 ## Funktionen
 
 - Fünf Hauptseiten und alle Unterseiten: acht Themen mit 39 Praktiken, eine eigene Kategorie für drei Atemübungen, elf geführte Meditationen und neun Hörtexte.
-- Albanische Oberfläche, responsive Karten, Navigation und Original-Startbild über Unsplash.
+- Dunkle Oberfläche mit Tageskarten und eigenen SVG-Illustrationen. Die fünf Tabs sind Sot, Qetësi, SOS, Sfida und Profili. SOS öffnet eine Liste mit Übungen und tätigt keinen Anruf.
 - Stimmungsauswahl mit lokal gespeicherter Historie; Empfehlungen, Atemtimer, Meditationszeitgeber und Lesestatus.
 - Tagebuch mit Erstellen, Ändern und Löschen.
 - Lokale Konten mit SQLite, PBKDF2-Passworthashes, zufälligen serverseitigen Sitzungen und HttpOnly-Cookies. Demo-Daten liegen ausschließlich im Browser.
@@ -21,7 +21,7 @@ Eigenständiger Nachbau der albanischen Mendja-Webanwendung. Keine Base44-Abhän
 
 ## Grenzen dieser Version
 
-Dieses Projekt ist ein neu entwickelter, visuell originalgetreuer Nachbau der beobachteten Oberfläche, keine Kopie des Base44-Quellcodes oder der Datenbank. Die tatsächliche Nutzerbasis, Google-Anmeldung, Base44-Daten, ursprüngliche Audiofiles und die vollständigen nicht sichtbaren Meditationsskripte sind nicht enthalten. Das Design nutzt die beobachteten Fonts Inter/Poppins über Google Fonts und das Originalbild über Unsplash; ohne Internet werden Ersatzschriften bzw. der Farbverlauf angezeigt. Die Tagesempfehlung ist vereinfacht.
+Dieses Projekt ist ein neu entwickelter, visuell originalgetreuer Nachbau der beobachteten Oberfläche, keine Kopie des Base44-Quellcodes oder der Datenbank. Die tatsächliche Nutzerbasis, Google-Anmeldung, Base44-Daten, ursprüngliche Audiofiles und die vollständigen nicht sichtbaren Meditationsskripte sind nicht enthalten. Das Design nutzt die beobachteten Fonts Inter/Poppins über Google Fonts und lokale SVG-Illustrationen; ohne Internet werden Ersatzschriften bzw. der Farbverlauf angezeigt. Die Tagesempfehlung ist vereinfacht.
 
 Der Server bindet bewusst ausschließlich an localhost. Die Datenbank ist nicht verschlüsselt, enthält sensible Tagebuchdaten und ist nicht für öffentliche Nutzung freigegeben. Vor einer echten Veröffentlichung: HTTPS und Secure-Cookies, zuverlässige Rate Limits, sichere Passwortrücksetzung, verschlüsselte Speicherung/Backups, Nutzerverwaltung sowie Datenschutz- und fachliche Prüfung der Inhalte ergänzen. Keine vorhandenen Base44-Konten werden automatisch übernommen.
 
@@ -31,6 +31,7 @@ Der Server bindet bewusst ausschließlich an localhost. Die Datenbank ist nicht 
 - static/index.html: Dokument
 - static/style.css: Design
 - static/data.js: Inhalte
+- static/explore.js: Tageskarten, Illustrationen, Menüs und durchsuchbare Wiedergabelisten
 - static/app.js: UI, Navigation, Wiedergabe, Timer und Formulare
 - mendja.sqlite3: wird erst beim Start lokal erstellt, ist nicht Teil des Archivs
 
@@ -50,7 +51,7 @@ Der Schlüssel bleibt in der aktuellen Terminal-Sitzung, die Eingabe wird nicht 
 
 Mit `unset ELEVENLABS_MODEL` vor dem Serverstart gilt wieder der Standard. Gespeicherte Aufnahmen von v3 bleiben erhalten. Bei der ersten Wiedergabe mit v4 entstehen neue Aufnahmen, die Credits verbrauchen können.
 
-Albanisch ist in der offiziellen Modell-Sprachliste nicht enthalten. Die Integration ist daher experimentell und nutzt automatische Spracherkennung ohne language_code. Bitte prüfe zunächst eine kurze Meditation mit beiden Stimmen. Bei Fillo oder Dëgjo werden fehlende Aufnahmen erzeugt; bereits erzeugte MP3s werden lokal im Ordner audio_cache gespeichert. Eine einmal erfolgreich erzeugte Aufnahme mit derselben Stimme, demselben Text und Modell wird wiederverwendet. API-Generierung kann Credits verbrauchen. Jede Meditation wird als eine Aufnahme geladen. Die Übersicht schätzt die Minuten anhand der Wortzahl. Der Player verwendet die tatsächliche Audiodauer und endet mit der Aufnahme. Die Klavierbegleitung wird separat im Browser erzeugt und ist im MP3-Download der Reden nicht enthalten.
+Albanisch ist in der offiziellen Modell-Sprachliste nicht enthalten. Die Integration ist daher experimentell und nutzt automatische Spracherkennung ohne language_code. Bitte prüfe zunächst eine kurze Meditation mit beiden Stimmen. Beim Start über Play werden fehlende Aufnahmen erzeugt; bereits erzeugte MP3s werden lokal im Ordner audio_cache gespeichert. Eine einmal erfolgreich erzeugte Aufnahme mit derselben Stimme, demselben Text und Modell wird wiederverwendet. API-Generierung kann Credits verbrauchen. Jede Meditation wird als eine Aufnahme geladen. Die Übersicht schätzt die Minuten anhand der Wortzahl. Der Player verwendet die tatsächliche Audiodauer und endet mit der Aufnahme. Die Klavierbegleitung wird separat im Browser erzeugt und ist im MP3-Download der Reden nicht enthalten.
 
 Die Live-API wurde ohne echte Zugangsdaten nicht geprüft. Bei fehlendem Schlüssel zeigt der Player eine Fehlermeldung. Der Server bleibt ausschließlich für lokale Nutzung gedacht.
 
@@ -68,7 +69,7 @@ Datenbank und audio_cache bleiben lokal. Für bestehende Installationen diese be
 
 ## Audioplayer
 
-Bei den Reden erscheint nach Dëgjo der Browserplayer. Bei blockiertem Autostart ▶ drücken. Hap MP3 öffnet die Datei direkt. Shkarko MP3 lädt sie herunter. Der lokale Server unterstützt Teilabrufe der MP3-Dateien.
+Bei den Reden erscheint nach einem Tipp auf Play der Browserplayer. Bei blockiertem Autostart ▶ drücken. Hap MP3 öffnet die Datei direkt. Shkarko MP3 lädt sie herunter. Der lokale Server unterstützt Teilabrufe der MP3-Dateien.
 
 ## Texte und Ton
 

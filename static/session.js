@@ -47,12 +47,6 @@ function switchMusic(b){
  if(music)unlock().catch(()=>toast('Prek përsëri për muzikën.'));
  accompaniment(Boolean(session?.playing||remoteAudio&&!remoteAudio.paused));
 }
-function breathCard(){
- return '<a href="/frymemarrja" class="card"><span class="badge-icon">'+icon('wind')+'</span><h3>Frymëmarrja</h3><p>Tre ushtrime me ritëm të udhëhequr.</p><div class="more">3 ushtrime '+arrow()+'</div></a>';
-}
-function breathList(){
- shell(heading('Praktikë me ritëm','Frymëmarrja','Zgjidh një ritëm të rehatshëm. Nëse ndien parehati, ndalo dhe merr frymë si zakonisht.')+breaths.map(m=>'<a class="card rowcard" href="/frymemarrja/'+m.id+'"><span class="duration">'+icon('wind')+'</span><div><h2>'+m.title+'</h2><p>'+m.times.filter(Boolean).join(' · ')+' sekonda · '+m.cycles+' cikle</p></div>'+arrow()+'</a>').join(''),'/kategorite','Frymëmarrja');
-}
 function disposeSession(){
  if(session){
   session.controller.abort();
@@ -66,7 +60,7 @@ function showSession(m){
  const total=breathing?m.cycles*m.times.reduce((a,b)=>a+b):0;
  const transcript=breathing?'':'<details class="transcript"><summary>Lexo meditimin</summary><article class="reading">'+m.body.split('\n\n').map(p=>'<p>'+esc(p)+'</p>').join('')+'</article></details>';
  const link=breathing?'/frymemarrja':'/meditimi';
- shell(back(link,breathing?'Frymëmarrja':'Meditimet')+'<section class="player"><h1>'+m.title+'</h1><p class="desc">'+(breathing?'Ndiq ritmin vetëm nëse të vjen rehat. Mund të ndalosh kur të duash.':m.desc)+'</p><div class="orb"><div class="orb-inner"><strong id="count"></strong><span id="unit"></span></div></div><div class="progress"><div id="progress"></div></div><p class="player-label" id="step"></p><div class="actions">'+(breathing?'':voiceSwitch())+btn('Fillo','run','play','primary')+btn('Nga fillimi','restart','reset')+'</div><p id="guide-status" role="status" class="muted"></p></section>'+transcript,breathing?'/kategorite':link,m.title);
+ shell(back(link,breathing?'Frymëmarrja':'Meditimet')+'<section class="player"><h1>'+m.title+'</h1><p class="desc">'+(breathing?'Ndiq ritmin vetëm nëse të vjen rehat. Mund të ndalosh kur të duash.':m.desc)+'</p><div class="orb"><div class="orb-inner"><strong id="count"></strong><span id="unit"></span></div></div><div class="progress"><div id="progress"></div></div><p class="player-label" id="step"></p><div class="actions">'+(breathing?'':voiceSwitch())+playControl('run')+btn('Nga fillimi','restart','reset')+'</div><p id="guide-status" role="status" class="muted"></p></section>'+transcript,link,m.title);
  const s=session={m,total,elapsed:0,playing:false,loading:false,finished:false,controller:new AbortController()};
  draw(s);timer=setInterval(()=>tick(s),150);
 }
@@ -100,7 +94,7 @@ async function recording(s){
  if(!audio.ok)throw Error('Audio HTTP '+audio.status);
  return ctx.decodeAudioData(await audio.arrayBuffer());
 }
-function runLabel(label,ic){document.querySelector('[data-action="run"]').innerHTML=icon(ic)+' '+label}
+function runLabel(label,ic){setPlay(document.querySelector('[data-action="run"]'),ic==='headphones'?'clock':ic,label)}
 function finish(s){
  if(session!==s)return;
  s.finished=true;s.playing=false;s.elapsed=s.total;s.source=null;
