@@ -11,6 +11,14 @@ from urllib.error import HTTPError, URLError
 ROOT = Path(__file__).resolve().parent
 CATALOG = json.loads((ROOT / "audio_catalog.json").read_text(encoding="utf-8"))
 PHYSIOLOGY_CATALOG = json.loads((ROOT / "physiology_catalog.json").read_text(encoding="utf-8"))
+SERIES = json.loads((ROOT / "static" / "series.json").read_text(encoding="utf-8"))
+# Only fixed catalogue strings can be requested, never journal entries.
+SEGMENTS = {
+    row["id"]: [f'{row["id"]}.{i}' for i in range(len(row["parts"]))]
+    for row in SERIES
+}
+for row in SERIES:
+    CATALOG["meditimi"].update(zip(SEGMENTS[row["id"]], row["parts"]))
 LOCK = threading.Lock()
 MAX_AUDIO = 24 * 1024 * 1024
 
@@ -124,15 +132,22 @@ def get_audio(kind,item,voice):
 
 def prepare_meditations(check_only=False):
     """Resume the fixed catalogue. Never generate audio during a status check."""
-    ids = dict.fromkeys([*PHYSIOLOGY_CATALOG, *CATALOG["meditimi"]])
     pending = []
-    for item in ids:
+    ready = 0
+    seen = set()
+    for parts in SEGMENTS.values():
         for voice in ("Grua", "Burrë"):
-            path, _, _, _ = audio_request("meditimi", item, voice)
-            if not cached_audio(path.name):
-                pending.append((item, voice))
-    total = len(ids) * 2
-    print(f"Meditationen: {total-len(pending)}/{total} MP3s vorhanden. Fehlend: {len(pending)}", flush=True)
+            complete = True
+            for item in parts:
+                path, _, _, _ = audio_request("meditimi", item, voice)
+                if cached_audio(path.name):
+                    continue
+                complete = False
+                if path not in seen:
+                    seen.add(path)
+                    pending.append((item, voice))
+            ready += int(complete)
+    print(f"Serien: {ready}/{len(SEGMENTS)*2} Aufnahmen komplett. Fehlende MP3-Abschnitte: {len(pending)}", flush=True)
     if check_only:
         return
     for index, (item, voice) in enumerate(pending, 1):
@@ -142,4 +157,4 @@ def prepare_meditations(check_only=False):
             print(f"Vorbereitung gestoppt bei {item} ({voice}): {exc}", flush=True)
             return
         print(f"MP3 {index}/{len(pending)} bereit: {item} ({voice})", flush=True)
-    print("Alle Meditationen sind lokal verfügbar.", flush=True)
+    print("Alle Serien sind lokal verfügbar.", flush=True)

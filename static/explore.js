@@ -18,41 +18,43 @@ function sqDate(d){
  const months='janar shkurt mars prill maj qershor korrik gusht shtator tetor nëntor dhjetor'.split(' ');
  return d.getDate()+' '+months[d.getMonth()];
 }
-const topics=[
- ['Ankthi','/kategorite/ankthi'],['SOS','/sos'],['Mendimet','/meditimi/mendimet'],
- ['Gjumi','/kategorite/gjumi'],['Stresi','/kategorite/stresi'],['Frymëmarrja','/frymemarrja'],
- ['Ndjenjat','/kategorite/depresioni'],['Meditimi','/meditimi'],['Ditari','/ditari'],['Panika','/kategorite/panika']
-];
+const topics=[];
+const series=[];
+const previousTopics=categories.slice();
+const archive=meditations.slice();
+function installSeries(rows){
+ const groups=new Map();
+ for(const row of rows){
+  const title=row.tag[0]+row.tag.slice(1).toLowerCase();
+  if(!groups.has(row.topic))groups.set(row.topic,{id:row.topic,title,med:row.id});
+  const track={...row,body:row.parts.join('\n\n'),desc:title+' · '+row.num+' / 10'};
+  series.push(track);
+  meditations.push(track);
+  coverArt[row.id]=[(+row.num+groups.size)%6,(groups.size+Math.floor(+row.num/2))%7,row.num];
+ }
+ categories.splice(0,categories.length,...groups.values());
+ for(const c of categories)topics.push([c.title,'/kategorite/'+c.id]);
+}
 function dashboard(d){
- const daily=speeches[Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)%speeches.length];
- const sleep=find(meditations,'qetesimi-para-gjumit');
- const tile=i=>'<a href="'+topics[i][1]+'">'+emblem(i)+'<span>'+topics[i][0]+'</span></a>';
+ const daily=series[Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)%series.length];
+ const sleep=find(meditations,'gjumi-audio-02');
+ const tile=i=>'<a href="'+topics[i][1]+'">'+emblem([0,9,4,7,5,3,6,2,8][i])+'<span>'+topics[i][0]+'</span></a>';
  return `<section class="feature">${garden()}
- <div class="stamp">${sqDate(d)} · Fjalimi i ditës</div>
- <h1><a href="/fjalime/${daily.id}">${esc(daily.title)}</a></h1>
- <button class="roundplay" data-action="start" data-url="/fjalime/${daily.id}" aria-label="Luaj ${esc(daily.title)}">${icon('play')}</button>
+ <div class="stamp">${sqDate(d)} · Audioja e ditës</div>
+ <h1><a href="/meditimi/${daily.id}">${esc(daily.title)}</a></h1>
+ <button class="roundplay" data-action="start" data-url="/meditimi/${daily.id}" aria-label="Luaj ${esc(daily.title)}">${icon('play')}</button>
  <small>${durationLabel(daily)}</small></section>
  <div class="evening">${emblem(3)}<a href="/meditimi/${sleep.id}"><small>Meditimi i mbrëmjes</small><strong>${sleep.title}</strong></a>
  <button class="roundplay" data-action="start" data-url="/meditimi/${sleep.id}" aria-label="Luaj ${sleep.title}">${icon('play')}</button></div>
  <div class="sectionline"><h2>Për ty</h2><a href="/kategorite">Të gjitha temat ${arrow()}</a></div>
- <div class="topic-grid">${[0,9,4,7,5,3,6,2,8].map(tile).join('')}</div>
+ <div class="topic-grid">${topics.map((_,i)=>tile(i)).join('')}</div>
  <a href="/sos" class="support">${emblem(1)}Mbështetje tani ${arrow()}</a>`;
 }
 function panicNotice(){
  return '<p class="panic-help">Për dhimbje të forta në gjoks, vështirësi të rënda në frymëmarrje ose urgjencë mjekësore, telefono <a href="tel:112">112</a> menjëherë.</p>'
 }
 function topicTracks(c){
- if(!c)return [];
- const extras={
-  ankthi:['ankorimi-54321','mendimet'],
-  stresi:['vemendja-5','skanimi-trupit','trupi-yte-te-degjon'],
-  depresioni:['mengjesi'],gjumi:['qetesimi-para-gjumit','bregu'],
-  vetevleresimi:['dhembshuria'],zemerimi:['pauza'],
-  trishtimi:['kujtimi'],marredheniet:['degjimi']
- };
- const matches=item=>item.topic===c.id||extras[c.id]?.includes(item.id);
- const ordered=[find(meditations,c.med),find(speeches,c.speech),...meditations.filter(matches),...speeches.filter(matches)];
- return [...new Map(ordered.filter(Boolean).map(item=>[item.id,item])).values()]
+ return series.filter(m=>m.topic===c?.id)
 }
 function menu(title,items,tab){
  const rows=items.map(([name,url])=>{
@@ -62,11 +64,11 @@ function menu(title,items,tab){
   const pack=list||topicTracks(find(categories,id));
   return track(pack[0],name,url,pack.length);
  });
- shell(subhead(title,'/')+(tab==='/sos'?panicNotice():'')+'<div class="playlist">'+rows.join('')+'</div>'+(tab==='/sos'?notice():''),tab,title)
+ shell(subhead(title,'/')+(tab==='/qetesi'?'<a class="support" href="/meditimi">Arkivi '+arrow()+'</a>':'')+(tab==='/sos'?panicNotice():'')+'<div class="playlist">'+rows.join('')+'</div>'+(tab==='/sos'?notice():''),tab,title)
 }
 function relax(){
  menu('Kohë për veten',[
- ['Ushtrime frymëmarrjeje','/frymemarrja'],['Meditime të udhëhequra','/meditimi'],
+ ['Frymëmarrja','/kategorite/frymemarrja'],['Meditime të udhëhequra','/kategorite/meditimi'],['Ushtrime me kohëmatës','/frymemarrja'],
  ['Çlodhje e trupit','/meditimi/skanimi-trupit'],['Qetësi para gjumit','/meditimi/qetesimi-para-gjumit'],['Një çast buzë liqenit','/meditimi/bregu']],'/qetesi')
 }
 function sos(){
@@ -94,7 +96,7 @@ function track(m,name=m.title,collection,count){
  const dur=m.times?m.times.reduce((a,b)=>a+b)*m.cycles:0;
  const time=dur?Math.floor(dur/60)+':'+String(dur%60).padStart(2,'0'):durationLabel(m);
  const tag=m.times?'Ritmi '+m.times.filter(Boolean).join(' · '):kind==='meditimi'?'Meditim':'Fjalim';
- const meta=collection?count+' audio '+arrow():tag+' · '+time+(kind==='fjalime'&&state.read.includes(m.id)?' ✓':'');
+ const meta=collection?count+' audio '+arrow():(m.num?'Audio '+m.num:tag)+' · '+time+(kind==='fjalime'&&state.read.includes(m.id)?' ✓':'');
  const cover=['/meditimi','/frymemarrja'].includes(collection)?collection.slice(1):m.id;
  return `<div class="track" data-title="${esc([name,m.title,tag,m.tag].join(' '))}">
   <a href="${collection||url}">${landscape(cover)}
@@ -110,7 +112,7 @@ function filterRows(input){
  document.getElementById('no-results').hidden=n!==0
 }
 document.addEventListener('input',e=>{if(e.target.id==='filter')filterRows(e.target)});
-function medList(){shell(subhead('Meditimet','/qetesi')+playlist(meditations)+notice(),'/qetesi','Meditimet')}
+function medList(){shell(subhead('Arkivi','/qetesi')+playlist([...archive,...speeches])+notice(),'/qetesi','Arkivi')}
 function breathList(){shell(subhead('Frymëmarrja','/qetesi')+playlist(breaths)+notice(),'/qetesi','Frymëmarrja')}
 function playControl(action){
  return '<button type="button" class="roundplay" aria-label="Luaj" data-action="'+action+'">'+icon('play')+'</button>'

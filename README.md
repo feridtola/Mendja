@@ -79,10 +79,16 @@ Für Lauren und Roger gilt bei Meditationen und Reden das Tempo 0,75. Bei Eleven
 
 Inhaltliche Anregungen für die eigenen albanischen Texte waren die Visualisierung bei [Jay Shetty](https://news.jayshetty.me/products/meditation-101), der Einstieg in kleinen Schritten bei [Mel Robbins](https://www.melrobbins.com/episode/episode-377/) und der lösungsorientierte Blick von [Les Brown](https://www.lesbrown.com/).
 
-## Meditationen lokal speichern
+## Die neun Audioserien lokal speichern
 
 `python3 server.py --audio-status` zählt vorhandene und fehlende Aufnahmen für beide Stimmen ohne Internetzugriff.
 
-`python3 server.py --port 8001 --prepare-audio` startet die App und erzeugt fehlende Meditationen im Hintergrund. Dies verbraucht ElevenLabs-Credits. Bei einem Fehler oder Abbruch denselben Befehl erneut ausführen. Fertige Dateien bleiben erhalten. Für den normalen Betrieb genügt `python3 server.py --port 8001`.
+`python3 server.py --port 8001 --prepare-audio` startet die App und erzeugt fehlende Abschnitte der 90 neuen Titel für beide Stimmen im Hintergrund. Dies verbraucht ElevenLabs-Credits. Bei einem Fehler oder Abbruch denselben Befehl erneut ausführen. Fertige Dateien bleiben erhalten. Für den normalen Betrieb genügt `python3 server.py --port 8001`.
 
 Der lokale Server spielt vorhandene Dateien auch ohne API-Schlüssel oder Internet ab. Behalte dafür dieselben Einstellungen für Stimme, Modell und Cache-Verzeichnis. Das Verzeichnis `audio_cache` liegt standardmäßig im Projekt und bleibt außerhalb von Git. Mit `MENDJA_AUDIO_CACHE` kannst du einen anderen lokalen Pfad festlegen. Das Klavier wird während der Wiedergabe im Browser erzeugt.
+
+### Katalog
+
+Die Startseite und die Themenübersicht verwenden die neun Reihen aus `static/series.json`. Jeder Eintrag enthält die nummerierten Texte, die geschätzte Gesamtdauer in Sekunden und die Pausen zwischen den Abschnitten. Der Browser setzt die gespeicherten MP3-Abschnitte mit Stille zusammen und zeigt die verbleibende Pausenzeit. Pro Titel und Stimme können mehrere API-Aufrufe anfallen. Die vollständige Vorbereitung beider Stimmen kann erhebliche Credits verbrauchen. Beim normalen Start werden nur angeforderte Titel erzeugt.
+
+Unter Qetësi → Arkivi bleiben bisherige Beiträge verfügbar. Der Status und die Vorabgenerierung beziehen sich nur auf die neuen Reihen. Die alten MP3s bleiben erhalten.

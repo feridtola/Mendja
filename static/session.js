@@ -68,16 +68,16 @@ function durationLabel(item){
  try{measured=Number(localStorage.getItem(durationKey(item)))}catch{}
  const known=Number.isFinite(measured)&&measured>0;
  const words=item.body.trim().split(/\s+/).length;
- const seconds=known?Math.ceil(measured):5*Math.round(words*60/(140*.75)/5);
+ const seconds=known?Math.ceil(measured):item.seconds||5*Math.round(words*60/(140*.75)/5);
  return (known?'':'≈ ')+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
 }
 function showSession(m){
  const breathing=!!m.times;
  const total=breathing?m.cycles*m.times.reduce((a,b)=>a+b):0;
  const transcript=breathing?'':'<details class="transcript"><summary>Lexo meditimin</summary><article class="reading">'+m.body.split('\n\n').map(p=>'<p>'+esc(p)+'</p>').join('')+'</article></details>';
- const link=breathing?'/frymemarrja':'/meditimi';
+ const link=m.parts?'/kategorite/'+m.topic:breathing?'/frymemarrja':'/meditimi';
  const panic=m.topic==='panika';
- shell(back(panic?'/kategorite/panika':link,panic?'Panika':breathing?'Frymëmarrja':'Meditimet')+(panic?panicNotice():'')+'<section class="player"><h1>'+m.title+'</h1><p class="desc">'+(breathing?'Ndiq ritmin vetëm nëse të vjen rehat. Mund të ndalosh kur të duash.':m.desc)+'</p><div class="orb"><div class="orb-inner"><strong id="count"></strong><span id="unit"></span></div></div><div class="progress"><div id="progress"></div></div><p class="player-label" id="step"></p><div class="actions">'+(breathing?'':voiceSwitch())+playControl('run')+btn('Nga fillimi','restart','reset')+'</div><p id="guide-status" role="status" class="muted"></p></section>'+transcript,link,m.title);
+ shell(back(panic?'/kategorite/panika':link,m.parts?find(categories,m.topic).title:panic?'Panika':breathing?'Frymëmarrja':'Meditimet')+(panic?panicNotice():'')+'<section class="player"><h1>'+esc(m.title)+'</h1><p class="desc">'+(breathing?'Ndiq ritmin vetëm nëse të vjen rehat. Mund të ndalosh kur të duash.':m.desc)+'</p><div class="orb"><div class="orb-inner"><strong id="count"></strong><span id="unit"></span></div></div><div class="progress"><div id="progress"></div></div><p class="player-label" id="step"></p><div class="actions">'+(breathing?'':voiceSwitch())+playControl('run')+btn('Nga fillimi','restart','reset')+'</div><p id="guide-status" role="status" class="muted"></p></section>'+transcript+(m.parts?'<p class="muted">Mund të ndalosh në çdo çast. Mos e përdor gjatë drejtimit të automjetit.</p>'+notice():''),link,m.title);
  if(panic)document.querySelector('.transcript').open=true;
  const s=session={m,total,elapsed:0,playing:false,loading:false,finished:false,controller:new AbortController()};
  draw(s);timer=setInterval(()=>tick(s),150);
@@ -99,12 +99,41 @@ function draw(s){
   el('count').textContent=t<a?a-t:t<a+b?a+b-t:a+b+c-t;
   el('unit').textContent='SEKONDA';
   el('step').textContent=t<a?'Merr frymë':t<a+b?'Mbaje':'Nxirre ngadalë';
- }else el('step').textContent=s.playing?'Po dëgjon meditimin':'Në pauzë';
+ }else{
+  const gap=s.gaps?.find(([start,end])=>s.elapsed>=start&&s.elapsed<end);
+  el('step').textContent=!s.playing?'Në pauzë':gap?
+   'Pauzë e udhëzuar · '+Math.ceil(gap[1]-s.elapsed)+' s':'Po dëgjon meditimin';
+ }
 }
 async function recording(s){
+ const m=s.m;
+ if(!m.parts)return loadPart(s,m.id);
+ s.gaps=[];
+ const chunks=[];
+ const offsets=[];
+ let frames=0;
+ for(let i=0;i<m.parts.length;i++){
+  if(s.controller.signal.aborted)throw Error('Anuluar');
+  el('guide-status').textContent='Po ngarkohet pjesa '+(i+1)+' / '+m.parts.length;
+  const chunk=await loadPart(s,m.id+'.'+i);
+  offsets.push(frames);
+  chunks.push(chunk);
+  frames+=chunk.length;
+  if(m.pauses[i]){
+   const start=frames/ctx.sampleRate;
+   frames+=Math.round(m.pauses[i]*ctx.sampleRate);
+   s.gaps.push([start,frames/ctx.sampleRate]);
+  }
+ }
+ // decodeAudioData resamples every segment to the context rate.
+ const result=ctx.createBuffer(1,frames,ctx.sampleRate);
+ chunks.forEach((chunk,i)=>result.copyToChannel(chunk.getChannelData(0),0,offsets[i]));
+ return result;
+}
+async function loadPart(s,item){
  const signal=s.controller.signal;
  const res=await fetch('/api/audio',{method:'POST',headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({kind:'meditimi',item:s.m.id,voice:currentVoice}),signal});
+  body:JSON.stringify({kind:'meditimi',item,voice:currentVoice}),signal});
  const data=await res.json();
  if(!res.ok)throw Error(data.error||'ElevenLabs: '+res.status);
  if(!/^\/api\/audio\/files\/[a-f0-9]{64}\.mp3$/.test(data.url))throw Error('Adresa e audios nuk është e vlefshme.');
