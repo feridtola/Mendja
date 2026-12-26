@@ -31,12 +31,24 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Frame-Options","DENY")
         self.send_header("Referrer-Policy","no-referrer")
         self.send_header("Content-Security-Policy","default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com 'self'; img-src 'self' https://images.unsplash.com data:; script-src 'self'; connect-src 'self'; media-src 'self' blob:; frame-ancestors 'none'")
+    def send_body(self, raw=None):
+        # A browser can cancel while a clip is being generated or downloaded.
+        # Limit handling to writes to this client, never to the TTS request.
+        try:
+            self.end_headers()
+            if raw is not None:
+                self.wfile.write(raw)
+            return True
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            self.close_connection = True
+            return False
+
     def reply(self,status,data,cookie=None):
         raw=json.dumps(data,ensure_ascii=False).encode()
         self.send_response(status);self.headers_common()
         self.send_header("Content-Type","application/json; charset=utf-8");self.send_header("Cache-Control","no-store")
         if cookie:self.send_header("Set-Cookie",cookie)
-        self.send_header("Content-Length",str(len(raw)));self.end_headers();self.wfile.write(raw)
+        self.send_header("Content-Length",str(len(raw)));self.send_body(raw)
     def session_token(self):
         try:return SimpleCookie(self.headers.get("Cookie","")).get("mendja").value
         except (AttributeError,KeyError):return None
@@ -50,7 +62,7 @@ class Handler(BaseHTTPRequestHandler):
         path=cached_audio(filename)
         if path is None:
             if head:
-                self.send_response(404);self.end_headers();return
+                self.send_response(404);self.send_body();return
             return self.reply(404,{"error":"Audioja nuk u gjet."})
         total=path.stat().st_size
         start,end=0,total-1
@@ -71,7 +83,7 @@ class Handler(BaseHTTPRequestHandler):
             if not valid:
                 self.send_response(416);self.headers_common()
                 self.send_header("Content-Range",f"bytes */{total}")
-                self.send_header("Content-Length","0");self.end_headers();return
+                self.send_header("Content-Length","0");self.send_body();return
             status=206
         length=end-start+1
         self.send_response(status);self.headers_common()
@@ -80,8 +92,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control","private, max-age=3600")
         self.send_header("Content-Length",str(length))
         if status==206:self.send_header("Content-Range",f"bytes {start}-{end}/{total}")
-        self.end_headers()
-        if not head:
+        if self.send_body() and not head:
             try:
                 with path.open("rb") as f:
                     f.seek(start)
@@ -90,12 +101,12 @@ class Handler(BaseHTTPRequestHandler):
                         chunk=f.read(min(65536,remaining))
                         if not chunk:break
                         self.wfile.write(chunk);remaining-=len(chunk)
-            except (BrokenPipeError,ConnectionResetError):
-                pass
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                self.close_connection = True
     def do_HEAD(self):
         p=urlparse(self.path).path
         if p.startswith("/api/audio/files/"):return self.audio_response(p.rsplit("/",1)[1],head=True)
-        self.send_response(405);self.end_headers()
+        self.send_response(405);self.send_body()
     def do_GET(self):
         p=urlparse(self.path).path
         if p.startswith("/api/audio/files/"):return self.audio_response(p.rsplit("/",1)[1])
@@ -108,7 +119,7 @@ class Handler(BaseHTTPRequestHandler):
         else:filename=ROOT/"static/index.html"
         raw=filename.read_bytes();self.send_response(200);self.headers_common()
         self.send_header("Cache-Control","no-cache")
-        self.send_header("Content-Type",(mimetypes.guess_type(str(filename))[0] or "application/octet-stream")+"; charset=utf-8");self.send_header("Content-Length",str(len(raw)));self.end_headers();self.wfile.write(raw)
+        self.send_header("Content-Type",(mimetypes.guess_type(str(filename))[0] or "application/octet-stream")+"; charset=utf-8");self.send_header("Content-Length",str(len(raw)));self.send_body(raw)
     def do_POST(self):
         p=urlparse(self.path).path
         origin=self.headers.get("Origin")
