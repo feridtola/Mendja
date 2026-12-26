@@ -2,14 +2,14 @@
 // Mendja's botanical illustrations use local paths and no external assets.
 function garden(){
  return `<svg class="garden" viewBox="0 0 220 230" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
- <circle cx="158" cy="93" r="79" fill="#397366"/><circle cx="158" cy="93" r="65" fill="#559282"/>
- <circle cx="158" cy="93" r="51" fill="#ffb56e"/>
+ <circle cx="158" cy="93" r="79" fill="#395c80"/><circle cx="158" cy="93" r="65" fill="#587b99"/>
+ <circle cx="158" cy="93" r="51" fill="#ffc390"/>
  <path fill="#f2d099" d="M92 93h101l-79 4ZM141 106h75l-68 3Z"/>
- <path fill="#94c2a2" d="M50 187Q90 150 139 133T220 89V230H50"/>
- <path fill="#519483" d="M0 206Q70 146 136 151T220 121V230H0"/>
+ <path fill="#87b6c4" d="M50 187Q90 150 139 133T220 89V230H50"/>
+ <path fill="#48879a" d="M0 206Q70 146 136 151T220 121V230H0"/>
  <path fill="#f8dfa7" d="M169 143Q100 163 156 168T121 195Q83 207 64 230H13Q35 207 105 190T136 174Q86 162 169 143"/>
- <path fill="#123f39" d="M0 194Q60 169 141 208Q200 167 220 172V230H0"/>
- <g fill="#e7edb8" transform="translate(207 215) rotate(-17)">
+ <path fill="#19374d" d="M0 194Q60 169 141 208Q200 167 220 172V230H0"/>
+ <g fill="#bde8d9" transform="translate(207 215) rotate(-17)">
  <path d="M0 4Q-4-64 4-124Q2-46 4 4Z"/>
  <path d="M1-90Q-19-95-17-124Q3-119 1-90M0-57Q-27-62-33-96Q-2-90 0-57M0-20Q-38-30-45-67Q-10-60 0-20M1-36Q6-75 40-84Q35-51 1-36M0-74Q4-104 30-114Q27-85 0-74"/>
  </g><g stroke="#fff3d4" fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M65 67q11-1 16 7q3-10 15-12M92 43q7 0 11 5q2-7 11-9"/></g></svg>`
