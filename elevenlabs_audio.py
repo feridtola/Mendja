@@ -64,9 +64,14 @@ def cached_audio(filename):
     return path if path.is_file() and 0<path.stat().st_size<=MAX_AUDIO else None
 
 def prepare_audio(kind, item, voice):
-    if not isinstance(kind,str) or not isinstance(item,str) or voice not in ("Grua", "Burrë") or kind not in CATALOG or item not in CATALOG[kind]:
+    if not isinstance(kind,str) or not isinstance(item,str) or voice not in ("Grua", "Burrë"):
         raise TTSError(400,"Audioja nuk u gjet.")
-    text=CATALOG[kind][item]
+    if kind == "meditimi" and item == "panika-trupi":
+        text = json.loads((ROOT / "panic_intro.json").read_text(encoding="utf-8"))["body"]
+    elif kind in CATALOG and item in CATALOG[kind]:
+        text = CATALOG[kind][item]
+    else:
+        raise TTSError(400,"Audioja nuk u gjet.")
     key,voice_id,model=config(voice)
     # No diary data, mood data, name, or arbitrary text leaves the server.
     # Albanian is not officially listed as supported: omit language_code for an experimental test.
