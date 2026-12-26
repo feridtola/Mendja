@@ -10,7 +10,7 @@ const categories = [
       "Shqetësim",
       "Vështirësi në përqendrim"
     ],
-    "med": "ankorimi-54321",
+    "med": "ankthi-trupi",
     "speech": "kur-dita-eshte-e-rende",
     "practices": [
       [
@@ -56,7 +56,7 @@ const categories = [
       "Nxitim",
       "Harresë"
     ],
-    "med": "vemendja-5",
+    "med": "stresi-trupi",
     "speech": "hapi-i-vogel",
     "practices": [
       [
@@ -102,7 +102,7 @@ const categories = [
       "Lodhje",
       "Tërheqje nga shoqëria"
     ],
-    "med": "mengjesi",
+    "med": "humori-i-ulet-trupi",
     "speech": "ti-nuk-je-vetem",
     "practices": [
       [
@@ -148,7 +148,7 @@ const categories = [
       "Zgjime gjatë natës",
       "Lodhje në mëngjes"
     ],
-    "med": "qetesimi-para-gjumit",
+    "med": "gjumi-trupi",
     "speech": "vlera-e-pushimit",
     "practices": [
       [
@@ -188,7 +188,7 @@ const categories = [
       "Vetëkritikë",
       "Frikë nga gabimet"
     ],
-    "med": "dhembshuria",
+    "med": "vetevleresimi-trupi",
     "speech": "neser-nuk-eshte-sot",
     "practices": [
       [
@@ -234,7 +234,7 @@ const categories = [
       "Nofulla të shtrënguara",
       "Zë i ngritur"
     ],
-    "med": "pauza",
+    "med": "zemerimi-trupi",
     "speech": "para-se-te-pergjigjesh",
     "practices": [
       [
@@ -280,7 +280,7 @@ const categories = [
       "Lot të papritur",
       "Ndjenjë zbrazëtie"
     ],
-    "med": "kujtimi",
+    "med": "humbja-trupi",
     "speech": "me-mori-malli",
     "practices": [
       [
@@ -326,7 +326,7 @@ const categories = [
       "Heshtje pas debatit",
       "Ndjesia se nuk të dëgjojnë"
     ],
-    "med": "degjimi",
+    "med": "marredheniet-trupi",
     "speech": "te-degjoj",
     "practices": [
       [
@@ -366,6 +366,7 @@ const categories = [
     "title": "Panika",
     "icon": "heart",
     "desc": "Ndihmë gjatë dhe pas një vale paniku.",
+    "med": "panika-trupi",
     "intro": "Zgjidh ushtrimin që të përshtatet. Nëse përqendrimi te fryma të shqetëson, provo ushtrimin me një send në dorë ose me tingujt përreth.",
     "symptoms": [
       "Frikë e papritur",
