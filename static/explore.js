@@ -1,54 +1,35 @@
 'use strict';
-function landscape(i){
- const palettes=[
- ['70bfee','fbe6ae','77a69e','387672','123f49'],['171947','ab8edb','6866a3','373f79','181c46'],
- ['e79392','ffe0a2','c58081','8e586f','462e51'],['76c7c3','ffe5be','6f9cab','376087','172c50'],
- ['7d84cd','facbec','937bb9','5e5688','302754'],['335997','ffa997','986888','55496a','2e2342']];
- const [top,horizon,a,b,c]=palettes[i%6].map(x=>'#'+x);
- const uid='sky'+i,night=i%6===1;
- const trees=Array.from({length:44},(_,k)=>{
-  const x=k*6-10, h=5+Math.abs(x-120)*(.15+(k*37%13)/52);
-  return '<path transform="translate('+x+' '+(181-Math.abs(x-120)*.17)+') scale('+h/40+')" d="M0 -40L-5 -24H-3L-8 -14H-5L-11 0H11L5 -14H8L3 -24H5Z"/>';
- }).join('');
- const stars=night?Array.from({length:58},(_,k)=>'<circle cx="'+k*67%240+'" cy="'+k*k*53%117+'" r="'+(.4+k%4*.25)+'"/>').join(''):'';
- return `<svg aria-hidden="true" class="view" viewBox="0 0 240 240" preserveAspectRatio="xMidYMid slice">
- <defs><linearGradient id="${uid}" x2="0" y2="1"><stop stop-color="${top}"/><stop offset=".58" stop-color="${horizon}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
- <rect width="240" height="240" fill="url(#${uid})"/>
- <g fill="#fff6d8">${stars}<circle cx="158" cy="61" r="37" opacity=".14"/><circle cx="158" cy="61" r="25" opacity=".23"/>
- ${night?'<path d="M162 44a18 18 0 1 0 13 24q-25 3-13-24"/>':'<circle cx="158" cy="61" r="18"/>'}</g>
- <g transform="${i%2?'translate(240 0) scale(-1 1)':''}">
- <path fill="${a}" d="M0 105L45 82L58 88L72 74L104 105L129 92L163 124L210 88L240 104V159H0Z"/>
- <path fill="#fff" opacity=".48" d="M54 92L72 74L96 98L74 86L70 92L66 86Z"/>
- <path fill="${b}" d="M0 87Q42 95 92 128L123 142Q173 118 240 104V151H0Z"/>
- <path fill="${c}" opacity=".72" d="M0 108L98 152H0ZM240 118L146 152H240Z"/>
- <path fill="#fff" opacity=".4" d="M87 156h80l-72 1m5 7h43l-51 2m25 7h39l-46 2m-30 6h56l-65 2"/>
- <g fill="${c}">${trees}<path d="M0 149Q120 201 240 146V240H0Z"/></g>
- <path d="M48 54q6-1 9 5q2-6 10-7m1-12q5 0 7 4q2-5 8-5" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/></g></svg>`;
+// Mendja's botanical illustrations use local paths and no external assets.
+function garden(){
+ return `<svg class="garden" viewBox="0 0 220 230" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+ <circle cx="158" cy="93" r="79" fill="#397366"/><circle cx="158" cy="93" r="65" fill="#559282"/>
+ <circle cx="158" cy="93" r="51" fill="#ffb56e"/>
+ <path fill="#f2d099" d="M92 93h101l-79 4ZM141 106h75l-68 3Z"/>
+ <path fill="#94c2a2" d="M50 187Q90 150 139 133T220 89V230H50"/>
+ <path fill="#519483" d="M0 206Q70 146 136 151T220 121V230H0"/>
+ <path fill="#f8dfa7" d="M169 143Q100 163 156 168T121 195Q83 207 64 230H13Q35 207 105 190T136 174Q86 162 169 143"/>
+ <path fill="#123f39" d="M0 194Q60 169 141 208Q200 167 220 172V230H0"/>
+ <g fill="#e7edb8" transform="translate(207 215) rotate(-17)">
+ <path d="M0 4Q-4-64 4-124Q2-46 4 4Z"/>
+ <path d="M1-90Q-19-95-17-124Q3-119 1-90M0-57Q-27-62-33-96Q-2-90 0-57M0-20Q-38-30-45-67Q-10-60 0-20M1-36Q6-75 40-84Q35-51 1-36M0-74Q4-104 30-114Q27-85 0-74"/>
+ </g><g stroke="#fff3d4" fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M65 67q11-1 16 7q3-10 15-12M92 43q7 0 11 5q2-7 11-9"/></g></svg>`
 }
-function buddy(i){
- const colors=['#fa607b','#ff5370','#9c93ff','#75adff','#ffbf56','#52cdbb','#fa8097','#c59bff','#8dce80'];
- const col=colors[i],sleep=[3,5,7].includes(i);
- const shape=[
- 'M22 70Q7 60 17 45Q8 25 31 25Q36 5 54 15Q70 1 82 22Q109 20 102 44Q118 63 98 72Q98 95 71 89Q56 103 43 90Q22 94 22 70',
- '', 'M12 63Q9 31 32 30L23 10Q45 13 51 24Q77 12 95 31Q114 52 98 79Q84 98 49 90Q20 91 12 63',
- 'M20 74Q12 48 48 14Q60 2 72 14Q112 60 97 78Q85 95 57 94Q29 94 20 74',
- 'M16 65Q9 46 28 26L26 10L47 20H75L96 10L94 31Q111 46 101 69Q93 95 57 93Q24 92 16 65',
- 'M16 72Q12 32 42 23Q59 7 71 23Q99 22 104 62Q105 92 75 91H40Q22 92 16 72',
- 'M60 94C31 79 5 51 19 29Q35 6 60 28Q87 6 101 30C115 54 87 80 60 94',
- 'M18 62Q14 15 60 15Q106 15 102 62Q100 93 60 93Q20 93 18 62',
- 'M19 54Q19 27 44 26Q47 11 61 19Q86 5 92 32Q118 55 96 78Q83 98 56 92Q14 91 19 54'];
- const eyes=sleep?'<path d="M38 52q7 9 14 0m15 0q7 9 14 0" fill="none" stroke="#262140" stroke-width="3.5"/>':
- '<g fill="white"><ellipse cx="46" cy="51" rx="9" ry="13"/><ellipse cx="73" cy="51" rx="9" ry="13"/></g><g fill="#241f3d"><ellipse cx="49" cy="50" rx="3.6" ry="6"/><ellipse cx="70" cy="50" rx="3.6" ry="6"/></g>';
- return `<svg viewBox="0 0 120 115" aria-hidden="true" stroke-linecap="round"><defs><radialGradient id="fur${i}" cx=".4" cy=".2" r=".83"><stop stop-color="${col}"/><stop offset=".64" stop-color="${col}"/><stop offset="1" stop-color="${col}" stop-opacity=".64"/></radialGradient></defs>
- <ellipse cx="60" cy="102" rx="44" ry="6" fill="#121121" opacity=".32"/>
- ${i===1?'<circle cx="60" cy="55" r="46" fill="url(#fur1)" stroke="#fff1ed" stroke-width="3"/><path d="M27 33Q59 -1 93 33Q59 12 27 33" fill="white" opacity=".32"/><text x="60" y="65" text-anchor="middle" fill="white" font-size="29" font-weight="750">SOS</text>':
- `<path d="M45 82l-3 17h-9M75 82l3 17h9" fill="none" stroke="${col}" stroke-width="8"/>
- <path d="${i===2?'M26 61Q1 28 19 19M91 59Q122 23 99 15':'M24 59Q15 86 8 79M95 60Q107 87 113 73'}" stroke="${col}" stroke-width="6" fill="none"/>
- <path fill="url(#fur${i})" d="${shape[i]}"/>${eyes}
- <path d="${i===0||i===2?'M54 72q6-7 12 0':'M54 68q6 7 12 0'}" stroke="#28223c" stroke-width="3.4" fill="none"/>
- <path d="M30 64h5m50 0h5" stroke="#ffb5a7" stroke-width="5"/>
- ${['<path d="M86 28q-8 15 0 15t0-15" fill="#9ce6ff"/>','','','<path d="M30 28q30 10 60 0" stroke="#474468" stroke-width="12"/><text x="83" y="21" fill="white" font-weight="bold">z</text>','','','', '<path d="M15 58V49a45 45 0 0 1 90 0v9" fill="none" stroke="#fdd797" stroke-width="6"/><path d="M15 49v17m90-17v17" stroke="#52456e" stroke-width="14"/>','<path d="M56 19Q30 -1 53 5L60 17Q79 -2 79 9L63 21" fill="#b5ec78"/>'][i]}`}</svg>`;
+const motifs=[
+ // Leaf, shelter, paths, moon, voice, breeze, bloom, pebbles, notebook.
+ '<path d="M15 45Q6 13 52 9Q56 54 15 45" fill="currentColor"/><path d="M10 55L42 21M25 39V26M30 34h11"/>',
+ '<path fill="currentColor" d="M7 34Q7 7 32 7T57 34V51H7Z"/><path d="M32 44L18 30C9 19 25 14 32 24C39 14 55 19 46 30Z"/>',
+ '<circle cx="32" cy="32" r="25" fill="currentColor"/><path d="M8 36Q18 19 32 30T51 30Q54 18 42 17Q27 17 26 35T46 46"/>',
+ '<path fill="currentColor" d="M42 8A25 25 0 1 0 56 48Q24 47 42 8"/><path d="M49 10v14M42 17h14M21 36q5 6 10 0"/>',
+ '<rect x="7" y="12" width="50" height="40" rx="19" fill="currentColor"/><path d="M16 30v5m8-11v16m8-21v26m8-22v18m8-11v5"/>',
+ '<circle cx="33" cy="32" r="23" fill="currentColor"/><path d="M6 26h26a7 7 0 1 0-7-7M10 34h36a7 7 0 1 0-7-7M18 42h15a6 6 0 1 1-6 6"/>',
+ '<path fill="currentColor" d="M32 16C39-5 64 12 48 26C72 30 55 56 41 46C41 66 16 61 20 44C0 52-2 23 16 26C0 9 28-2 32 16"/><circle cx="32" cy="32" r="9"/>',
+ '<g fill="currentColor"><ellipse cx="32" cy="48" rx="26" ry="8"/><ellipse cx="35" cy="31" rx="18" ry="8"/><ellipse cx="29" cy="15" rx="11" ry="7"/></g>',
+ '<rect x="13" y="7" width="39" height="50" rx="6" fill="currentColor"/><path d="M10 18h8m-8 12h8m-8 12h8M27 21h16M27 30h12m-12 9h6"/>'
+];
+function emblem(i){
+ return '<svg class="emblem tone'+i+'" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7">'+motifs[i]+'</svg>'
 }
+
 function sqDate(d){
  const months='janar shkurt mars prill maj qershor korrik gusht shtator tetor nëntor dhjetor'.split(' ');
  return d.getDate()+' '+months[d.getMonth()];
@@ -59,23 +40,31 @@ const topics=[
  ['Ndjenjat','/kategorite/depresioni'],['Meditimi','/meditimi'],['Ditari','/ditari']
 ];
 function dashboard(d){
- const stamp=sqDate(d);
- const picks=[speeches[Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)%speeches.length],find(meditations,'qetesimi-para-gjumit')];
- return '<div class="daily">'+picks.map((m,i)=>`<a class="daycard" href="/${i?'meditimi':'fjalime'}/${m.id}">${landscape(i)}
- <span class="stamp">${icon('clock')}${stamp}</span><strong>${esc(m.title)}</strong><small>${i?'Qetësi në mbrëmje':'Fjalimi i ditës'}${arrow()}</small></a>`).join('')+
- '</div><div class="topic-grid">'+topics.map(([name,url],i)=>`<a href="${url}">${buddy(i)}<span>${name}</span></a>`).join('')+'</div>';
+ const daily=speeches[Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)%speeches.length];
+ const sleep=find(meditations,'qetesimi-para-gjumit');
+ const tile=i=>'<a href="'+topics[i][1]+'">'+emblem(i)+'<span>'+topics[i][0]+'</span></a>';
+ return `<section class="feature">${garden()}
+ <div class="stamp">${sqDate(d)} · Fjalimi i ditës</div>
+ <h1><a href="/fjalime/${daily.id}">${esc(daily.title)}</a></h1>
+ <button class="roundplay" data-action="start" data-url="/fjalime/${daily.id}" aria-label="Luaj ${esc(daily.title)}">${icon('play')}</button>
+ <small>≈ ${daily.min} min</small></section>
+ <div class="evening">${emblem(3)}<a href="/meditimi/${sleep.id}"><small>Meditimi i mbrëmjes</small><strong>${sleep.title}</strong></a>
+ <button class="roundplay" data-action="start" data-url="/meditimi/${sleep.id}" aria-label="Luaj ${sleep.title}">${icon('play')}</button></div>
+ <div class="sectionline"><h2>Për ty</h2><a href="/kategorite">Të gjitha temat ${arrow()}</a></div>
+ <div class="topic-grid">${[7,4,5,8,0,2,6,3].map(tile).join('')}</div>
+ <a href="/sos" class="support">${emblem(1)}Mbështetje tani ${arrow()}</a>`;
 }
 function menu(title,ic,items,tab){
  shell('<div class="menuhead"><h1>'+esc(title)+'</h1>'+icon(ic)+'</div><div class="options">'+
  items.map(([name,url])=>'<a href="'+url+'">'+esc(name)+arrow()+'</a>').join('')+'</div>'+ (tab==='/sos'?notice():''),tab,title)
 }
 function relax(){
- menu('Çfarë do të bësh sot?','smile',[
+ menu('Kohë për veten','leaf',[
  ['Ushtrime frymëmarrjeje','/frymemarrja'],['Meditime të udhëhequra','/meditimi'],['Fjalime motivuese','/fjalime'],
  ['Çlodhje e trupit','/meditimi/skanimi-trupit'],['Qetësi para gjumit','/meditimi/qetesimi-para-gjumit'],['Një çast buzë liqenit','/meditimi/bregu']],'/qetesi')
 }
 function sos(){
- menu('Kam nevojë për ndihmë','ring',[
+ menu('Mbështetje tani','heart',[
  ['Po ndiej panik','/meditimi/ankorimi-54321'],['Dua të qetësohem','/frymemarrja/ritmi'],['Mendimet nuk më ndalen','/meditimi/mendimet'],
  ['Ndihem pa rrugëdalje','/fjalime/ti-nuk-je-vetem'],['Kam frikë të provoj','/fjalime/kur-dita-eshte-e-rende'],
  ['Ndiej tension në trup','/meditimi/skanimi-trupit'],['Po zemërohem','/meditimi/pauza']],'/sos')
@@ -84,7 +73,7 @@ function profile(){
  shell('<div class="menuhead"><h1>'+esc(user.name)+'</h1>'+icon('profile')+'</div><div class="options"><a href="/ditari">Ditari im · '+state.notes.length+arrow()+'</a><a href="/fjalime">Fjalime të lexuara · '+state.read.length+arrow()+'</a><a href="/#gjendja">Si ndihem sot?'+arrow()+'</a></div><div class="actions">'+btn('Dil nga llogaria','logout','logout')+'</div>','/profili','Profili')
 }
 function categoryList(){
- menu('Çfarë do të kapërcesh?','medal',categories.map(c=>[c.title,'/kategorite/'+c.id]),'/kategorite')
+ menu('Temat e mia','book',categories.map(c=>[c.title,'/kategorite/'+c.id]),'/kategorite')
 }
 function subhead(title,parent){
  return `<div class="subhead"><a class="circle" data-return href="${parent}" aria-label="Kthehu">${icon('back')}</a><h1>${esc(title)}</h1><button class="circle" data-action="search" aria-expanded="false" aria-label="Kërko">${icon('search')}</button></div>
@@ -97,7 +86,7 @@ function playlist(items){
   const time=dur?Math.floor(dur/60)+':'+String(dur%60).padStart(2,'0'):'≈ '+m.min+' min';
   const tag=m.times?'Ritmi '+m.times.filter(Boolean).join(' · '):kind==='meditimi'?'Meditim':'Fjalim';
   return `<div class="track" data-title="${esc(m.title+' '+tag+' '+(m.tag||''))}">
-   <a href="${url}"><span class="cover">${landscape(i+2)}<small>${esc(m.times?'Frymë':m.tag)}</small></span>
+   <a href="${url}"><span class="cover">${emblem(m.times?5:[0,2,3,6,7,5,8,4,1][i%9])}</span>
    <span class="song"><strong>${esc(m.title)}</strong><small>${tag} · ${time}${kind==='fjalime'&&state.read.includes(m.id)?' ✓':''}</small></span></a>
    <button class="roundplay" data-action="start" data-url="${url}" aria-label="Luaj ${esc(m.title)}">${icon('play')}</button></div>`
  }).join('')+'</div>'
