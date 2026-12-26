@@ -5,3 +5,7 @@
 #guide-status{margin:18px auto;font-size:13px}
 .player .player-label{line-height:1.55;margin-bottom:24px}
 .player .orb{margin:26px auto}
+
+.transcript{margin:28px auto;max-width:660px;border-top:1px solid #dedff1;padding:20px 0}
+.transcript summary{cursor:pointer;color:var(--ink);font-weight:600}
+.player button:disabled{opacity:.7;cursor:progress}

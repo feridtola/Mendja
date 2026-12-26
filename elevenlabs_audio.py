@@ -71,7 +71,7 @@ def prepare_audio(kind, item, voice):
     # No diary data, mood data, name, or arbitrary text leaves the server.
     # Albanian is not officially listed as supported: omit language_code for an experimental test.
     meditation = kind == "meditimi"
-    # Each step is synthesized independently. Keep the delivery cue out of the transcript.
+    # Give the whole meditation a single delivery cue, outside the visible transcript.
     if meditation and model in ("eleven_v4", "eleven_v4_turbo", "eleven_v3"):
         text = "[soft, relaxed, slightly lower register] " + text
     payload={"text":text,"model_id":model,"voice_settings":{"speed":0.86 if meditation else 0.94}}

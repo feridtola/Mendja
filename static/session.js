@@ -55,81 +55,101 @@ function breathList(){
 }
 function disposeSession(){
  if(session){
-  session.controller.abort();session.source?.stop();session=null;
+  session.controller.abort();
+  if(session.source){session.source.onended=null;session.source.stop()}
+  session=null;
  }
  accompaniment(false);
 }
 function showSession(m){
  const breathing=!!m.times;
- const total=breathing?m.cycles*m.times.reduce((a,b)=>a+b):m.min*60;
+ const total=breathing?m.cycles*m.times.reduce((a,b)=>a+b):0;
+ const transcript=breathing?'':'<details class="transcript"><summary>Lexo meditimin</summary><article class="reading">'+m.body.split('\n\n').map(p=>'<p>'+esc(p)+'</p>').join('')+'</article></details>';
  const link=breathing?'/frymemarrja':'/meditimi';
- shell(back(link,breathing?'Frymëmarrja':'Meditimet')+'<section class="player"><h1>'+m.title+'</h1><p class="desc">'+(breathing?'Ndiq ritmin vetëm nëse të vjen rehat. Mund të ndalosh kur të duash.':m.desc)+'</p><div class="orb"><div class="orb-inner"><strong id="count"></strong><span id="unit"></span></div></div><div class="progress"><div id="progress"></div></div><p class="player-label" id="step"></p><div class="actions">'+(breathing?'':voiceSwitch())+btn('Fillo','run','play','primary')+btn('Nga fillimi','restart','reset')+'</div><p id="guide-status" role="status" class="muted"></p></section>',breathing?'/kategorite':link,m.title);
- const s=session={m,total,elapsed:0,playing:false,index:-1,controller:new AbortController(),clips:new Map()};
+ shell(back(link,breathing?'Frymëmarrja':'Meditimet')+'<section class="player"><h1>'+m.title+'</h1><p class="desc">'+(breathing?'Ndiq ritmin vetëm nëse të vjen rehat. Mund të ndalosh kur të duash.':m.desc)+'</p><div class="orb"><div class="orb-inner"><strong id="count"></strong><span id="unit"></span></div></div><div class="progress"><div id="progress"></div></div><p class="player-label" id="step"></p><div class="actions">'+(breathing?'':voiceSwitch())+btn('Fillo','run','play','primary')+btn('Nga fillimi','restart','reset')+'</div><p id="guide-status" role="status" class="muted"></p></section>'+transcript,breathing?'/kategorite':link,m.title);
+ const s=session={m,total,elapsed:0,playing:false,loading:false,finished:false,controller:new AbortController()};
  draw(s);timer=setInterval(()=>tick(s),150);
 }
 function draw(s){
- const m=s.m,left=Math.ceil(s.total-s.elapsed);
+ if(!s.total){
+  el('count').textContent=s.loading?'…':'≈ '+s.m.min;
+  el('unit').textContent=s.loading?'':'MIN';
+  el('step').textContent=s.loading?'Po përgatitet meditimi i plotë…':'Fillo kur të jesh gati.';
+  el('progress').style.width='0%';return;
+ }
+ const m=s.m,left=Math.max(0,Math.ceil(s.total-s.elapsed));
  el('progress').style.width=100*s.elapsed/s.total+'%';
  el('count').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
  el('unit').textContent='KOHA';
- if(s.elapsed>=s.total){el('step').textContent='Praktika përfundoi.';return}
+ if(s.finished){el('step').textContent='Praktika përfundoi.';return}
  if(m.times){
   const [a,b,c]=m.times,t=Math.floor(s.elapsed)%(a+b+c);
   el('count').textContent=t<a?a-t:t<a+b?a+b-t:a+b+c-t;
   el('unit').textContent='SEKONDA';
   el('step').textContent=t<a?'Merr frymë':t<a+b?'Mbaje':'Nxirre ngadalë';
- }else el('step').textContent=m.steps[Math.max(0,s.index)];
+ }else el('step').textContent=s.playing?'Po dëgjon meditimin':'Në pauzë';
 }
-function clip(s,i){
- if(!s.clips.has(i))s.clips.set(i,(async()=>{
-  try{
-   const signal=s.controller.signal;
-   const res=await fetch('/api/audio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'meditimi',item:s.m.id+'-'+i,voice:currentVoice}),signal});
-   const data=await res.json();
-   if(!res.ok)throw Error(data.error||'ElevenLabs: '+res.status);
-   if(!/^\/api\/audio\/files\/[a-f0-9]{64}\.mp3$/.test(data.url))throw Error('Adresa e audios nuk është e vlefshme.');
-   const audio=await fetch(data.url,{signal});
-   if(!audio.ok)throw Error('Audio HTTP '+audio.status);
-   return await ctx.decodeAudioData(await audio.arrayBuffer());
-  }catch(e){return {error:e.message||'Audioja nuk mund të lexohet.'}}
- })());
- return s.clips.get(i);
+async function recording(s){
+ const signal=s.controller.signal;
+ const res=await fetch('/api/audio',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({kind:'meditimi',item:s.m.id,voice:currentVoice}),signal});
+ const data=await res.json();
+ if(!res.ok)throw Error(data.error||'ElevenLabs: '+res.status);
+ if(!/^\/api\/audio\/files\/[a-f0-9]{64}\.mp3$/.test(data.url))throw Error('Adresa e audios nuk është e vlefshme.');
+ const audio=await fetch(data.url,{signal});
+ if(!audio.ok)throw Error('Audio HTTP '+audio.status);
+ return ctx.decodeAudioData(await audio.arrayBuffer());
 }
 function runLabel(label,ic){document.querySelector('[data-action="run"]').innerHTML=icon(ic)+' '+label}
-async function advance(s,i){
- s.loading=true;el('guide-status').textContent='Po përgatitet zëri…';
- const buf=await clip(s,i);
+function finish(s){
  if(session!==s)return;
- s.loading=false;
- if(buf.error){
-  s.clips.delete(i);s.playing=false;accompaniment(false);
-  el('guide-status').textContent=buf.error;runLabel('Provo përsëri','play');return;
- }
- if(!s.playing)return;
- s.index=i;s.last=ctx.currentTime;draw(s);
- const src=s.source=ctx.createBufferSource();src.buffer=buf;
- src.connect(ctx.destination);src.start();
- el('guide-status').textContent=(currentVoice==='Grua'?'Lauren':'Roger')+' · '+(i+1)+' / '+s.m.steps.length;
- src.onended=()=>{if(session===s&&s.source===src){s.source=null;el('guide-status').textContent='Pak kohë në qetësi…'}};
- if(i+1<s.m.steps.length)clip(s,i+1);
+ s.finished=true;s.playing=false;s.elapsed=s.total;s.source=null;
+ accompaniment(false);runLabel('Përsërit','play');el('guide-status').textContent='';draw(s);
 }
 function tick(s){
- if(session!==s||!s.playing||s.loading)return;
- const now=ctx.currentTime;
- s.elapsed=Math.min(s.total,s.elapsed+Math.max(0,now-s.last));s.last=now;
- if(!s.m.times&&!s.source&&s.index+1<s.m.steps.length&&s.elapsed>=(s.index+1)*s.total/s.m.steps.length){advance(s,s.index+1);return}
- if(s.elapsed>=s.total&&!s.source){s.playing=false;accompaniment(false);runLabel('Përsërit','play');el('guide-status').textContent=''}
+ if(session!==s||!s.playing)return;
+ s.elapsed=Math.min(s.total,Math.max(0,ctx.currentTime-s.started));
+ if(s.m.times&&s.elapsed>=s.total){finish(s);return}
  draw(s);
 }
 async function runSession(){
- let s=session;if(!s)return;
- if(s.playing){s.playing=false;runLabel('Vazhdo','play');await ctx.suspend();return}
- if(s.elapsed>=s.total){restartSession();s=session}
+ const s=session;
+ if(!s||s.loading)return;
+ if(s.playing){
+  tick(s);if(s.finished)return;
+  s.playing=false;runLabel('Vazhdo','play');draw(s);
+  await ctx.suspend();return;
+ }
+ if(s.finished){s.elapsed=0;s.finished=false}
+ const button=document.querySelector('[data-action="run"]');
+ s.loading=true;button.disabled=true;
  try{
+  el('guide-status').textContent='';
+  if(!s.m.times&&!s.buffer){runLabel('Po ngarkohet…','headphones');draw(s)}
   await unlock();if(session!==s)return;
-  s.playing=true;s.last=ctx.currentTime;runLabel('Pauzë','pause');
-  accompaniment(!s.m.times);tick(s);
- }catch(e){el('guide-status').textContent='Nuk u nis audioja. '+e.message}
+  if(!s.m.times){
+   if(!s.buffer)s.buffer=await recording(s);
+   if(session!==s)return;
+   s.total=s.buffer.duration;
+   if(!s.source){
+    const src=ctx.createBufferSource();
+    src.buffer=s.buffer;src.connect(ctx.destination);
+    src.onended=()=>{if(s.source===src)finish(s)};
+    src.start();s.source=src;
+   }
+   el('guide-status').textContent=currentVoice==='Grua'?'Lauren':'Roger';
+  }
+  s.started=ctx.currentTime-s.elapsed;
+  s.playing=true;runLabel('Pauzë','pause');accompaniment(!s.m.times);tick(s);
+ }catch(e){
+  if(session!==s)return;
+  s.playing=false;accompaniment(false);
+  el('guide-status').textContent='Nuk u nis audioja. '+e.message;
+  runLabel('Provo përsëri','play');
+ }finally{
+  s.loading=false;button.disabled=false;
+  if(session===s)draw(s);
+ }
 }
 function restartSession(){
  const m=session.m;clearInterval(timer);disposeSession();showSession(m);
