@@ -57,7 +57,7 @@ function disposeSession(){
 }
 // Estimate before the first listen. Keep measured lengths separate by voice and tempo.
 function durationKey(item){
- return 'mendja:duration:075:'+(item.parts?'continuous:':'')+currentVoice+':'+item.id+':'+item.body.length;
+ return 'mendja:duration:075:'+(item.parts?'single-v1:':'')+currentVoice+':'+item.id+':'+item.body.length;
 }
 function rememberDuration(item,seconds){
  if(!Number.isFinite(seconds)||seconds<=0)return;
@@ -106,6 +106,11 @@ function draw(s){
 async function recording(s){
  const m=s.m;
  if(!m.parts)return loadPart(s,m.id);
+ if(currentVoice==='Grua'){
+  const full=await loadPart(s,m.id,true);
+  if(full)return full;
+  // Retain existing segmented recordings until the replacement is ready.
+ }
  const chunks=[];
  const offsets=[];
  let frames=0;
@@ -126,8 +131,9 @@ function mp3Url(kind,item){
  return '/audio/'+kind+'/'+encodeURIComponent(item)+'/'+(currentVoice==='Grua'?'lauren':'roger')+'.mp3';
 }
 const missingMp3='MP3 mungon për këtë zë. Provo zërin tjetër ose lexo tekstin.';
-async function loadPart(s,item){
+async function loadPart(s,item,optional=false){
  const audio=await fetch(mp3Url('meditimi',item),{signal:s.controller.signal});
+ if(optional&&audio.status===404)return null;
  if(!audio.ok)throw Error(audio.status===404?missingMp3:'Audio HTTP '+audio.status);
  return ctx.decodeAudioData(await audio.arrayBuffer());
 }

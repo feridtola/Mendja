@@ -38,8 +38,8 @@ class Recordings(unittest.TestCase):
         audio.prepare_audio("meditimi", "panika-audio-01.0", "Burrë")
         audio.prepare_meditations()
         count = len({audio.audio_request("meditimi", part, voice)[0]
-                     for parts in audio.SEGMENTS.values() for part in parts
-                     for voice in ("Grua", "Burrë")})
+                     for row in audio.SERIES for voice in ("Grua","Burrë")
+                     for part in audio.recording_ids(row,voice)})
         self.assertEqual(self.request.call_count, count)
         self.assertEqual(len(list(audio.cache_directory().glob("*.mp3"))), count)
         audio.prepare_meditations()
@@ -59,7 +59,7 @@ class Recordings(unittest.TestCase):
         self.request.assert_not_called()
         self.assertTrue(audio.prepare_meditations(**opts))
         count = self.request.call_count
-        part = audio.SEGMENTS["panika-audio-01"][0]
+        part = "panika-audio-01"
         with patch.dict(os.environ, {"ELEVENLABS_MODEL":"different"}):
             self.assertTrue(audio.prepare_meditations(**opts))
             self.assertEqual(self.request.call_count, count)
@@ -77,7 +77,7 @@ class Recordings(unittest.TestCase):
             Thread(target=server.serve_forever,daemon=True).start()
             try:
                 base = "http://127.0.0.1:%s" % server.server_port
-                url = base+"/audio/meditimi/panika-audio-01.0/lauren.mp3"
+                url = base+"/audio/meditimi/panika-audio-01/lauren.mp3"
                 with self.assertRaises(HTTPError) as err:
                     urlopen(url)
                 self.assertEqual(err.exception.code,404)
@@ -85,10 +85,28 @@ class Recordings(unittest.TestCase):
                     urlopen(base+"/api/audio",data=b"{}")
                 self.assertEqual(err.exception.code,410)
                 self.request.assert_not_called()
-                audio.prepare_audio("meditimi","panika-audio-01.0","Grua")
+                audio.prepare_audio("meditimi","panika-audio-01","Grua")
                 del os.environ["ELEVENLABS_API_KEY"]
                 with urlopen(url) as r:
                     self.assertEqual(r.read(),b"mock-audio")
                 self.request.assert_called_once()
             finally:
                 server.shutdown()
+
+    @patch("builtins.print")
+    def test_rounds(self, output):
+        import lauren
+        jobs = list(lauren.plan())
+        self.assertEqual(len(jobs),90)
+        for i in range(10):
+            group = jobs[9*i:9*i+9]
+            self.assertEqual(len({r["topic"] for r,_ in group}),9)
+            self.assertEqual({int(r["num"]) for r,_ in group},{i+1})
+        self.assertFalse(lauren.render(jobs,sum(n for _,n in jobs[:27])))
+        self.assertEqual(self.request.call_count,27)
+        self.assertEqual(list(lauren.plan()),jobs[27:])
+        for call,(row,n) in zip(self.request.call_args_list,jobs):
+            import json
+            text=json.loads(call.args[0].data)["text"]
+            self.assertEqual(len(text),n)
+            self.assertTrue(text.endswith(" ".join(row["parts"])))

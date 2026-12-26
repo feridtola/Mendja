@@ -18,6 +18,7 @@ SEGMENTS = {
     for row in SERIES
 }
 for row in SERIES:
+    CATALOG["meditimi"][row["id"]] = " ".join(row["parts"])
     CATALOG["meditimi"].update(zip(SEGMENTS[row["id"]], row["parts"]))
 LOCK = threading.Lock()
 MAX_AUDIO = 24 * 1024 * 1024
@@ -160,15 +161,21 @@ def prepare_audio(kind, item, voice):
         remember(kind,item,voice,file)
         return file
 
+def recording_ids(row, voice):
+    # Lauren is rendered in a single request. Keep Roger's existing files.
+    return [row["id"]] if voice == "Grua" else SEGMENTS[row["id"]]
+
+
 def prepare_meditations(check_only=False, voices=("Grua","Burrë"), topics=(), intros=False, limit=None):
     rows = [r for r in SERIES if (not topics or r["topic"] in topics)
             and (not intros or r["num"] == "01")]
+    rows.sort(key=lambda row: int(row["num"]))
     pending = {}
     ready = 0
     for row in rows:
         for voice in voices:
             complete = True
-            for item in SEGMENTS[row["id"]]:
+            for item in recording_ids(row, voice):
                 args = ("meditimi",item,voice)
                 existing = local_recording(*args)
                 if existing:

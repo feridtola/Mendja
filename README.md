@@ -79,6 +79,10 @@ Für Lauren und Roger gilt bei Meditationen und Reden das Tempo 0,75. Bei Eleven
 
 Inhaltliche Anregungen für die eigenen albanischen Texte waren die Visualisierung bei [Jay Shetty](https://news.jayshetty.me/products/meditation-101), der Einstieg in kleinen Schritten bei [Mel Robbins](https://www.melrobbins.com/episode/episode-377/) und der lösungsorientierte Blick von [Les Brown](https://www.lesbrown.com/).
 
+## Lauren als durchgehende MP3
+
+`python3 lauren.py --status` prüft die fehlenden Titel kostenlos. `python3 lauren.py` erstellt eine MP3 pro Titel in Reihenfolge der Folgennummern über alle neun Kategorien. Der Lauf liest das verfügbare Kontingent oder fragt bei fehlendem Lesezugriff nach dem verfügbaren Zeichenbudget. Mit `--budget 5000` lässt sich dieser Lauf zusätzlich begrenzen. Der bisherige Grenzwert von 22.000 gilt nur für server.py. Das Zeichenbudget setzt einen Credit pro Zeichen voraus und berücksichtigt keine parallele Nutzung. Ein erneuter Start überspringt fertige Titel.
+
 ## Die neun Audioserien lokal speichern
 
 `python3 server.py --audio-status` zählt vorhandene und fehlende Aufnahmen für beide Stimmen ohne Internetzugriff.
@@ -99,6 +103,6 @@ Der lokale Server spielt vorhandene Dateien auch ohne API-Schlüssel oder Intern
 
 ### Katalog
 
-Die Startseite und die Themenübersicht verwenden die neun Reihen aus `static/series.json`. Jeder Eintrag enthält die nummerierten Texte, die geschätzte Gesamtdauer in Sekunden. Der Browser reiht die gespeicherten MP3-Abschnitte ohne zusätzliche Stille aneinander. Pro Titel und Stimme können mehrere API-Aufrufe anfallen. Die vollständige Vorbereitung beider Stimmen kann erhebliche Credits verbrauchen. Beim normalen Start und beim Abspielen entstehen keine API-Kosten.
+Die Startseite und die Themenübersicht verwenden die neun Reihen aus `static/series.json`. Jeder Eintrag enthält die nummerierten Texte, die geschätzte Gesamtdauer in Sekunden. Für Lauren lädt der Browser die vollständige MP3. Wenn diese noch fehlt oder Roger gewählt ist, spielt er die bisherigen Abschnitte ohne zusätzliche Stille ab. Pro Titel und Stimme können mehrere API-Aufrufe anfallen. Die vollständige Vorbereitung beider Stimmen kann erhebliche Credits verbrauchen. Beim normalen Start und beim Abspielen entstehen keine API-Kosten.
 
 Unter Qetësi → Arkivi bleiben bisherige Beiträge verfügbar. Der Status und die Vorabgenerierung beziehen sich nur auf die neuen Reihen. Die alten MP3s bleiben erhalten.
