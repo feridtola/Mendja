@@ -136,12 +136,18 @@ h1,h2,.brand,.song strong,.evening strong,.login h1{font-family:Poppins,Inter,sy
  main.workspace{padding-top:22px}
  .topic-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
-.lake{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:380px;padding:40px;border-radius:32px;margin-bottom:40px;color:white;background:linear-gradient(180deg,#131e3d66,#101a46d6),url('https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1600&q=70') center/cover,#3e607b}
+.lake{display:flex;flex-direction:column;align-items:flex-start;min-height:440px;padding:42px 32px 26px;border-radius:32px;color:#fff;background:linear-gradient(90deg,#01122796,transparent 65%),url('/static/hero.png') center 38%/cover,#051933}
 .lake .eyebrow{color:#e2ebfb;margin:0 0 12px}
-.lake h1{font-size:clamp(36px,3.55vw,48px);line-height:1.04;letter-spacing:-.045em;max-width:100%;overflow-wrap:anywhere;color:white;margin:0;text-shadow:0 1px 14px #07132640}
-.lake p{font-size:15px;line-height:1.7;color:#edf2fc;max-width:420px;margin:16px 0 28px}
-.lake .button{background:white;border:0;color:#101a46;font-size:14px;padding:12px 24px;min-height:45px}
-.lake .button:hover{background:#dcecff}
+.lake h1{font-size:clamp(36px,4vw,47px);line-height:1.08;letter-spacing:-.045em;max-width:60%;overflow-wrap:anywhere;color:white;margin:0;text-wrap:balance}
+.lake p{font-size:17px;line-height:1.5;color:#f1f6fc;max-width:54%;margin:16px 0 32px;text-shadow:0 1px 5px #081628}
+.daily-link{display:flex;align-items:center;gap:12px;width:100%;margin-top:auto;padding:0 14px 0 20px;border-radius:18px;background:linear-gradient(110deg,#ffe4b2,#ffc382);color:#111b32}
+.daily-link a{flex:1;min-width:0;padding:13px 0;color:inherit;overflow-wrap:anywhere}
+.daily-link small{display:block;color:#783e22;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.daily-link strong{display:block;font:600 19px/1.26 Poppins,Inter,sans-serif;margin-top:3px}
+.daily-link .roundplay{width:46px;height:46px;background:#111b32;color:#ffda99}
+.daily-link .icon{fill:currentColor;width:18px;height:18px}
+.daily-link a:hover strong{text-decoration:underline}
+.daily-link .roundplay:hover{background:#32415b}
 .mood,.suggestion{background:#142135;border:1px solid var(--border);border-radius:24px;padding:28px;margin:0 0 12px}
 .mood h2{font-size:20px;margin:0}
 .mood-button{min-height:70px;font-size:11px;justify-content:center}
@@ -167,18 +173,51 @@ h1,h2,.brand,.song strong,.evening strong,.login h1{font-family:Poppins,Inter,sy
 .preview+.notice{background:#121f32}
 .preview+.notice .icon{color:var(--sky)}
 @media(max-width:899px){
- .lake{padding:32px;min-height:320px;margin-bottom:22px}
+
  .mood,.suggestion{padding:20px}
 }
 @media(max-width:620px){
- .lake{padding:26px 20px;border-radius:24px;min-height:300px;background-position:65% center}
- .lake h1{font-size:clamp(23px,6.6vw,34px)}
- .lake p{font-size:14px;margin:14px 0 22px}
- .lake .eyebrow{font-size:10px}
+
+
+
+
  .mood,.suggestion{padding:16px;border-radius:20px}
  .mood h2{font-size:17px}
  .mood .tiny{font-size:10px;text-align:right}
  .mood-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
  .mood-button{font-size:10px;line-height:1.2;padding:10px 1px;border-radius:12px;justify-content:flex-start}
  .suggestion .grid{grid-template-columns:1fr}
+}
+
+/* Sprout mood picker and illustrated library */
+.workspace .mood{background:none;border:0;box-shadow:none;padding:0;margin:20px 0}
+.mood .tiny{display:none}
+.mood-grid{margin-top:10px}
+.mood .mood-button{background:transparent;border-color:transparent;padding:4px 0;gap:4px;justify-content:flex-start;min-height:0}
+.mood .mood-face{width:clamp(44px,13vw,68px);max-width:100%;height:auto}
+.mood .mood-button.selected,.mood .mood-button:hover{background:#163045;border-color:#76cfb4;color:#e3fff4}
+.workspace .preview{margin-top:20px}
+.preview h2,.mood h2{font-size:21px}
+.mood-log{margin-top:28px}
+.workspace .topic-grid a{isolation:isolate;position:relative;overflow:hidden;aspect-ratio:1/1.12;justify-content:flex-end;color:white;background:#12243a;padding:0 4px 8%;border:1px solid #ffffff20}
+.topic-grid a::before,.topic-grid a::after{content:'';position:absolute;inset:0;z-index:-1}
+.topic-grid a::before{background:url('/static/tiles.png') calc(var(--column)*100%/3) calc(var(--row)*50%)/400% 300%;transform:scale(1.015)}
+.topic-grid a::after{background:linear-gradient(transparent 53%,#06112536 68%,#061125eb)}
+.workspace .topic-grid a:hover,.workspace .topic-grid a:focus-visible{border-color:var(--accent)}
+.topic-grid a span{text-shadow:0 1px 5px #081226;line-height:1.2;text-wrap:balance}
+@media(max-width:620px){
+ .lake{min-height:clamp(348px,93vw,450px);padding:26px 14px 14px;border-radius:24px;
+ background:linear-gradient(90deg,#0215318c,transparent 67%),url('/static/hero.png') 74% 48%/cover,#051933}
+ .lake h1,.lake .eyebrow,.lake p{margin-left:6px}
+ .lake h1{font-size:clamp(24px,6.7vw,34px);max-width:65%}
+ .lake .eyebrow{font-size:10px}
+ .lake p{font-size:14px;max-width:54%;margin-top:12px;margin-bottom:20px}
+ .daily-link{padding:0 10px 0 14px;gap:6px;border-radius:15px}
+ .daily-link a{padding:10px 0}
+ .daily-link small{font-size:10px}
+ .daily-link strong{font-size:15px}
+ .daily-link .roundplay{width:44px;height:44px}
+ .preview h2,.mood h2{font-size:18px}
+ .workspace .topic-grid a{font-size:clamp(10px,3.05vw,15px)}
+ .nav{border-radius:20px 20px 0 0}
 }

@@ -38,20 +38,25 @@ function installSeries(rows){
 function dashboard(d){
  const greeting=d.getHours()<12?'Mirëmëngjes':d.getHours()<18?'Mirëdita':'Mirëmbrëma';
  const weekday=['E diel','E hënë','E martë','E mërkurë','E enjte','E premte','E shtunë'][d.getDay()];
- return `<section class="lake">
+ const {category,track,line}=dailyPick(d);
+ scheduleDaily(d);
+ return `<section class="lake" data-day="${localDay(d)}">
   <div class="eyebrow">${weekday}, ${sqDate(d)}</div>
-  <h1>${greeting},<br>${esc(user.name)}.</h1>
-  <p>Nuk ke nevojë të bësh gjithçka sot. Një praktikë e vogël, me vëmendje, mjafton.</p>
-  ${linkbtn('Fillo një meditim','/kategorite/meditimi','','arrow')}
+  <h1>${greeting}, ${esc(user.name)}.</h1>
+  <p>${esc(line)}</p>
+  <div class="daily-link">
+   <a href="/meditimi/${track.id}"><small>${esc(category.title)}</small><strong>${esc(track.title)}</strong></a>
+   <button type="button" class="roundplay" data-action="start" data-url="/meditimi/${track.id}" aria-label="Luaj ${esc(track.title)}">${icon('play')}</button>
+  </div>
  </section>`;
 }
 const topicEmblems={
- ankthi:0,panika:9,stresi:4,meditimi:7,frymemarrja:5,gjumi:3,
- ndjenjat:6,mendimet:2,ditari:8,pohime:10,udhezuara:11
+ ankthi:0,panika:1,stresi:2,meditimi:3,frymemarrja:4,gjumi:5,
+ ndjenjat:6,mendimet:7,ditari:8,pohime:9,udhezuara:10
 };
 function topicGrid(){
  return '<div class="topic-grid">'+categories.map(({id,title})=>
-  `<a href="/kategorite/${id}" data-title="${esc(title)}">${emblem(topicEmblems[id]??0)}<span>${esc(title)}</span></a>`
+  `<a href="/kategorite/${id}" data-title="${esc(title)}" style="--column:${topicEmblems[id]%4};--row:${Math.floor(topicEmblems[id]/4)}"><span>${esc(title)}</span></a>`
  ).join('')+'</div>';
 }
 function topicPreview(){

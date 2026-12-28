@@ -68,5 +68,11 @@ function emblem(i){
  <g transform="translate(${dx} ${dy})">${expression(mood)}</g></svg>`;
 }
 function moodFace(i){
- return `<svg class="mood-face" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="47" fill="${['#a4bdff','#c6b0ed','#f6c18a','#ffdf81','#88e0bb'][i]}"/><g transform="translate(-10 -10) scale(1.2)">${expression(['sad','worried','neutral','happy','joy'][i])}</g>${i===0?'<path fill="#4a8fe0" d="M23 57Q10 77 23 77T23 57"/>':''}</svg>`;
+ const gid='bud'+(++mascotSerial);
+ return `<svg class="mood-face" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <defs><radialGradient id="${gid}" cx=".34" cy=".25" r=".8"><stop stop-color="#f2f6b9"/><stop offset=".62" stop-color="#abe3b4"/><stop offset="1" stop-color="#63afa3"/></radialGradient></defs>
+ <path d="M50 38Q50 11 22 7Q22 28 50 27Q56 5 80 6Q80 28 50 27" fill="url(#${gid})" stroke="#a9deb1" stroke-width="2"/>
+ <path d="M7 68C7 43 29 28 50 28S93 43 93 68S70 95 50 95S7 93 7 68" fill="url(#${gid})"/>
+ <g transform="translate(-7 1) scale(1.14)">${expression(['sad','worried','neutral','happy','joy'][i])}</g>
+ ${i===0?'<path fill="#5ca9e8" d="M26 63Q16 80 26 80T26 63"/>':''}</svg>`;
 }
