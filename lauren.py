@@ -38,7 +38,7 @@ def render(jobs, budget):
         print(f"{row['id']} · {cost} Zeichen", flush=True)
         prepare_audio("meditimi", row["id"], "Grua")
         budget -= cost
-    print("Alle 90 Lauren-Titel liegen als vollständige MP3s vor.")
+    print("Alle Lauren-Titel liegen als vollständige MP3s vor.")
     return True
 
 

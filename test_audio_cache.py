@@ -97,14 +97,16 @@ class Recordings(unittest.TestCase):
     def test_rounds(self, output):
         import lauren
         jobs = list(lauren.plan())
-        self.assertEqual(len(jobs),90)
+        width = len({r["topic"] for r in audio.SERIES})
+        self.assertEqual(width,11)
+        self.assertEqual(len(jobs),width*10)
         for i in range(10):
-            group = jobs[9*i:9*i+9]
-            self.assertEqual(len({r["topic"] for r,_ in group}),9)
+            group = jobs[width*i:width*(i+1)]
+            self.assertEqual(len({r["topic"] for r,_ in group}),width)
             self.assertEqual({int(r["num"]) for r,_ in group},{i+1})
-        self.assertFalse(lauren.render(jobs,sum(n for _,n in jobs[:27])))
-        self.assertEqual(self.request.call_count,27)
-        self.assertEqual(list(lauren.plan()),jobs[27:])
+        self.assertFalse(lauren.render(jobs,sum(n for _,n in jobs[:3*width])))
+        self.assertEqual(self.request.call_count,3*width)
+        self.assertEqual(list(lauren.plan()),jobs[3*width:])
         for call,(row,n) in zip(self.request.call_args_list,jobs):
             import json
             text=json.loads(call.args[0].data)["text"]

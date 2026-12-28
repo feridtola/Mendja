@@ -38,7 +38,7 @@ function installSeries(rows){
 function dashboard(d){
  const daily=series[Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)%series.length];
  const sleep=find(meditations,'gjumi-audio-02');
- const tile=i=>'<a href="'+topics[i][1]+'">'+emblem([0,9,4,7,5,3,6,2,8][i])+'<span>'+topics[i][0]+'</span></a>';
+ const tile=i=>'<a href="'+topics[i][1]+'">'+emblem([0,9,4,7,5,3,6,2,8,10,11][i])+'<span>'+topics[i][0]+'</span></a>';
  return `<section class="feature">${garden()}
  <div class="stamp">${sqDate(d)} · Audioja e ditës</div>
  <h1><a href="/meditimi/${daily.id}">${esc(daily.title)}</a></h1>
@@ -68,7 +68,7 @@ function menu(title,items,tab){
 }
 function relax(){
  menu('Kohë për veten',[
- ['Frymëmarrja','/kategorite/frymemarrja'],['Meditime të udhëhequra','/kategorite/meditimi'],['Ushtrime me kohëmatës','/frymemarrja'],
+ ['Frymëmarrja','/kategorite/frymemarrja'],['Meditimi','/kategorite/meditimi'],['Pohime pozitive','/kategorite/pohime'],['Meditime të udhëhequra','/kategorite/udhezuara'],['Ushtrime me kohëmatës','/frymemarrja'],
  ['Çlodhje e trupit','/meditimi/skanimi-trupit'],['Qetësi para gjumit','/meditimi/qetesimi-para-gjumit'],['Një çast buzë liqenit','/meditimi/bregu']],'/qetesi')
 }
 function sos(){
@@ -95,7 +95,7 @@ function track(m,name=m.title,collection,count){
  const url='/'+kind+'/'+m.id;
  const dur=m.times?m.times.reduce((a,b)=>a+b)*m.cycles:0;
  const time=dur?Math.floor(dur/60)+':'+String(dur%60).padStart(2,'0'):durationLabel(m);
- const tag=m.times?'Ritmi '+m.times.filter(Boolean).join(' · '):kind==='meditimi'?'Meditim':'Fjalim';
+ const tag=m.times?'Ritmi '+m.times.filter(Boolean).join(' · '):m.topic==='pohime'?'Pohim':kind==='meditimi'?'Meditim':'Fjalim';
  const meta=collection?count+' audio '+arrow():(m.num?'Audio '+m.num:tag)+' · '+time+(kind==='fjalime'&&state.read.includes(m.id)?' ✓':'');
  const cover=['/meditimi','/frymemarrja'].includes(collection)?collection.slice(1):m.id;
  return `<div class="track" data-title="${esc([name,m.title,tag,m.tag].join(' '))}">

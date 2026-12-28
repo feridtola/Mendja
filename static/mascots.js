@@ -35,7 +35,13 @@ const companions = [
  '<path d="M27 19V80" stroke="#c27f43" stroke-width="3"/><path fill="#fffbdb" d="M24 73H75V81H24Q17 77 24 73"/><g transform="rotate(18 83 55)"><rect x="78" y="29" width="10" height="43" rx="3" fill="#6dd3c1"/><path fill="#ffdeb4" d="M78 71H88L83 83Z"/><path fill="#f5898e" d="M78 35V29Q83 24 88 29V35Z"/></g>',-4,2],
  // Panika: round owl with reassuring wings
  ['#ffcd9d','#ee896d','M14 52Q14 39 12 17Q13 11 34 22Q50 16 66 22Q87 11 88 17Q86 39 86 52Q89 88 50 88Q11 88 14 52','surprise','',
- '<path fill="#fff0ce" d="M50 37C22 14 7 63 36 67Q50 72 64 67C93 63 78 14 50 37"/><path d="M17 56Q9 75 37 76M83 56Q91 75 63 76" stroke="#da705a" stroke-width="10"/>',-4]
+ '<path fill="#fff0ce" d="M50 37C22 14 7 63 36 67Q50 72 64 67C93 63 78 14 50 37"/><path d="M17 56Q9 75 37 76M83 56Q91 75 63 76" stroke="#da705a" stroke-width="10"/>',-4],
+ // Pohime pozitive: golden sun
+ ['#fff0a0','#f4a348','M19 50a31 31 0 1 0 62 0a31 31 0 1 0 -62 0','joy',
+ '<path d="M50 4v8M50 88v8M4 50h8M88 50h8M18 18l6 6M76 76l6 6M18 82l6-6M76 24l6-6" stroke="#ffd277" stroke-width="6"/>',''],
+ // Meditime të udhëhequra: water lily
+ ['#ecdfff','#b499ee','M50 10Q98 52 50 82Q2 52 50 10Z','calm',
+ '<path fill="#66cdb7" d="M50 84Q14 96 4 70Q32 61 50 80Q68 61 96 70Q86 96 50 84"/><path fill="#9487de" d="M50 81Q9 80 7 32Q39 34 50 65Q61 34 93 32Q91 80 50 81"/>','',-3]
 ];
 function expression(mood){
  const eyes=['sleep','calm','joy'].includes(mood)

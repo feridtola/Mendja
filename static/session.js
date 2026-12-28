@@ -74,11 +74,11 @@ function durationLabel(item){
 function showSession(m){
  const breathing=!!m.times;
  const total=breathing?m.cycles*m.times.reduce((a,b)=>a+b):0;
- const transcript=breathing?'':'<details class="transcript"><summary>Lexo meditimin</summary><article class="reading">'+m.body.split('\n\n').map(p=>'<p>'+esc(p)+'</p>').join('')+'</article></details>';
+ const transcript=breathing?'':'<details class="transcript"><summary>Lexo tekstin</summary><article class="reading">'+m.body.split('\n\n').map(p=>'<p>'+esc(p)+'</p>').join('')+'</article></details>';
  const link=m.parts?'/kategorite/'+m.topic:breathing?'/frymemarrja':'/meditimi';
  const panic=m.topic==='panika';
  shell(back(panic?'/kategorite/panika':link,m.parts?find(categories,m.topic).title:panic?'Panika':breathing?'Frymëmarrja':'Meditimet')+(panic?panicNotice():'')+'<section class="player"><h1>'+esc(m.title)+'</h1><p class="desc">'+(breathing?'Ndiq ritmin vetëm nëse të vjen rehat. Mund të ndalosh kur të duash.':m.desc)+'</p><div class="orb"><div class="orb-inner"><strong id="count"></strong><span id="unit"></span></div></div><div class="progress"><div id="progress"></div></div><p class="player-label" id="step"></p><div class="actions">'+(breathing?'':voiceSwitch())+playControl('run')+btn('Nga fillimi','restart','reset')+'</div><p id="guide-status" role="status" class="muted"></p></section>'+transcript+(m.parts?'<p class="muted">Mund të ndalosh në çdo çast. Mos e përdor gjatë drejtimit të automjetit.</p>'+notice():''),link,m.title);
- if(panic)document.querySelector('.transcript').open=true;
+ if(panic||m.topic==="pohime"||m.topic==="udhezuara")document.querySelector('.transcript').open=true;
  const s=session={m,total,elapsed:0,playing:false,loading:false,finished:false,controller:new AbortController()};
  draw(s);timer=setInterval(()=>tick(s),150);
 }
@@ -86,7 +86,7 @@ function draw(s){
  if(!s.total){
   el('count').textContent=s.loading?'…':durationLabel(s.m);
   el('unit').textContent=s.loading?'':'MIN : SEK';
-  el('step').textContent=s.loading?'Po përgatitet meditimi i plotë…':'Fillo kur të jesh gati.';
+  el('step').textContent=s.loading?'Po ngarkohet audioja…':'Fillo kur të jesh gati.';
   el('progress').style.width='0%';return;
  }
  const m=s.m,left=Math.max(0,Math.ceil(s.total-s.elapsed));
@@ -100,7 +100,7 @@ function draw(s){
   el('unit').textContent='SEKONDA';
   el('step').textContent=t<a?'Merr frymë':t<a+b?'Mbaje':'Nxirre ngadalë';
  }else{
-  el('step').textContent=s.playing?'Po dëgjon meditimin':'Në pauzë';
+  el('step').textContent=s.playing?'Po dëgjon audion':'Në pauzë';
  }
 }
 async function recording(s){
