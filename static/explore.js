@@ -36,19 +36,34 @@ function installSeries(rows){
  for(const c of categories)topics.push([c.title,'/kategorite/'+c.id]);
 }
 function dashboard(d){
- const daily=series[Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)%series.length];
- const sleep=find(meditations,'gjumi-audio-02');
- const tile=i=>'<a href="'+topics[i][1]+'">'+emblem([0,9,4,7,5,3,6,2,8,10,11][i])+'<span>'+topics[i][0]+'</span></a>';
- return `<section class="feature">${garden()}
- <div class="stamp">${sqDate(d)} · Audioja e ditës</div>
- <h1><a href="/meditimi/${daily.id}">${esc(daily.title)}</a></h1>
- <button class="roundplay" data-action="start" data-url="/meditimi/${daily.id}" aria-label="Luaj ${esc(daily.title)}">${icon('play')}</button>
- <small>${durationLabel(daily)}</small></section>
- <div class="evening">${emblem(3)}<a href="/meditimi/${sleep.id}"><small>Meditimi i mbrëmjes</small><strong>${sleep.title}</strong></a>
- <button class="roundplay" data-action="start" data-url="/meditimi/${sleep.id}" aria-label="Luaj ${sleep.title}">${icon('play')}</button></div>
- <div class="sectionline"><h2>Për ty</h2><a href="/kategorite">Të gjitha temat ${arrow()}</a></div>
- <div class="topic-grid">${topics.map((_,i)=>tile(i)).join('')}</div>
- <a href="/sos" class="support">${emblem(1)}Mbështetje tani ${arrow()}</a>`;
+ const greeting=d.getHours()<12?'Mirëmëngjes':d.getHours()<18?'Mirëdita':'Mirëmbrëma';
+ const weekday=['E diel','E hënë','E martë','E mërkurë','E enjte','E premte','E shtunë'][d.getDay()];
+ return `<section class="lake">
+  <div class="eyebrow">${weekday}, ${sqDate(d)}</div>
+  <h1>${greeting},<br>${esc(user.name)}.</h1>
+  <p>Nuk ke nevojë të bësh gjithçka sot. Një praktikë e vogël, me vëmendje, mjafton.</p>
+  ${linkbtn('Fillo një meditim','/kategorite/meditimi','','arrow')}
+ </section>`;
+}
+const topicInfo={
+ ankthi:['wind','Kur trupi ndez alarmin edhe pa rrezik të vërtetë.'],
+ stresi:['waves','Kur detyrat janë më shumë se energjia që ke.'],
+ ndjenjat:['rain','Kur e ke të vështirë të thuash si ndihesh.'],
+ gjumi:['moon','Nata e qetë fillon shumë përpara se të shtrihesh.'],
+ panika:['heart','Hapa të vegjël për çastet kur frika vjen papritur.'],
+ meditimi:['leaf','Ktheje vëmendjen te çasti ku je.'],
+ frymemarrja:['drop','Gjej një ritëm të rehatshëm për frymën tënde.'],
+ mendimet:['compass','Kur një mendim të kthehet vazhdimisht.'],
+ ditari:['book','Pyetje për të kuptuar çfarë të duhet sot.'],
+ pohime:['quote','Fjalë të mira që mund t’ia thuash vetes.'],
+ udhezuara:['headphones','Ndiq zërin në një udhëtim të qetë me imagjinatë.']
+};
+function topicPreview(){
+ return '<section class="preview"><div class="between"><h2>Kategoritë</h2><a href="/kategorite">Të gjitha</a></div><div class="grid">'+
+ ['ankthi','stresi','ndjenjat','gjumi'].map(id=>{
+  const [ic,desc]=topicInfo[id];
+  return `<a class="card topic-link" href="/kategorite/${id}"><span>${icon(ic)}</span><div><h3>${esc(find(categories,id).title)}</h3><p>${desc}</p></div></a>`;
+ }).join('')+'</div></section>';
 }
 function panicNotice(){
  return '<p class="panic-help">Për dhimbje të forta në gjoks, vështirësi të rënda në frymëmarrje ose urgjencë mjekësore, telefono <a href="tel:112">112</a> menjëherë.</p>'
