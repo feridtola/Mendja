@@ -129,13 +129,10 @@ body{background:#0d1626}
 h1,h2,.brand,.song strong,.evening strong,.login h1{font-family:Poppins,Inter,system-ui,sans-serif;font-weight:600}
 .brand{font-size:24px;gap:12px}
 .brand .logo{width:40px;height:40px}
-.nav .desktop-menu{display:none}
+.nav a{min-height:44px;justify-content:center}
+.nav a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:12px}
+@media(hover:hover){.nav a:not(.active):hover{color:white}}
 @media(min-width:900px){
- .nav .mobile-menu{display:none}
- .nav .desktop-menu{display:flex;max-width:980px;height:78px}
- .desktop-menu a{width:auto;flex:1;white-space:nowrap}
- .desktop-menu a[href="/kategorite/pohime"]{flex:1.35}
- .desktop-menu a:hover{color:white}
  main.workspace{padding-top:22px}
  .topic-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }

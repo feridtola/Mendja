@@ -97,21 +97,17 @@ async function playVoice(kind,item,text,b){
  finally{if(epoch===audioEpoch)cancel.hidden=true}
 }
 function cleanup(){disposeSession();if(timer){clearInterval(timer);timer=null}stopAudio()}
-const desktopNav=[nav[0],nav[3],['/kategorite/meditimi','Meditimi','wind'],
- ['/kategorite/pohime','Pohime pozitive','quote'],['/ditari','Ditari','book'],nav[1],nav[2],nav[4]];
-function bottomMenu(items,section,layout){
- const current=items.some(([url])=>url===location.pathname)?location.pathname:section;
- return `<div class="nav-inner ${layout}">${items.map(([url,label,ic])=>
-  `<a href="${url}" ${url===current?'class="active" aria-current="page"':''}>${icon(ic)}<span>${label}</span></a>`
- ).join('')}</div>`;
+function bottomMenu(section){
+ const parent=section.split('/')[1];
+ const current=({meditimi:'qetesi',fjalime:'qetesi',frymemarrja:'qetesi',ditari:'profili'})[parent]||parent;
+ return `<nav class="nav" aria-label="Menuja"><div class="nav-inner">${nav.map(([url,label,ic])=>
+  `<a href="${url}" ${url==='/'+current?'class="active" aria-current="page"':''}>${icon(ic)}<span>${label}</span></a>`
+ ).join('')}</div></nav>`;
 }
 function shell(content,section,title){
- if(['/meditimi','/fjalime','/frymemarrja'].includes(section))section='/qetesi';
- const mobile=bottomMenu(nav,section==='/ditari'?'/profili':section,'mobile-menu');
- const desktop=bottomMenu(desktopNav,section,'desktop-menu');
  const header=content.startsWith('<div class="subhead"')?'':'<header class="header"><div class="header-inner"><a class="brand" href="/"><img class="logo" src="/static/breeze.svg" width="44" height="44" alt="">Mendja</a><a class="iconbtn" href="/profili" aria-label="Profili">'+icon('profile')+'</a></div></header>';
  document.title=title+' — Mendja';
- app.innerHTML=header+'<main class="workspace">'+content+'</main><nav class="nav" aria-label="Menuja">'+mobile+desktop+'</nav>';
+ app.innerHTML=header+'<main class="workspace">'+content+'</main>'+bottomMenu(section);
 }
 const moodIcons=['rain','sad','neutral','smile','grin'];
 const moodNames=['Shumë keq','Keq','Në mes','Mirë','Shumë mirë'];
