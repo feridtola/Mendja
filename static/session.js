@@ -44,8 +44,10 @@ function accompaniment(on){
 }
 function switchMusic(b){
  music=!music;b.setAttribute('aria-pressed',String(music));
+ // Changing the preference must never resume a paused voice or timer.
+ if(!session?.playing&&(!remoteAudio||remoteAudio.paused))return;
  if(music)unlock().catch(()=>toast('Prek përsëri për muzikën.'));
- accompaniment(Boolean(session?.playing||remoteAudio&&!remoteAudio.paused));
+ accompaniment(music);
 }
 function disposeSession(){
  if(session){
@@ -119,7 +121,7 @@ function showSession(m){
  const transcript=breathing?'':'<details class="transcript"><summary>Lexo tekstin</summary><article class="reading">'+m.body.split('\n\n').map(p=>'<p>'+esc(p)+'</p>').join('')+'</article></details>';
  const link=m.parts?'/kategorite/'+m.topic:breathing?'/frymemarrja':'/meditimi';
  const panic=m.topic==='panika';
- shell(back(panic?'/kategorite/panika':link,m.parts?find(categories,m.topic).title:panic?'Panika':breathing?'Frymëmarrja':'Meditimet')+(panic?panicNotice():'')+'<section class="player"><h1>'+esc(m.title)+'</h1><p class="desc">'+(breathing?'Ndiq ritmin vetëm nëse të vjen rehat. Mund të ndalosh kur të duash.':m.desc)+'</p>'+orb+'<div class="orb-inner"><strong id="count"></strong><span id="unit"></span></div></div><div class="progress"><div id="progress"></div></div><p class="player-label" id="step"></p>'+guide+'<div class="actions">'+favoriteButton(m)+(breathing?'':voiceSwitch())+playControl('run')+btn('Nga fillimi','restart','reset')+'</div><p id="guide-status" role="status" class="muted"></p></section>'+transcript+(m.parts?'<p class="muted">Mund të ndalosh në çdo çast. Mos e përdor gjatë drejtimit të automjetit.</p>'+notice():''),link,m.title);
+ shell(back(panic?'/kategorite/panika':link,m.parts?find(categories,m.topic).title:panic?'Panika':breathing?'Frymëmarrja':'Meditimet')+(panic?panicNotice():'')+'<section class="player"><h1>'+esc(m.title)+'</h1><p class="desc">'+(breathing?'Ndiq ritmin vetëm nëse të vjen rehat. Mund të ndalosh kur të duash.':m.desc)+'</p>'+orb+'<div class="orb-inner"><strong id="count"></strong><span id="unit"></span></div></div><div class="progress"><div id="progress"></div></div><p class="player-label" id="step"></p>'+guide+'<div class="actions">'+favoriteButton(m)+(breathing?playControl('run')+musicButton():voiceSwitch()+playControl('run'))+btn('Nga fillimi','restart','reset')+'</div><p id="guide-status" role="status" class="muted"></p></section>'+transcript+(m.parts?'<p class="muted">Mund të ndalosh në çdo çast. Mos e përdor gjatë drejtimit të automjetit.</p>'+notice():''),link,m.title);
  if(panic||m.topic==="pohime"||m.topic==="udhezuara")document.querySelector('.transcript').open=true;
  const s=session={m,total,rhythm,guided:!!rhythm,elapsed:0,playing:false,loading:false,finished:false,controller:new AbortController()};
  draw(s);timer=setInterval(()=>tick(s),150);
@@ -142,7 +144,7 @@ function draw(s){
  if(s.finished){el('step').textContent='Praktika përfundoi.';return}
  if(s.guided){
   if(m.times)el('unit').textContent='SEKONDA';
-  if(!s.playing)el('step').textContent=s.elapsed?'Në pauzë':'Fillo kur të jesh gati.';
+  if(!s.playing)el('step').textContent=s.elapsed?'Në pauzë':'Shtyp ▶ për të filluar.';
  }else{
   el('step').textContent=s.playing?'Po dëgjon audion':'Në pauzë';
  }
@@ -199,6 +201,7 @@ async function runSession(){
  if(s.playing){
   tick(s);if(s.finished)return;
   stopBall(s);s.playing=false;runLabel('Vazhdo','play');draw(s);
+  clearInterval(beat);
   await ctx.suspend();return;
  }
  if(s.finished){s.elapsed=0;s.finished=false}
@@ -222,7 +225,7 @@ async function runSession(){
    el('guide-status').textContent=currentVoice==='Grua'?'Lauren':'Roger';
   }
   s.started=ctx.currentTime-s.elapsed;
-  s.playing=true;runLabel('Pauzë','pause');accompaniment(!s.m.times);tick(s);animateBall(s);
+  s.playing=true;runLabel('Pauzë','pause');accompaniment(true);tick(s);animateBall(s);
  }catch(e){
   if(session!==s)return;
   s.playing=false;accompaniment(false);
