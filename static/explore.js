@@ -45,25 +45,17 @@ function dashboard(d){
   ${linkbtn('Fillo një meditim','/kategorite/meditimi','','arrow')}
  </section>`;
 }
-const topicInfo={
- ankthi:['wind','Kur trupi ndez alarmin edhe pa rrezik të vërtetë.'],
- stresi:['waves','Kur detyrat janë më shumë se energjia që ke.'],
- ndjenjat:['rain','Kur e ke të vështirë të thuash si ndihesh.'],
- gjumi:['moon','Nata e qetë fillon shumë përpara se të shtrihesh.'],
- panika:['heart','Hapa të vegjël për çastet kur frika vjen papritur.'],
- meditimi:['leaf','Ktheje vëmendjen te çasti ku je.'],
- frymemarrja:['drop','Gjej një ritëm të rehatshëm për frymën tënde.'],
- mendimet:['compass','Kur një mendim të kthehet vazhdimisht.'],
- ditari:['book','Pyetje për të kuptuar çfarë të duhet sot.'],
- pohime:['quote','Fjalë të mira që mund t’ia thuash vetes.'],
- udhezuara:['headphones','Ndiq zërin në një udhëtim të qetë me imagjinatë.']
+const topicEmblems={
+ ankthi:0,panika:9,stresi:4,meditimi:7,frymemarrja:5,gjumi:3,
+ ndjenjat:6,mendimet:2,ditari:8,pohime:10,udhezuara:11
 };
+function topicGrid(){
+ return '<div class="topic-grid">'+categories.map(({id,title})=>
+  `<a href="/kategorite/${id}" data-title="${esc(title)}">${emblem(topicEmblems[id]??0)}<span>${esc(title)}</span></a>`
+ ).join('')+'</div>';
+}
 function topicPreview(){
- return '<section class="preview"><div class="between"><h2>Kategoritë</h2><a href="/kategorite">Të gjitha</a></div><div class="grid">'+
- ['ankthi','stresi','ndjenjat','gjumi'].map(id=>{
-  const [ic,desc]=topicInfo[id];
-  return `<a class="card topic-link" href="/kategorite/${id}"><span>${icon(ic)}</span><div><h3>${esc(find(categories,id).title)}</h3><p>${desc}</p></div></a>`;
- }).join('')+'</div></section>';
+ return '<section class="preview"><div class="between"><h2>Kategoritë</h2><a href="/kategorite">Të gjitha</a></div>'+topicGrid()+'</section>';
 }
 function panicNotice(){
  return '<p class="panic-help">Për dhimbje të forta në gjoks, vështirësi të rënda në frymëmarrje ose urgjencë mjekësore, telefono <a href="tel:112">112</a> menjëherë.</p>'
@@ -96,7 +88,7 @@ function profile(){
  shell('<div class="menuhead"><h1>'+esc(user.name)+'</h1>'+icon('profile')+'</div><div class="options"><a href="/ditari">Ditari im · '+state.notes.length+arrow()+'</a><a href="/kategorite">Temat e mia'+arrow()+'</a><a href="/#gjendja">Si ndihem sot?'+arrow()+'</a></div><div class="actions">'+btn('Dil nga llogaria','logout','logout')+'</div>','/profili','Profili')
 }
 function categoryList(){
- menu('Temat e mia',categories.map(c=>[c.title,'/kategorite/'+c.id]),'/kategorite')
+ shell(subhead('Kategoritë','/')+topicGrid(),'/kategorite','Kategoritë')
 }
 function subhead(title,parent){
  return `<div class="subhead"><a class="circle" data-return href="${parent}" aria-label="Kthehu">${icon('back')}</a><h1>${esc(title)}</h1><button class="circle" data-action="search" aria-expanded="false" aria-label="Kërko">${icon('search')}</button></div>
@@ -121,7 +113,7 @@ function track(m,name=m.title,collection,count){
 function filterRows(input){
  const clean=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
  let n=0;
- document.querySelectorAll('.track').forEach(row=>{
+ document.querySelectorAll('.track, .topic-grid [data-title]').forEach(row=>{
   row.hidden=!clean(row.dataset.title).includes(clean(input.value));if(!row.hidden)n++;
  });
  document.getElementById('no-results').hidden=n!==0

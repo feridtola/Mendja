@@ -97,21 +97,22 @@ async function playVoice(kind,item,text,b){
  finally{if(epoch===audioEpoch)cancel.hidden=true}
 }
 function cleanup(){disposeSession();if(timer){clearInterval(timer);timer=null}stopAudio()}
-function sideMenu(section){
- const items=[['/','Sot','sun'],['/kategorite','Kategoritë','compass'],['/kategorite/meditimi','Meditimi','wind'],['/kategorite/pohime','Pohime pozitive','quote'],['/ditari','Ditari','book'],['/qetesi','Qetësi','leaf'],['/sos','SOS','heart']];
- const active=items.some(([url])=>url===location.pathname)?location.pathname:section;
- return `<aside class="rail">
- <a class="brand" href="/"><img class="logo" src="/static/breeze.svg" alt="">Mendja</a>
- <nav aria-label="Menuja">${items.map(([url,label,ic])=>`<a href="${url}" ${active===url?'aria-current="page"':''}>${icon(ic)}${label}</a>`).join('')}</nav>
- <footer><a href="/profili">${esc(user.name)}</a><button type="button" data-action="logout">${icon('logout')} Dilni</button></footer>
- </aside>`;
+const desktopNav=[nav[0],nav[3],['/kategorite/meditimi','Meditimi','wind'],
+ ['/kategorite/pohime','Pohime pozitive','quote'],['/ditari','Ditari','book'],nav[1],nav[2],nav[4]];
+function bottomMenu(items,section,layout){
+ const current=items.some(([url])=>url===location.pathname)?location.pathname:section;
+ return `<div class="nav-inner ${layout}">${items.map(([url,label,ic])=>
+  `<a href="${url}" ${url===current?'class="active" aria-current="page"':''}>${icon(ic)}<span>${label}</span></a>`
+ ).join('')}</div>`;
 }
 function shell(content,section,title){
- const sidebar=sideMenu(section);
  if(['/meditimi','/fjalime','/frymemarrja'].includes(section))section='/qetesi';
- if(section==='/ditari')section='/profili';
+ const mobile=bottomMenu(nav,section==='/ditari'?'/profili':section,'mobile-menu');
+ const desktop=bottomMenu(desktopNav,section,'desktop-menu');
  const header=content.startsWith('<div class="subhead"')?'':'<header class="header"><div class="header-inner"><a class="brand" href="/"><img class="logo" src="/static/breeze.svg" width="44" height="44" alt="">Mendja</a><a class="iconbtn" href="/profili" aria-label="Profili">'+icon('profile')+'</a></div></header>';
- document.title=title+' — Mendja';app.innerHTML=sidebar+header+'<main class="workspace">'+content+'</main><nav class="nav"><div class="nav-inner">'+nav.map(([url,label,ic])=>'<a href="'+url+'" class="'+(url===section?'active':'')+'" '+(url===section?'aria-current="page"':'')+'>'+icon(ic)+'<span>'+label+'</span></a>').join('')+'</div></nav>'}
+ document.title=title+' — Mendja';
+ app.innerHTML=header+'<main class="workspace">'+content+'</main><nav class="nav" aria-label="Menuja">'+mobile+desktop+'</nav>';
+}
 const moodIcons=['rain','sad','neutral','smile','grin'];
 const moodNames=['Shumë keq','Keq','Në mes','Mirë','Shumë mirë'];
 function home(){const d=new Date();const today=state.moods.find(x=>x.date===dateKey());let sugg='<p>Zgjidh si ndihesh më lart dhe do të të sugjerojmë një meditim ose një praktikë që i përshtatet asaj që ndjen.</p>';if(today){const low=today.value<2,mid=today.value===2;const m=find(meditations,mid?'meditimi-audio-01':'meditimi-audio-02'),c=low?categories[6]:categories[2];sugg='<p>'+ (low?'Kur ndihesh kaq keq, qëllimi nuk është të bësh shumë. Mjafton të mos mbetesh vetëm me këtë ndjenjë. Provo diçka të butë, pa presion.':'Një praktikë e vogël me vëmendje mund të të ndihmojë të qëndrosh pranë vetes.')+'</p><div class="grid"><a class="card" href="/meditimi/'+m.id+'"><div class="eyebrow">'+icon('wind')+' MEDITIM I UDHËHEQUR</div><h3>'+m.title+'</h3><p>'+durationLabel(m)+arrow()+'</p></a><a class="card" href="/kategorite/'+c.id+'"><div class="eyebrow">'+icon('compass')+' PRAKTIKË · '+c.title+'</div><h3>'+esc(find(meditations,c.med).title)+'</h3><p>10 audio'+arrow()+'</p></a></div>'}
