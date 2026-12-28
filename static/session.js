@@ -49,6 +49,7 @@ function switchMusic(b){
 }
 function disposeSession(){
  if(session){
+  stopBall(session);
   session.controller.abort();
   if(session.source){session.source.onended=null;session.source.stop()}
   session=null;
@@ -71,19 +72,61 @@ function durationLabel(item){
  const seconds=known?Math.ceil(measured):item.seconds||5*Math.round(words*60/(140*.75)/5);
  return (known?'':'≈ ')+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
 }
+// The audio clock is also the clock for the guide. Never accumulate frame deltas.
+function breathingPhase(times,elapsed){
+ const [inhale,hold,exhale]=times;
+ const length=inhale+hold+exhale;
+ const t=elapsed%length;
+ if(t<inhale)return {label:'Merr frymë',left:Math.ceil(inhale-t),size:t/inhale};
+ if(t<inhale+hold)return {label:'Mbaje',left:Math.ceil(inhale+hold-t),size:1};
+ return {label:'Nxirre ngadalë',left:Math.ceil(length-t),size:(length-t)/exhale};
+}
+function stopBall(s){
+ if(s.frame!=null)cancelAnimationFrame(s.frame);
+ s.frame=null;
+}
+function paintBall(s,time){
+ const phase=breathingPhase(s.rhythm,time);
+ const fraction=s.finished?0:phase.size;
+ const ease=(1-Math.cos(Math.PI*fraction))/2;
+ el('breath-ball').style.transform='scale('+(0.5+0.5*ease)+')';
+ if(!s.finished){
+  if(el('step').textContent!==phase.label)el('step').textContent=phase.label;
+  if(s.m.times&&el('count').textContent!==String(phase.left))el('count').textContent=phase.left;
+ }
+}
+function animateBall(s){
+ if(session!==s||!s.playing||!s.guided)return;
+ paintBall(s,Math.min(s.total,Math.max(0,ctx.currentTime-s.started)));
+ s.frame=requestAnimationFrame(()=>animateBall(s));
+}
+function toggleGuide(button){
+ const s=session;
+ if(!s?.rhythm||s.m.times)return;
+ s.guided=!s.guided;
+ button.setAttribute('aria-pressed',String(s.guided));
+ el('breath-orb').classList.toggle('guided',s.guided);
+ stopBall(s);draw(s);
+ if(s.guided)animateBall(s);
+}
 function showSession(m){
  const breathing=!!m.times;
+ const rhythm=m.times||((m.topic==='frymemarrja'||m.id==='panika-fryma')?
+  (Number(m.num)===3?[3,0,3]:Number(m.num)===4?[3,0,5]:[4,0,4]):null);
+ const guide=rhythm&&!breathing?'<button class="pill guide-toggle" aria-pressed="true" data-action="guide">Ritmi vizual</button><p class="muted tiny">Ritëm orientues, i pavarur nga zëri. Ndiq frymën tënde.</p>':'';
+ const orb=rhythm?'<div id="breath-orb" class="orb guided"><div id="breath-ball" aria-hidden="true"></div>':'<div class="orb">';
  const total=breathing?m.cycles*m.times.reduce((a,b)=>a+b):0;
  const transcript=breathing?'':'<details class="transcript"><summary>Lexo tekstin</summary><article class="reading">'+m.body.split('\n\n').map(p=>'<p>'+esc(p)+'</p>').join('')+'</article></details>';
  const link=m.parts?'/kategorite/'+m.topic:breathing?'/frymemarrja':'/meditimi';
  const panic=m.topic==='panika';
- shell(back(panic?'/kategorite/panika':link,m.parts?find(categories,m.topic).title:panic?'Panika':breathing?'Frymëmarrja':'Meditimet')+(panic?panicNotice():'')+'<section class="player"><h1>'+esc(m.title)+'</h1><p class="desc">'+(breathing?'Ndiq ritmin vetëm nëse të vjen rehat. Mund të ndalosh kur të duash.':m.desc)+'</p><div class="orb"><div class="orb-inner"><strong id="count"></strong><span id="unit"></span></div></div><div class="progress"><div id="progress"></div></div><p class="player-label" id="step"></p><div class="actions">'+(breathing?'':voiceSwitch())+playControl('run')+btn('Nga fillimi','restart','reset')+'</div><p id="guide-status" role="status" class="muted"></p></section>'+transcript+(m.parts?'<p class="muted">Mund të ndalosh në çdo çast. Mos e përdor gjatë drejtimit të automjetit.</p>'+notice():''),link,m.title);
+ shell(back(panic?'/kategorite/panika':link,m.parts?find(categories,m.topic).title:panic?'Panika':breathing?'Frymëmarrja':'Meditimet')+(panic?panicNotice():'')+'<section class="player"><h1>'+esc(m.title)+'</h1><p class="desc">'+(breathing?'Ndiq ritmin vetëm nëse të vjen rehat. Mund të ndalosh kur të duash.':m.desc)+'</p>'+orb+'<div class="orb-inner"><strong id="count"></strong><span id="unit"></span></div></div><div class="progress"><div id="progress"></div></div><p class="player-label" id="step"></p>'+guide+'<div class="actions">'+favoriteButton(m)+(breathing?'':voiceSwitch())+playControl('run')+btn('Nga fillimi','restart','reset')+'</div><p id="guide-status" role="status" class="muted"></p></section>'+transcript+(m.parts?'<p class="muted">Mund të ndalosh në çdo çast. Mos e përdor gjatë drejtimit të automjetit.</p>'+notice():''),link,m.title);
  if(panic||m.topic==="pohime"||m.topic==="udhezuara")document.querySelector('.transcript').open=true;
- const s=session={m,total,elapsed:0,playing:false,loading:false,finished:false,controller:new AbortController()};
+ const s=session={m,total,rhythm,guided:!!rhythm,elapsed:0,playing:false,loading:false,finished:false,controller:new AbortController()};
  draw(s);timer=setInterval(()=>tick(s),150);
 }
 function draw(s){
  if(!s.total){
+  if(s.guided)paintBall(s,0);
   el('count').textContent=s.loading?'…':durationLabel(s.m);
   el('unit').textContent=s.loading?'':'MIN : SEK';
   el('step').textContent=s.loading?'Po ngarkohet audioja…':'Fillo kur të jesh gati.';
@@ -91,14 +134,15 @@ function draw(s){
  }
  const m=s.m,left=Math.max(0,Math.ceil(s.total-s.elapsed));
  el('progress').style.width=100*s.elapsed/s.total+'%';
- el('count').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
- el('unit').textContent='KOHA';
+ if(!m.times||s.finished){
+  el('count').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+  el('unit').textContent='KOHA';
+ }
+ if(s.guided)paintBall(s,s.elapsed);
  if(s.finished){el('step').textContent='Praktika përfundoi.';return}
- if(m.times){
-  const [a,b,c]=m.times,t=Math.floor(s.elapsed)%(a+b+c);
-  el('count').textContent=t<a?a-t:t<a+b?a+b-t:a+b+c-t;
-  el('unit').textContent='SEKONDA';
-  el('step').textContent=t<a?'Merr frymë':t<a+b?'Mbaje':'Nxirre ngadalë';
+ if(s.guided){
+  if(m.times)el('unit').textContent='SEKONDA';
+  if(!s.playing)el('step').textContent=s.elapsed?'Në pauzë':'Fillo kur të jesh gati.';
  }else{
   el('step').textContent=s.playing?'Po dëgjon audion':'Në pauzë';
  }
@@ -140,7 +184,7 @@ async function loadPart(s,item,optional=false){
 function runLabel(label,ic){setPlay(document.querySelector('[data-action="run"]'),ic,label)}
 function finish(s){
  if(session!==s)return;
- s.finished=true;s.playing=false;s.elapsed=s.total;s.source=null;
+ stopBall(s);s.finished=true;s.playing=false;s.elapsed=s.total;s.source=null;
  accompaniment(false);runLabel('Përsërit','play');el('guide-status').textContent='';draw(s);
 }
 function tick(s){
@@ -154,7 +198,7 @@ async function runSession(){
  if(!s||s.loading)return;
  if(s.playing){
   tick(s);if(s.finished)return;
-  s.playing=false;runLabel('Vazhdo','play');draw(s);
+  stopBall(s);s.playing=false;runLabel('Vazhdo','play');draw(s);
   await ctx.suspend();return;
  }
  if(s.finished){s.elapsed=0;s.finished=false}
@@ -178,7 +222,7 @@ async function runSession(){
    el('guide-status').textContent=currentVoice==='Grua'?'Lauren':'Roger';
   }
   s.started=ctx.currentTime-s.elapsed;
-  s.playing=true;runLabel('Pauzë','pause');accompaniment(!s.m.times);tick(s);
+  s.playing=true;runLabel('Pauzë','pause');accompaniment(!s.m.times);tick(s);animateBall(s);
  }catch(e){
   if(session!==s)return;
   s.playing=false;accompaniment(false);

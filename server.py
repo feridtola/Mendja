@@ -9,7 +9,7 @@ from elevenlabs_audio import SERIES, prepare_meditations, local_recording, cache
 
 ROOT=Path(__file__).resolve().parent
 DB=Path(os.environ.get("MENDJA_DB", str(ROOT/"mendja.sqlite3")))
-EMPTY={"moods":[],"notes":[],"read":[]}
+EMPTY={"favorites":[],"moods":[],"notes":[],"read":[]}
 def db():
     c=sqlite3.connect(DB, timeout=10)
     c.row_factory=sqlite3.Row
@@ -172,7 +172,11 @@ class Handler(BaseHTTPRequestHandler):
         if not u:return self.reply(401,{"error":"Hyr përsëri."})
         if p=="/api/state":
             try:
+                if "favorites" not in data:
+                    data["favorites"]=json.loads(u["state"]).get("favorites",[])
                 assert set(data)==set(EMPTY)
+                assert isinstance(data["favorites"],list) and len(data["favorites"])<=500
+                assert all(isinstance(x,str) and len(x)<=160 for x in data["favorites"])
                 assert all(isinstance(data[k],list) for k in EMPTY)
                 assert len(data["notes"])<=500 and len(data["moods"])<=3650 and len(data["read"])<=100
                 assert all(isinstance(x,dict) and isinstance(x.get("date"),str) and isinstance(x.get("value"),int) and 0<=x["value"]<=4 for x in data["moods"])

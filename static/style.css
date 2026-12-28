@@ -221,3 +221,22 @@ h1,h2,.brand,.song strong,.evening strong,.login h1{font-family:Poppins,Inter,sy
  .workspace .topic-grid a{font-size:clamp(10px,3.05vw,15px)}
  .nav{border-radius:20px 20px 0 0}
 }
+
+/* Keep the time legible while the sphere moves behind it. */
+.player #breath-orb.guided{width:min(270px,75vw);height:auto;aspect-ratio:1;position:relative;background:#112738;border:1px solid #78e2ce40}
+#breath-ball{display:none}
+.guided #breath-ball{display:block;position:absolute;inset:0;border-radius:50%;transform:scale(.5);background:radial-gradient(circle at 32% 22%,#edfff1,#92e3cc 30%,#57b7ac 69%,#25627c);box-shadow:inset -12px -14px 32px #18496555,0 0 34px #5fe8bf42;will-change:transform}
+.guided .orb-inner{z-index:1;background:none;color:#08253a}
+.guided .orb-inner strong{font-size:clamp(24px,7vw,34px);font-variant-numeric:tabular-nums}
+.guided .orb-inner span{color:#103345;font-weight:600;letter-spacing:.1em}
+.guide-toggle[aria-pressed=true]{color:var(--accent);border-color:currentColor}
+.guide-toggle+p{margin:8px auto 16px}
+.favorite{display:grid;place-items:center;flex:none;width:44px;height:44px;border:0;background:transparent;color:var(--muted);border-radius:50%}
+.favorite:hover,.favorite[aria-pressed=true]{color:#ff999e;background:#ff999e14}
+.favorite[aria-pressed=true] .icon{fill:currentColor}
+.track-tools{display:flex;flex-direction:column;align-items:center;gap:4px}
+.empty-favorites{text-align:center;padding:36px 16px}
+.empty-favorites p{margin:0 auto 20px;max-width:380px}
+.profile-summary{margin:18px 0}
+.profile-summary h2{font-size:18px}
+.profile-summary p+h2{margin-top:24px}

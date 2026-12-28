@@ -5,7 +5,7 @@ wind:'<path d="M3 8h12a3 3 0 1 0-3-3M2 12h17a3 3 0 1 1-3 3M5 16h6a3 3 0 1 1-3 3"
 waves:'<path d="M2 6c3-4 5 4 9 0s6 4 11 0M2 12c3-4 5 4 9 0s6 4 11 0M2 18c3-4 5 4 9 0s6 4 11 0"/>',
 rain:'<path d="M5 15a5 5 0 0 1 1-10 6 6 0 0 1 11 3 4 4 0 0 1 1 8M9 15v5M13 17v5M17 15v4"/>',
 moon:'<path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>',
-heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1A5.5 5.5 0 0 0 3 12.4l9 9 8.8-9a5.5 5.5 0 0 0 0-7.8Z"/>',
+buoy:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="M5 5l4 4m6 6 4 4M5 19l4-4m6-6 4-4"/>',heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1A5.5 5.5 0 0 0 3 12.4l9 9 8.8-9a5.5 5.5 0 0 0 0-7.8Z"/>',
 flame:'<path d="M12 2c1 6-5 7-5 12a5 5 0 0 0 10 0c0-2-1-3-2-4 4 2 6 5 5 9-2 4-9 5-13 2C0 16 6 9 12 2Z"/>',
 drop:'<path d="M12 2C8 8 4 12 4 16a8 8 0 0 0 16 0c0-4-4-8-8-14Z"/>',
 users:'<circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v2"/>',
@@ -27,7 +27,7 @@ Object.assign(paths,{
  search:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 6 6"/>',
  play:'<path d="M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z" fill="currentColor" stroke="none"/>'
 });
-const nav=[['/','Sot','sun'],['/qetesi','Qetësi','leaf'],['/sos','SOS','heart'],['/kategorite','Kategoritë','compass'],['/profili','Profili','profile']];
+const nav=[['/','Sot','sun'],['/favoritet','Favoritet','heart'],['/sos','SOS','buoy'],['/kategorite','Kategoritë','compass'],['/profili','Profili','profile']];
 let user=null, state={moods:[],notes:[],read:[]}, demo=false, timer=null, audioActive=false, currentVoice='Grua', music=true, toastTimer;
 const find=(arr,id)=>arr.find(x=>x.id===id);
 const dateKey=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
@@ -40,7 +40,13 @@ const btn=(label,action,ic='',style='')=>'<button type="button" class="button '+
 const linkbtn=(label,href,style='',ic='')=>'<a class="button '+style+'" href="'+href+'">'+esc(label)+(ic?icon(ic):'')+'</a>';
 function toast(t){clearTimeout(toastTimer);document.getElementById('toast').innerHTML='<div class="toast">'+esc(t)+'</div>';toastTimer=setTimeout(()=>document.getElementById('toast').innerHTML='',3500)}
 async function api(url, data){const r=await fetch(url,data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});let j=await r.json();if(!r.ok)throw Error(j.error||'Gabim.');return j}
-async function save(){if(demo){localStorage.setItem('mendja-demo',JSON.stringify(state));return}try{await api('/api/state',state)}catch(e){toast(e.message)}}
+async function save(){
+ try{
+  if(demo)localStorage.setItem('mendja-demo',JSON.stringify(state));
+  else await api('/api/state',state);
+  return true;
+ }catch(e){toast(e.message);return false}
+}
 function navigate(path){history.pushState({from:location.pathname},'',path);scrollTo(0,0);render();if(location.hash==='#gjendja')document.getElementById('gjendja')?.scrollIntoView()}
 let remoteAudio=null,audioEpoch=0,voiceAbort=null;
 function statusVoice(message,error=false){
@@ -98,8 +104,9 @@ async function playVoice(kind,item,text,b){
 }
 function cleanup(){disposeSession();if(timer){clearInterval(timer);timer=null}stopAudio()}
 function bottomMenu(section){
- const parent=section.split('/')[1];
- const current=({meditimi:'qetesi',fjalime:'qetesi',frymemarrja:'qetesi',ditari:'profili'})[parent]||parent;
+ const fromFavorites=history.state?.from==='/favoritet'&&/^\/(meditimi|frymemarrja|fjalime)\//.test(location.pathname);
+ const parent=fromFavorites?'favoritet':section.split('/')[1];
+ const current=({meditimi:'kategorite',fjalime:'kategorite',frymemarrja:'kategorite',ditari:'profili'})[parent]||parent;
  return `<nav class="nav" aria-label="Menuja"><div class="nav-inner">${nav.map(([url,label,ic])=>
   `<a href="${url}" ${url==='/'+current?'class="active" aria-current="page"':''}>${icon(ic)}<span>${label}</span></a>`
  ).join('')}</div></nav>`;
@@ -117,20 +124,25 @@ shell(dashboard(d)+'<section id="gjendja" class="card mood"><div class="between"
 function category(c){
  const old=find(previousTopics,c.id);
  const extra=c.id==='ditari'?'<a class="support" href="/ditari">Hap ditarin tim '+arrow()+'</a>':
-  c.id==='frymemarrja'?'<a class="support" href="/frymemarrja">Ushtrime me kohëmatës '+arrow()+'</a>':'';
- shell(subhead(c.title,'/kategorite')+(c.id==='panika'?panicNotice():'')+playlist(topicTracks(c))+extra+
+  c.id==='meditimi'?'<a class="support" href="/meditimi">Arkivi '+arrow()+'</a>':'';
+ const extras={meditimi:['skanimi-trupit'],gjumi:['qetesimi-para-gjumit'],udhezuara:['bregu']};
+ const added=(extras[c.id]||[]).map(id=>find(archive,id)).filter(Boolean);
+ const timers=c.id==='frymemarrja'?'<h2>Ushtrime me kohëmatës</h2>'+playlist(breaths)+'<h2>Me zë</h2>':'';
+ shell(subhead(c.title,'/kategorite')+(c.id==='panika'?panicNotice():'')+timers+playlist([...topicTracks(c),...added])+extra+
   (old?practiceDetails(old):'')+notice(),'/kategorite',c.title)
 }
 function practiceDetails(c){return '<p class="category-intro">'+esc(c.intro)+'</p><div class="eyebrow">SI SHFAQET</div><div class="chips">'+c.symptoms.map(t=>'<span class="chip">'+esc(t)+'</span>').join('')+'</div><div class="eyebrow">PROVO NJË USHTRIM</div>'+c.practices.map(([t,d,...steps],i)=>'<section class="card practice"><span class="num">'+String(i+1).padStart(2,'0')+'</span><div><h3>'+esc(t)+'</h3><p>'+esc(d)+'</p><ol>'+steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></div></section>').join('')}
 function voiceSwitch(){return '<div class="switch" aria-label="Zëri i udhëzimit">'+['Grua','Burrë'].map(v=>'<button type="button" class="'+(currentVoice===v?'active':'')+'" data-action="voice:'+v+'" aria-pressed="'+(currentVoice===v)+'">'+(v==='Grua'?'Grua · Lauren':'Burrë · Roger')+'</button>').join('')+'</div><button class="pill" data-action="music" aria-pressed="'+music+'">'+icon('volume')+' Muzika</button>'}
 let selectedSpeech=null;
-function speech(s){selectedSpeech=s;shell(back('/kategorite','Temat')+'<div class="eyebrow">'+s.tag+' · <span id="speech-duration">'+durationLabel(s)+'</span></div><h1>'+s.title+'</h1><div class="actions speech-controls">'+playControl('listen')+btn(state.read.includes(s.id)?'Lexuar':'Shëno si lexuar','markread',state.read.includes(s.id)?'check':'square')+voiceSwitch()+'</div>'+playerMarkup()+'<article class="reading">'+s.body.split('\n\n').map(p=>'<p>'+esc(p)+'</p>').join('')+'</article>','/kategorite',s.title)}
+function speech(s){selectedSpeech=s;shell(back('/kategorite','Temat')+'<div class="eyebrow">'+s.tag+' · <span id="speech-duration">'+durationLabel(s)+'</span></div><h1>'+s.title+'</h1><div class="actions speech-controls">'+favoriteButton(s)+playControl('listen')+btn(state.read.includes(s.id)?'Lexuar':'Shëno si lexuar','markread',state.read.includes(s.id)?'check':'square')+voiceSwitch()+'</div>'+playerMarkup()+'<article class="reading">'+s.body.split('\n\n').map(p=>'<p>'+esc(p)+'</p>').join('')+'</article>','/kategorite',s.title)}
 function journal(){let html=heading('Vetëm për sytë e tu','Ditari','Shkrimi i jep një vend mendimeve që rrotullohen pa pushim. Nuk duhet të jetë i bukur. Duhet vetëm të dalë.');html=html.replace('class="page-head"','class="page-head journal-head"')+btn('Shënim i ri','newnote','plus','primary');if(!state.notes.length)html+='<section class="empty">'+icon('book')+'<div class="empty-title">Faqja e parë është bosh.</div><p class="muted">Nis me një fjali: çfarë mbaj mend nga sot?</p>'+btn('Shkruaj','newnote','plus')+'</section>';else html+='<div class="section-title">'+state.notes.slice().reverse().map(n=>'<article class="card note"><div class="eyebrow">'+esc(fmtDate(n.date))+'</div><h3>'+esc(n.title||'Shënim')+'</h3><p style="white-space:pre-wrap">'+esc(n.body)+'</p><div class="actions note-controls">'+btn('Ndrysho','edit:'+n.id)+btn('Fshi','delete:'+n.id,'','delete')+'</div></article>').join('')+'</div>';shell(html,'/ditari','Ditari')}
 function noteDialog(id){const n=id?state.notes.find(x=>x.id===id):null;modal.innerHTML='<div class="overlay"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="modal-heading"><button class="iconbtn close" data-action="close" aria-label="Mbyll">'+icon('close')+'</button><h2 id="modal-heading">'+(n?'Ndrysho shënimin':'Shënim i ri')+'</h2><form id="note-form" data-id="'+esc(id||'')+'"><label for="title">Titulli (opsional)</label><input id="title" placeholder="Si e quaj këtë ditë?" value="'+esc(n?.title||'')+'" maxlength="120"><label for="note">Shënimi</label><textarea id="note" required placeholder="Shkruaj lirshëm. Askush tjetër nuk e lexon." maxlength="30000">'+esc(n?.body||'')+'</textarea><div class="actions">'+btn('Anulo','close')+'<button class="button primary" type="submit">Ruaj</button></div></form></div></div>';document.getElementById('title').focus()}
 function auth(){cleanup();const reg=location.pathname==='/register';document.title='Mendja — '+(reg?'Regjistrohu':'Hyr');app.innerHTML='<div class="login"><div class="login-box"><div class="brand"><img class="logo" src="/static/breeze.svg" width="44" height="44" alt="">Mendja</div><h1>'+(reg?'Krijo llogari':'Mirë se u ktheve')+'</h1><p class="muted">'+(reg?'Regjistrohu në Mendja':'Hyr në llogarinë tënde')+'</p><form id="auth-form" data-mode="'+(reg?'register':'login')+'">'+(reg?'<label for="name">Emri</label><input id="name" required autocomplete="name">':'')+'<label for="email">Email</label><input id="email" type="email" required autocomplete="email"><label for="password">Fjalëkalimi</label><input id="password" type="password" required '+(reg?'minlength="10" autocomplete="new-password"':'autocomplete="current-password"')+'><div id="auth-error" class="error"></div><button type="submit" class="button primary">'+(reg?'Regjistrohu':'Hyr')+'</button></form><p class="muted">'+(reg?'Ke llogari? <a href="/login">Hyr</a>':'Nuk ke llogari? <a href="/register">Krijo llogari</a>')+'</p><button class="button" data-action="demo">Vazhdo pa llogari (demo)</button><p class="tiny muted">Demo: të dhënat ruhen vetëm në këtë shfletues.</p></div></div>'}
-function render(){cleanup();modal.innerHTML='';const p=location.pathname.replace(/\/$/,'')||'/',[_,section,id]=p.split('/');if(!user||section==='login'||section==='register'){auth();return}if(section==='qetesi')relax();else if(section==='sos')sos();else if(section==='profili')profile();else if(section==='frymemarrja'||id==='frymemarrja-478'){const m=find(breaths,id);m?showSession(m):breathList()}else if(section==='kategorite'){const legacy=['depresioni','trishtimi','zemerimi','vetevleresimi','marredheniet'];
+function render(){cleanup();modal.innerHTML='';const p=location.pathname.replace(/\/$/,'')||'/',[_,section,id]=p.split('/');if(!user||section==='login'||section==='register'){auth();return}if(section==='favoritet')favoritesPage();else if(section==='qetesi')categoryList();else if(section==='sos')sos();else if(section==='profili')profile();else if(section==='frymemarrja'||id==='frymemarrja-478'){const m=find(breaths,id);m?showSession(m):breathList()}else if(section==='kategorite'){const legacy=['depresioni','trishtimi','zemerimi','vetevleresimi','marredheniet'];
  const c=find(categories,legacy.includes(id)?'ndjenjat':id);id&&c?category(c):categoryList()}else if(section==='meditimi'){const m=find(meditations,id);id&&m?showSession(m):medList()}else if(section==='fjalime'){const s=find(speeches,id);id&&s?speech(s):categoryList()}else if(section==='ditari')journal();else home()}
 document.addEventListener('click',async e=>{const a=e.target.closest('a');if(a&&a.getAttribute('href')?.startsWith('/')&&!a.hasAttribute('download')&&a.target!=='_blank'&&!a.getAttribute('href').startsWith('/audio/')&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();if(a.hasAttribute('data-return')&&history.state?.from){history.back();return}navigate(a.getAttribute('href'));return}const b=e.target.closest('[data-action]');if(!b)return;const [action,param]=b.dataset.action.split(':');if(action==='cancelvoice'){stopAudio();resetVoiceButtons();return}
+if(action==='favorite'){await toggleFavorite(b);return}
+if(action==='guide'){toggleGuide(b);return}
 if(action==='start'){
  navigate(b.dataset.url);
  document.querySelector('[data-action="run"],[data-action="listen"]')?.click();return
