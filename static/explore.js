@@ -42,19 +42,19 @@ function installSeries(rows){
  categories.splice(0,categories.length,...groups.values());
  for(const c of categories)topics.push([c.title,'/kategorite/'+c.id]);
 }
-function dashboard(d){
+function dashboard(d,pick){
  const greeting=d.getHours()<12?'Mirëmëngjes':d.getHours()<18?'Mirëdita':'Mirëmbrëma';
  const weekday=['E diel','E hënë','E martë','E mërkurë','E enjte','E premte','E shtunë'][d.getDay()];
- const {category,track,line}=dailyPick(d);
+ const {category,track,line}=pick||{line:dailyPick(d).line};
  scheduleDaily(d);
  return `<section class="lake" data-day="${localDay(d)}">
   <div class="eyebrow">${weekday}, ${sqDate(d)}</div>
   <h1>${greeting}, ${esc(user.name)}.</h1>
   <p>${esc(line)}</p>
-  <div class="daily-link">
+  ${track?`<div class="daily-link">
    <a href="/meditimi/${track.id}"><small>${esc(category.title)}</small><strong>${esc(track.title)}</strong></a>
    <button type="button" class="roundplay" data-action="start" data-url="/meditimi/${track.id}" aria-label="Luaj ${esc(track.title)}">${icon('play')}</button>
-  </div>
+  </div>`:`<div class="daily-link"><a href="/kategorite"><strong>Shfleto kategoritë ${arrow()}</strong></a></div>`}
  </section>`;
 }
 const topicEmblems={

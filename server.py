@@ -9,7 +9,7 @@ from elevenlabs_audio import SERIES, prepare_meditations, local_recording, cache
 
 ROOT=Path(__file__).resolve().parent
 DB=Path(os.environ.get("MENDJA_DB", str(ROOT/"mendja.sqlite3")))
-EMPTY={"favorites":[],"moods":[],"notes":[],"read":[]}
+EMPTY={"listens":[],"favorites":[],"moods":[],"notes":[],"read":[]}
 def db():
     c=sqlite3.connect(DB, timeout=10)
     c.row_factory=sqlite3.Row
@@ -23,6 +23,23 @@ def init():
 def password_hash(password,salt):
     return hashlib.pbkdf2_hmac("sha256",password.encode(),bytes.fromhex(salt),310000).hex()
 def token_hash(token): return hashlib.sha256(token.encode()).hexdigest()
+def available_tracks(voice):
+    """Match the player's whole-file and segmented paths without generating audio."""
+    def present(item):
+        try:
+            return bool(local_recording("meditimi",item,voice))
+        except (OSError, UnicodeError, TTSError):
+            return False
+    result=[]
+    for row in SERIES:
+        item=row["id"]
+        if (voice=="Grua" and present(item)) or (
+            row["parts"] and all(present(f"{item}.{i}") for i in range(len(row["parts"])))
+        ):
+            result.append(item)
+    return result
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,fmt,*args):
         # Do not log account or diary content.
@@ -127,6 +144,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         p=urlparse(self.path).path
         if p.startswith("/audio/"):return self.local_mp3(p)
+        if p in ("/api/available/lauren","/api/available/roger"):
+            voice="Grua" if p.endswith("/lauren") else "Burrë"
+            return self.reply(200,{"ids":available_tracks(voice)})
         if p=="/api/session":
             u=self.user();return self.reply(200,self.user_data(u) if u else {"user":None,"state":EMPTY})
         if p.startswith("/api/"):return self.reply(404,{"error":"Nuk u gjet."})
@@ -174,7 +194,12 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 if "favorites" not in data:
                     data["favorites"]=json.loads(u["state"]).get("favorites",[])
+                if "listens" not in data:
+                    data["listens"]=json.loads(u["state"]).get("listens",[])
                 assert set(data)==set(EMPTY)
+                assert isinstance(data["listens"],list) and len(data["listens"])<=500
+                assert all(isinstance(x,dict) and isinstance(x.get("id"),str) and len(x["id"])<=160
+                           and type(x.get("at")) is int and x["at"]>=0 for x in data["listens"])
                 assert isinstance(data["favorites"],list) and len(data["favorites"])<=500
                 assert all(isinstance(x,str) and len(x)<=160 for x in data["favorites"])
                 assert all(isinstance(data[k],list) for k in EMPTY)

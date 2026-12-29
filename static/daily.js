@@ -164,12 +164,14 @@ function localDay(d){
  return (Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,14))/86400000;
 }
 
-function dailyPick(d){
+function dailyPick(d,ids){
  const day=localDay(d);
  const wrap=(i,n)=>((i%n)+n)%n;
- const available=categories.filter(c=>c.med);
+ const eligible=c=>topicTracks(c).filter(m=>!ids||ids.has(m.id));
+ const available=categories.filter(c=>eligible(c).length);
+ if(!available.length)return {line:dailyPick(d).line};
  const category=available[wrap(day,available.length)];
- const tracks=topicTracks(category);
+ const tracks=eligible(category);
  const round=Math.floor(day/available.length);
  const track=tracks[wrap(round,tracks.length)];
  const line=dailyLines[category.id]?.[Number(track.num)-1]||track.title;
@@ -186,7 +188,7 @@ function refreshDaily(){
   home();
   return;
  }
- scheduleDaily(now);
+ updatePicks();
 }
 function scheduleDaily(d){
  clearTimeout(dailyTimer);

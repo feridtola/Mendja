@@ -186,12 +186,13 @@ async function loadPart(s,item,optional=false){
 function runLabel(label,ic){setPlay(document.querySelector('[data-action="run"]'),ic,label)}
 function finish(s){
  if(session!==s)return;
- stopBall(s);s.finished=true;s.playing=false;s.elapsed=s.total;s.source=null;
+ stopBall(s);s.finished=true;s.playing=false;s.elapsed=s.total;s.source=null;recordListen(s);
  accompaniment(false);runLabel('Përsërit','play');el('guide-status').textContent='';draw(s);
 }
 function tick(s){
  if(session!==s||!s.playing)return;
  s.elapsed=Math.min(s.total,Math.max(0,ctx.currentTime-s.started));
+ recordListen(s);
  if(s.m.times&&s.elapsed>=s.total){finish(s);return}
  draw(s);
 }
@@ -204,7 +205,7 @@ async function runSession(){
   clearInterval(beat);
   await ctx.suspend();return;
  }
- if(s.finished){s.elapsed=0;s.finished=false}
+ if(s.finished){s.elapsed=0;s.finished=false;s.logged=false}
  const button=document.querySelector('[data-action="run"]');
  s.loading=true;button.disabled=true;
  try{

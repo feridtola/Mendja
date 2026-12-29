@@ -40,12 +40,20 @@ const btn=(label,action,ic='',style='')=>'<button type="button" class="button '+
 const linkbtn=(label,href,style='',ic='')=>'<a class="button '+style+'" href="'+href+'">'+esc(label)+(ic?icon(ic):'')+'</a>';
 function toast(t){clearTimeout(toastTimer);document.getElementById('toast').innerHTML='<div class="toast">'+esc(t)+'</div>';toastTimer=setTimeout(()=>document.getElementById('toast').innerHTML='',3500)}
 async function api(url, data){const r=await fetch(url,data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});let j=await r.json();if(!r.ok)throw Error(j.error||'Gabim.');return j}
-async function save(){
- try{
-  if(demo)localStorage.setItem('mendja-demo',JSON.stringify(state));
-  else await api('/api/state',state);
-  return true;
- }catch(e){toast(e.message);return false}
+// Serialize full-state writes so a slow listen update cannot overwrite a newer mood.
+let pendingSave=Promise.resolve();
+function save(){
+ const owner=state,local=demo;
+ const snapshot=JSON.stringify(owner);
+ pendingSave=pendingSave.then(async()=>{
+  if(owner!==state)return false;
+  try{
+   if(local)localStorage.setItem('mendja-demo',snapshot);
+   else await api('/api/state',JSON.parse(snapshot));
+   return true;
+  }catch(e){toast(e.message);return false}
+ });
+ return pendingSave;
 }
 function navigate(path){history.pushState({from:location.pathname},'',path);scrollTo(0,0);render();if(location.hash==='#gjendja')document.getElementById('gjendja')?.scrollIntoView()}
 let remoteAudio=null,audioEpoch=0,voiceAbort=null;
@@ -118,9 +126,9 @@ function shell(content,section,title){
 }
 const moodIcons=['rain','sad','neutral','smile','grin'];
 const moodNames=['Shumë keq','Keq','Në mes','Mirë','Shumë mirë'];
-function home(){const d=new Date();const today=state.moods.find(x=>x.date===dateKey());let sugg='<p>Zgjidh si ndihesh më lart dhe do të të sugjerojmë një meditim ose një praktikë që i përshtatet asaj që ndjen.</p>';if(today){const low=today.value<2,mid=today.value===2;const m=find(meditations,mid?'meditimi-audio-01':'meditimi-audio-02'),c=low?categories[6]:categories[2];sugg='<p>'+ (low?'Kur ndihesh kaq keq, qëllimi nuk është të bësh shumë. Mjafton të mos mbetesh vetëm me këtë ndjenjë. Provo diçka të butë, pa presion.':'Një praktikë e vogël me vëmendje mund të të ndihmojë të qëndrosh pranë vetes.')+'</p><div class="grid"><a class="card" href="/meditimi/'+m.id+'"><div class="eyebrow">'+icon('wind')+' MEDITIM I UDHËHEQUR</div><h3>'+m.title+'</h3><p>'+durationLabel(m)+arrow()+'</p></a><a class="card" href="/kategorite/'+c.id+'"><div class="eyebrow">'+icon('compass')+' PRAKTIKË · '+c.title+'</div><h3>'+esc(find(meditations,c.med).title)+'</h3><p>10 audio'+arrow()+'</p></a></div>'}
+function home(){const d=new Date();const today=state.moods.find(x=>x.date===dateKey());
 const recent=state.moods.slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(-7);const hist=recent.length>1?'<div class="history">'+recent.map(x=>'<div class="history-item"><span>'+icon(moodIcons[x.value])+'</span>'+esc(fmtDate(x.date).split(' ').slice(0,2).join(' '))+'</div>').join('')+'</div>':'<p class="muted">Regjistro humorin disa ditë dhe do të shohësh këtu si lëviz.</p>';
-shell(dashboard(d)+'<section id="gjendja" class="card mood"><div class="between"><h2>Si ndihesh tani?</h2><span class="muted tiny">Një prekje mjafton</span></div><div class="mood-grid">'+moodNames.map((x,i)=>'<button class="mood-button '+(today?.value===i?'selected':'')+'" data-action="mood:'+i+'" aria-pressed="'+(today?.value===i)+'">'+moodFace(i)+esc(x)+'</button>').join('')+'</div></section>'+(today?'<section class="suggestion"><div class="eyebrow">SUGJERIM PËR TY</div>'+sugg+'</section>':'')+topicPreview()+'<div class="mood-log">'+hist+'</div>'+notice(),'/','Kujdes për mendjen tënde')}
+shell(dashboard(d)+'<section id="gjendja" class="card mood"><div class="between"><h2>Si ndihesh tani?</h2><span class="muted tiny">Një prekje mjafton</span></div><div class="mood-grid">'+moodNames.map((x,i)=>'<button class="mood-button '+(today?.value===i?'selected':'')+'" data-action="mood:'+i+'" aria-pressed="'+(today?.value===i)+'">'+moodFace(i)+esc(x)+'</button>').join('')+'</div></section>'+(today?'<section class="suggestion">'+feelingPicker()+'</section>':'')+topicPreview()+'<div class="mood-log">'+hist+'</div>'+notice(),'/','Kujdes për mendjen tënde');updatePicks()}
 function category(c){
  if(!topicTracks(c).length){
   const header='<div class="subhead"><a class="circle" data-return href="/kategorite" aria-label="Kthehu">'+icon('back')+'</a><h1>'+esc(c.title)+'</h1></div>';
@@ -147,6 +155,11 @@ function auth(){cleanup();const reg=location.pathname==='/register';document.tit
 function render(){cleanup();modal.innerHTML='';const p=location.pathname.replace(/\/$/,'')||'/',[_,section,id]=p.split('/');if(!user||section==='login'||section==='register'){auth();return}if(section==='favoritet')favoritesPage();else if(section==='qetesi')categoryList();else if(section==='sos')sos();else if(section==='profili')profile();else if(section==='frymemarrja'||id==='frymemarrja-478'){const m=find(breaths,id);m?showSession(m):breathList()}else if(section==='kategorite'){const legacy=['depresioni','trishtimi','zemerimi','vetevleresimi','marredheniet'];
  const c=find(categories,legacy.includes(id)?'ndjenjat':id);id&&c?category(c):categoryList()}else if(section==='meditimi'){const m=find(meditations,id);id&&m?showSession(m):medList()}else if(section==='fjalime'){const s=find(speeches,id);id&&s?speech(s):categoryList()}else if(section==='ditari')journal();else home()}
 document.addEventListener('click',async e=>{const a=e.target.closest('a');if(a&&a.getAttribute('href')?.startsWith('/')&&!a.hasAttribute('download')&&a.target!=='_blank'&&!a.getAttribute('href').startsWith('/audio/')&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();if(a.hasAttribute('data-return')&&history.state?.from){history.back();return}navigate(a.getAttribute('href'));return}const b=e.target.closest('[data-action]');if(!b)return;const [action,param]=b.dataset.action.split(':');if(action==='cancelvoice'){stopAudio();resetVoiceButtons();return}
+if(action==='feeling'){
+ const select=b.getAttribute('aria-pressed')!=='true';
+ document.querySelectorAll('.feelings button').forEach(item=>item.setAttribute('aria-pressed',String(item===b&&select)));
+ updatePicks();return
+}
 if(action==='favorite'){await toggleFavorite(b);return}
 if(action==='guide'){toggleGuide(b);return}
 if(action==='start'){

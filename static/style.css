@@ -250,3 +250,14 @@ h1,h2,.brand,.song strong,.evening strong,.login h1{font-family:Poppins,Inter,sy
 .upcoming{text-align:center}
 .upcoming-art{width:min(185px,55vw);aspect-ratio:1;margin:0 auto 20px;border-radius:22px}
 .upcoming p{max-width:430px;margin:12px auto 24px;line-height:1.6}
+
+.feelings{margin:0;padding:0;min-width:0;border:0}
+.feelings legend{font:600 17px/1.35 Poppins,Inter,sans-serif;padding:0;margin-bottom:4px}
+.feelings>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.feelings .pill{min-height:44px;font-size:14px;padding:8px 14px}
+.feelings .pill[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--deep)}
+.feelings .pill[aria-pressed=true]:before{content:'✓'}
+#personal:not(:empty){border-top:1px solid var(--border);margin-top:20px;padding-top:18px}
+#personal .grid{margin-top:10px}
+#personal .card:only-child{grid-column:1/-1}
+#personal .support,#personal>p{margin-bottom:14px}
