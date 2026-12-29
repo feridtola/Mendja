@@ -1,0 +1,58 @@
+"""Create an offline bundle without calling a speech provider."""
+import json
+import re
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+here = Path(__file__).resolve().parent
+root = here.parent
+sys.path.insert(0, str(root))
+import elevenlabs_audio as lib
+
+source = root / 'static'
+lines = json.loads((source / 'daily.js').read_text(encoding='utf8')
+                   .split('const dailyLines=', 1)[1].split(';', 1)[0])
+out = here / 'Content'
+seen = set()
+total = 0
+with tempfile.TemporaryDirectory(dir=here, prefix='.build') as temp:
+    stage = Path(temp) / 'Content'
+    stage.mkdir()
+    for name in ['hero.png', 'tiles.png', 'body-mind.png']:
+        shutil.copyfile(source / name, stage / name)
+    import math, struct, wave
+    for cue, base, shift in [('in', 330, 110), ('out', 440, -110)]:
+        with wave.open(str(stage / (cue + '.wav')), 'wb') as sound:
+            sound.setparams((1, 2, 22050, 0, 'NONE', 'NONE'))
+            sound.writeframes(b''.join(struct.pack('<h', int(3500 * math.sin(math.pi*t)**2 *
+                math.sin(math.tau*(base*t + shift*t*t/2)))) for t in (i/22050 for i in range(22050))))
+    for row in lib.SERIES:
+        key = row['id']
+        if not re.fullmatch('[a-z0-9-]+', key) or key in seen or not row['parts']:
+            raise ValueError(key)
+        seen.add(key)
+        row['quote'] = lines[row['topic']][int(row['num']) - 1]
+        row['audio'] = {}
+        for voice, name in [('Grua', 'Lauren'), ('Burrë', 'Roger')]:
+            files = [lib.local_recording('meditimi', item, voice)
+                     for item in lib.recording_ids(row, voice)]
+            if not files or not all(files):
+                continue
+            tracks = []
+            for n, file in enumerate(files):
+                filename = f'{key}-{name}-{n}.mp3'
+                shutil.copyfile(file, stage / filename)
+                tracks.append(filename)
+            row['audio'][name] = tracks
+            total += 1
+    if not seen:
+        raise ValueError('Empty catalog')
+    (stage / 'catalog.json').write_text(json.dumps(lib.SERIES, ensure_ascii=False), encoding='utf8')
+    if out.exists():
+        if not (out / 'catalog.json').is_file():
+            raise ValueError('Unknown Content directory')
+        out.rename(Path(temp) / 'old')
+    stage.rename(out)
+print(f'{len(seen)} texts, {total} complete voice tracks, {sum(bool(r["audio"]) for r in lib.SERIES)} playable titles')

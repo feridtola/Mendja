@@ -1,0 +1,43 @@
+"""Inspect a built device app on macOS, before signing or after archiving."""
+import json
+import plistlib
+import subprocess
+import sys
+from pathlib import Path
+
+app = Path(sys.argv[1])
+def check(test, name):
+    if not test:
+        raise SystemExit("Failed: " + str(name))
+
+info = plistlib.loads((app / 'Info.plist').read_bytes())
+privacy = plistlib.loads((app / 'PrivacyInfo.xcprivacy').read_bytes())
+check(not privacy['NSPrivacyTracking'], 'tracking')
+check(info['CFBundleIcons']['CFBundlePrimaryIcon']['CFBundleIconName'] == 'AppIcon', 'icon')
+check(info['UIBackgroundModes'] == ['audio'], 'background')
+check(info['NSFaceIDUsageDescription'], 'Face ID')
+check(info['CFBundleSupportedPlatforms'] == ['iPhoneOS'], 'platform')
+folder = app / 'Content'
+rows = json.loads((folder / 'catalog.json').read_text(encoding='utf8'))
+check(len(rows) == len({row['id'] for row in rows}) == 130, 'catalog')
+check(len({row['topic'] for row in rows}) == 13, 'topics')
+allowed = {'hero.png','tiles.png','body-mind.png','catalog.json','in.wav','out.wav'}
+for row in rows:
+    check(row['quote'] and row['title'] and all(row['parts']), row['id'])
+    for voice, files in row['audio'].items():
+        check(voice in ('Lauren','Roger') and files, voice)
+        check(len(files) == (1 if voice == 'Lauren' else len(row['parts'])), row['id'])
+        allowed.update(files)
+check(allowed == {file.name for file in folder.iterdir()}, 'missing or unexpected content')
+for file in app.rglob('*'):
+    check(not file.is_symlink() and file.suffix not in
+          {'.py','.env','.sqlite','.db','.pem','.p12','.p8','.key','.js'} and
+          file.name not in {'state.json','.env','audio_cache'}, file)
+    if file.suffix in {'.mp3','.wav'}:
+        subprocess.run(['afinfo', str(file)],check=True,stdout=subprocess.DEVNULL)
+count = sum(bool(r['audio']) for r in rows)
+print(info['CFBundleIdentifier'], info['CFBundleShortVersionString'], info['CFBundleVersion'])
+print(f'{count}/{len(rows)} titles playable. {len(rows)-count} text only.')
+check(count > 0, 'no recordings available, check MENDJA_AUDIO_CACHE')
+if '--all-audio' in sys.argv:
+    check(count == len(rows), 'incomplete audio library')

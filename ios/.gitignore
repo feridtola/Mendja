@@ -1,0 +1,10 @@
+Content/
+.build*/
+build/
+xcuserdata/
+*.mp3
+*.xcarchive
+*.ipa
+*.p12
+*.mobileprovision
+.DS_Store
