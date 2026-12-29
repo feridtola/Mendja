@@ -126,9 +126,11 @@ function shell(content,section,title){
 }
 const moodIcons=['rain','sad','neutral','smile','grin'];
 const moodNames=['Shumë keq','Keq','Në mes','Mirë','Shumë mirë'];
-function home(){const d=new Date();const today=state.moods.find(x=>x.date===dateKey());
+// A saved mood belongs to the history. Only a fresh click opens the picker.
+function home(activeMood=null){
+const d=new Date();
 const recent=state.moods.slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(-7);const hist=recent.length>1?'<div class="history">'+recent.map(x=>'<div class="history-item"><span>'+icon(moodIcons[x.value])+'</span>'+esc(fmtDate(x.date).split(' ').slice(0,2).join(' '))+'</div>').join('')+'</div>':'<p class="muted">Regjistro humorin disa ditë dhe do të shohësh këtu si lëviz.</p>';
-shell(dashboard(d)+'<section id="gjendja" class="card mood"><div class="between"><h2>Si ndihesh tani?</h2><span class="muted tiny">Një prekje mjafton</span></div><div class="mood-grid">'+moodNames.map((x,i)=>'<button class="mood-button '+(today?.value===i?'selected':'')+'" data-action="mood:'+i+'" aria-pressed="'+(today?.value===i)+'">'+moodFace(i)+esc(x)+'</button>').join('')+'</div></section>'+(today?'<section class="suggestion">'+feelingPicker()+'</section>':'')+topicPreview()+'<div class="mood-log">'+hist+'</div>'+notice(),'/','Kujdes për mendjen tënde');updatePicks()}
+shell(dashboard(d)+'<section id="gjendja" class="card mood"><div class="between"><h2>Si ndihesh tani?</h2><span class="muted tiny">Një prekje mjafton</span></div><div class="mood-grid">'+moodNames.map((x,i)=>'<button class="mood-button '+(activeMood===i?'selected':'')+'" data-action="mood:'+i+'" aria-pressed="'+(activeMood===i)+'">'+moodFace(i)+esc(x)+'</button>').join('')+'</div></section>'+(activeMood!==null?'<section class="suggestion">'+feelingPicker()+'</section>':'')+topicPreview()+'<div class="mood-log">'+hist+'</div>'+notice(),'/','Kujdes për mendjen tënde');updatePicks()}
 function category(c){
  if(!topicTracks(c).length){
   const header='<div class="subhead"><a class="circle" data-return href="/kategorite" aria-label="Kthehu">'+icon('back')+'</a><h1>'+esc(c.title)+'</h1></div>';
@@ -170,7 +172,19 @@ if(action==='start'){
  b.setAttribute('aria-expanded',String(!input.hidden));
  if(input.hidden){input.value='';filterRows(input)}else input.focus();
  return
-}else if(action==='demo'){demo=true;user={name:'mik'};try{state=JSON.parse(localStorage.getItem('mendja-demo'))||state}catch{}navigate('/')}else if(action==='logout'){if(!demo)try{await api('/api/logout',{})}catch(e){toast(e.message);return}user=null;demo=false;state={moods:[],notes:[],read:[]};navigate('/login')}else if(action==='mood'){state.moods=state.moods.filter(x=>x.date!==dateKey());state.moods.push({date:dateKey(),value:Number(param)});save();home()}else if(action==='newnote'||action==='edit'){noteDialog(param)}else if(action==='close'){modal.innerHTML=''}else if(action==='delete'){if(confirm('Ta fshijmë këtë shënim?')){state.notes=state.notes.filter(n=>n.id!==param);await save();journal()}}else if(action==='voice'){if(currentVoice===param)return;currentVoice=param;if(session){restartSession();return}if(el('speech-duration'))el('speech-duration').textContent=durationLabel(selectedSpeech);document.querySelectorAll('[data-action^="voice:"]').forEach(x=>{x.classList.toggle('active',x.dataset.action===b.dataset.action);x.setAttribute('aria-pressed',String(x.dataset.action===b.dataset.action))});if(audioActive){stopAudio();resetVoiceButtons()}}else if(action==='music'){switchMusic(b)}else if(action==='listen'){await playVoice('fjalime',selectedSpeech.id,selectedSpeech.body,b)}else if(action==='markread'){const id=selectedSpeech.id;state.read=state.read.includes(id)?state.read.filter(x=>x!==id):[...state.read,id];await save();b.innerHTML=icon(state.read.includes(id)?'check':'square')+(state.read.includes(id)?' Lexuar':' Shëno si lexuar')}else if(action==='run'){await runSession()}else if(action==='restart'){restartSession()}});
+}else if(action==='demo'){demo=true;user={name:'mik'};try{state=JSON.parse(localStorage.getItem('mendja-demo'))||state}catch{}navigate('/')}else if(action==='logout'){if(!demo)try{await api('/api/logout',{})}catch(e){toast(e.message);return}user=null;demo=false;state={moods:[],notes:[],read:[]};navigate('/login')}else if(action==='mood'){
+ const selected=b.getAttribute('aria-pressed')==='true';
+ if(selected){
+  home();
+ }else{
+  const date=dateKey(),value=Number(param);
+  state.moods=state.moods.filter(x=>x.date!==date);
+  state.moods.push({date,value});
+  save();
+  home(value);
+ }
+ document.querySelector('[data-action="mood:'+param+'"]')?.focus({preventScroll:true});
+}else if(action==='newnote'||action==='edit'){noteDialog(param)}else if(action==='close'){modal.innerHTML=''}else if(action==='delete'){if(confirm('Ta fshijmë këtë shënim?')){state.notes=state.notes.filter(n=>n.id!==param);await save();journal()}}else if(action==='voice'){if(currentVoice===param)return;currentVoice=param;if(session){restartSession();return}if(el('speech-duration'))el('speech-duration').textContent=durationLabel(selectedSpeech);document.querySelectorAll('[data-action^="voice:"]').forEach(x=>{x.classList.toggle('active',x.dataset.action===b.dataset.action);x.setAttribute('aria-pressed',String(x.dataset.action===b.dataset.action))});if(audioActive){stopAudio();resetVoiceButtons()}}else if(action==='music'){switchMusic(b)}else if(action==='listen'){await playVoice('fjalime',selectedSpeech.id,selectedSpeech.body,b)}else if(action==='markread'){const id=selectedSpeech.id;state.read=state.read.includes(id)?state.read.filter(x=>x!==id):[...state.read,id];await save();b.innerHTML=icon(state.read.includes(id)?'check':'square')+(state.read.includes(id)?' Lexuar':' Shëno si lexuar')}else if(action==='run'){await runSession()}else if(action==='restart'){restartSession()}});
 document.addEventListener('submit',async e=>{e.preventDefault();if(e.target.id==='note-form'){const id=e.target.dataset.id, title=document.getElementById('title').value.trim(),body=document.getElementById('note').value.trim();if(!body)return;const existing=state.notes.find(n=>n.id===id);if(existing){existing.title=title;existing.body=body}else state.notes.push({id:crypto.randomUUID?.()||String(Date.now()),date:dateKey(),title,body});await save();modal.innerHTML='';journal();toast('Shënimi u ruajt.')}else if(e.target.id==='auth-form'){const mode=e.target.dataset.mode;try{const r=await api('/api/'+mode,{email:document.getElementById('email').value,password:document.getElementById('password').value,name:document.getElementById('name')?.value});user=r.user;state=r.state;demo=false;navigate('/')}catch(err){document.getElementById('auth-error').textContent=err.message}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.innerHTML=''});window.addEventListener('popstate',render);
 (async()=>{

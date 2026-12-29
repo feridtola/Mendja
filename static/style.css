@@ -195,7 +195,10 @@ h1,h2,.brand,.song strong,.evening strong,.login h1{font-family:Poppins,Inter,sy
 .mood-grid{margin-top:10px}
 .mood .mood-button{background:transparent;border-color:transparent;padding:4px 0;gap:4px;justify-content:flex-start;min-height:0}
 .mood .mood-face{width:clamp(44px,13vw,68px);max-width:100%;height:auto}
-.mood .mood-button.selected,.mood .mood-button:hover{background:#163045;border-color:#76cfb4;color:#e3fff4}
+@media(hover:hover) and (pointer:fine){
+ .mood .mood-button:hover{background:#152638;color:var(--ink)}
+}
+.mood .mood-button.selected{background:#163045;border-color:#76cfb4;color:#e3fff4}
 .workspace .preview{margin-top:20px}
 .preview h2,.mood h2{font-size:21px}
 .mood-log{margin-top:28px}
