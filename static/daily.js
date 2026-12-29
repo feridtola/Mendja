@@ -132,6 +132,30 @@ const dailyLines={
     "Çfarë do t’i thoshe sot vetes së dikurshme po ta kishe përballë?",
     "Rruga për në shtëpi mund të jetë një çast vetëm për ty.",
     "Nën qiellin e mbrëmjes ka vend edhe për gjërat që sot mbetën përgjysmë."
+  ],
+  "simptomat": [
+    "Të flasësh hapur për atë që të shqetëson është një formë kujdesi për veten.",
+    "Kur diçka të rëndon, ke të drejtë të kërkosh ndihmë.",
+    "Edhe kur fjalët të ngecin në fyt, mund të tregosh me shkrim si ndihesh.",
+    "Mund t’i thuash dikujt pranë teje se ke nevojë për pak shoqëri.",
+    "Një ditë me pak energji meriton po aq mirësi sa çdo ditë tjetër.",
+    "Kur të duhet të ndalesh, mund t’u kërkosh të tjerëve të të presin.",
+    "Sot mund ta përshtatësh hapin me atë që të lejon trupi.",
+    "Ajo që ndien meriton të dëgjohet dhe të merret seriozisht.",
+    "Edhe kur duart të dridhen, mund të kërkosh një dorë për ndihmë.",
+    "Mund ta përshkruash atë që ndien edhe kur ende nuk e di shkakun."
+  ],
+  "sistemi-nervor": [
+    "Çfarë do të doje të kuptoje më mirë për trupin tënd?",
+    "Me pak kureshtje mund t’i njohësh më mirë reagimet e tua.",
+    "Edhe rikuperimi ka ritmin e vet.",
+    "Një pyetje e mirë mund të hapë rrugën për të kuptuar më shumë.",
+    "Vëre çfarë mendon kur ndien një ndryshim në trup.",
+    "Mund ta vëresh frymën tënde pa ia ndryshuar ritmin.",
+    "Cili tingull të kujton se ku je në këtë çast?",
+    "Një shëtitje e shkurtër mund të jetë koha jote për veten.",
+    "Çfarë do të doje të lije mënjanë para se të bjerë nata?",
+    "Zgjidh një zakon aq të vogël sa të ketë vend edhe në një ditë të ngarkuar."
   ]
 };
 

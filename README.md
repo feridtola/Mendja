@@ -81,9 +81,11 @@ Inhaltliche Anregungen für die eigenen albanischen Texte waren die Visualisieru
 
 ## Lauren als durchgehende MP3
 
-`python3 lauren.py --status` prüft die fehlenden Titel kostenlos. `python3 lauren.py` erstellt eine MP3 pro Titel in Reihenfolge der Folgennummern über alle elf Kategorien. Der Lauf liest das verfügbare Kontingent oder fragt bei fehlendem Lesezugriff nach dem verfügbaren Zeichenbudget. Mit `--budget 5000` lässt sich dieser Lauf zusätzlich begrenzen. Der bisherige Grenzwert von 22.000 gilt nur für server.py. Das Zeichenbudget setzt einen Credit pro Zeichen voraus und berücksichtigt keine parallele Nutzung. Ein erneuter Start überspringt fertige Titel.
+Für die 20 neuen Texte aus „Simptomat“ und „Sistemi nervor“ prüft `python3 lauren.py --topic simptomat --topic sistemi-nervor --status` den Bedarf. Ohne `--status` werden nur die fehlenden Lauren-Aufnahmen dieser Auswahl mit ElevenLabs erstellt und lokal gespeichert. Das verbraucht Credits.
 
-## Die elf Audioserien lokal speichern
+`python3 lauren.py --status` prüft die fehlenden Titel kostenlos. `python3 lauren.py` erstellt eine MP3 pro Titel in Reihenfolge der Folgennummern über alle 13 Kategorien. Der Lauf liest das verfügbare Kontingent oder fragt bei fehlendem Lesezugriff nach dem verfügbaren Zeichenbudget. Mit `--budget 5000` lässt sich dieser Lauf zusätzlich begrenzen. Der bisherige Grenzwert von 22.000 gilt nur für server.py. Das Zeichenbudget setzt einen Credit pro Zeichen voraus und berücksichtigt keine parallele Nutzung. Ein erneuter Start überspringt fertige Titel.
+
+## Die 13 Audioserien lokal speichern
 
 `python3 server.py --audio-status` zählt vorhandene und fehlende Aufnahmen für beide Stimmen ohne Internetzugriff.
 
@@ -95,7 +97,7 @@ python3 server.py --sync-audio --intros
 python3 server.py --port 8001
 ```
 
-`--intros` wählt die elf ersten Beiträge. Alternativ z.B. `--topic ankthi --topic panika --voice lauren`. Ohne Filter sind beide Stimmen und alle 110 Titel ausgewählt. Nur explizite Aufträge mit `--sync-audio` oder dem bisherigen Hintergrundmodus `--prepare-audio` verwenden ElevenLabs. Bei mehr als 22.000 fehlenden Zeichen wird der gesamte Auftrag abgelehnt. `--max-characters` ändert die Grenze pro Auftrag. Sie ist kein Kontolimit. Bei Abbruch denselben Befehl wiederholen. Keine zwei Aufträge gleichzeitig starten.
+`--intros` wählt die 13 ersten Beiträge. Alternativ z.B. `--topic ankthi --topic panika --voice lauren`. Ohne Filter sind beide Stimmen und alle 130 Titel ausgewählt. Nur explizite Aufträge mit `--sync-audio` oder dem bisherigen Hintergrundmodus `--prepare-audio` verwenden ElevenLabs. Bei mehr als 22.000 fehlenden Zeichen wird der gesamte Auftrag abgelehnt. `--max-characters` ändert die Grenze pro Auftrag. Sie ist kein Kontolimit. Bei Abbruch denselben Befehl wiederholen. Keine zwei Aufträge gleichzeitig starten.
 
 Der Ordner `audio_cache/refs` ordnet Text und Stimme den fertigen Dateien zu. Bitte die gesamte Ablage sichern. Änderungen an Titel oder Reihenfolge benötigen keine Sprachgenerierung. Fehlende oder geänderte Abschnitte werden beim nächsten expliziten Abgleich erzeugt.
 
@@ -103,6 +105,6 @@ Der lokale Server spielt vorhandene Dateien auch ohne API-Schlüssel oder Intern
 
 ### Katalog
 
-Die Startseite und die Themenübersicht verwenden die elf Reihen aus `static/series.json`. Jeder Eintrag enthält die nummerierten Texte, die geschätzte Gesamtdauer in Sekunden. Für Lauren lädt der Browser die vollständige MP3. Wenn diese noch fehlt oder Roger gewählt ist, spielt er die bisherigen Abschnitte ohne zusätzliche Stille ab. Pro Titel und Stimme können mehrere API-Aufrufe anfallen. Die vollständige Vorbereitung beider Stimmen kann erhebliche Credits verbrauchen. Beim normalen Start und beim Abspielen entstehen keine API-Kosten.
+Die Startseite und die Themenübersicht verwenden die 13 Reihen aus `static/series.json`. Jeder Eintrag enthält die nummerierten Texte, die geschätzte Gesamtdauer in Sekunden. Für Lauren lädt der Browser die vollständige MP3. Wenn diese noch fehlt oder Roger gewählt ist, spielt er die bisherigen Abschnitte ohne zusätzliche Stille ab. Pro Titel und Stimme können mehrere API-Aufrufe anfallen. Die vollständige Vorbereitung beider Stimmen kann erhebliche Credits verbrauchen. Beim normalen Start und beim Abspielen entstehen keine API-Kosten.
 
 Unter Qetësi → Arkivi bleiben bisherige Beiträge verfügbar. Der Status und die Vorabgenerierung beziehen sich nur auf die neuen Reihen. Die alten MP3s bleiben erhalten.

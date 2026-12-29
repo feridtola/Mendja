@@ -10,8 +10,10 @@ from urllib.error import URLError
 from elevenlabs_audio import SERIES, TTSError, audio_request, local_recording, prepare_audio
 
 
-def plan():
+def plan(topics=()):
     for row in sorted(SERIES, key=lambda r: int(r["num"])):
+        if topics and row["topic"] not in topics:
+            continue
         args = ("meditimi", row["id"], "Grua")
         if local_recording(*args):
             continue
@@ -38,7 +40,7 @@ def render(jobs, budget):
         print(f"{row['id']} · {cost} Zeichen", flush=True)
         prepare_audio("meditimi", row["id"], "Grua")
         budget -= cost
-    print("Alle Lauren-Titel liegen als vollständige MP3s vor.")
+    print("Alle ausgewählten Lauren-Titel liegen als vollständige MP3s vor.")
     return True
 
 
@@ -46,8 +48,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--status", action="store_true")
     parser.add_argument("--budget", type=int, help="Obergrenze in Zeichen für diesen Lauf")
+    parser.add_argument("--topic", action="append", choices=sorted({r["topic"] for r in SERIES}), default=[])
     args = parser.parse_args()
-    jobs = list(plan())
+    jobs = list(plan(args.topic))
     print(f"Noch {len(jobs)} Titel, {sum(n for _, n in jobs)} Zeichen.")
     print("Davon Folgen 01 bis 03:", sum(n for r, n in jobs if int(r["num"]) <= 3))
     if args.status or not jobs:
