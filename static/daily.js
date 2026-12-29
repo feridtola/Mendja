@@ -143,9 +143,10 @@ function localDay(d){
 function dailyPick(d){
  const day=localDay(d);
  const wrap=(i,n)=>((i%n)+n)%n;
- const category=categories[wrap(day,categories.length)];
+ const available=categories.filter(c=>c.med);
+ const category=available[wrap(day,available.length)];
  const tracks=topicTracks(category);
- const round=Math.floor(day/categories.length);
+ const round=Math.floor(day/available.length);
  const track=tracks[wrap(round,tracks.length)];
  const line=dailyLines[category.id]?.[Number(track.num)-1]||track.title;
  return {category,track,line};

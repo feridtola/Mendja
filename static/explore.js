@@ -32,6 +32,13 @@ function installSeries(rows){
   meditations.push(track);
   coverArt[row.id]=[(+row.num+groups.size)%6,(groups.size+Math.floor(+row.num/2))%7,row.num];
  }
+ // Keep new sections discoverable before their first recording is published.
+ for(const c of [
+  {id:'simptomat',title:'Simptomat',intro:'Këtu do të gjesh shpjegime për ndjesitë në trup që mund të shoqërojnë ankthin dhe panikun.'},
+  {id:'sistemi-nervor',title:'Sistemi nervor',intro:'Këtu do të mësosh si funksionon sistemi nervor dhe si reagon trupi ndaj stresit.'}
+ ]){
+  if(!groups.has(c.id))groups.set(c.id,c);
+ }
  categories.splice(0,categories.length,...groups.values());
  for(const c of categories)topics.push([c.title,'/kategorite/'+c.id]);
 }
@@ -52,11 +59,11 @@ function dashboard(d){
 }
 const topicEmblems={
  ankthi:0,panika:1,stresi:2,meditimi:3,frymemarrja:4,gjumi:5,
- ndjenjat:6,mendimet:7,ditari:8,pohime:9,udhezuara:10
+ ndjenjat:6,mendimet:7,ditari:8,pohime:9,udhezuara:10,simptomat:12,'sistemi-nervor':13
 };
 function topicGrid(){
- return '<div class="topic-grid">'+categories.map(({id,title})=>
-  `<a href="/kategorite/${id}" data-title="${esc(title)}" style="--column:${topicEmblems[id]%4};--row:${Math.floor(topicEmblems[id]/4)}"><span>${esc(title)}</span></a>`
+ return '<div class="topic-grid">'+categories.map(({id,title,med})=>
+  `<a href="/kategorite/${id}" data-title="${esc(title)}${id==='simptomat'?' symptomat':''}" style="--column:${topicEmblems[id]%4};--row:${Math.floor(topicEmblems[id]/4)}"><span>${esc(title)}</span>${med?'':'<small>Së shpejti</small>'}</a>`
  ).join('')+'</div>';
 }
 function topicPreview(){

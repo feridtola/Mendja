@@ -122,6 +122,11 @@ function home(){const d=new Date();const today=state.moods.find(x=>x.date===date
 const recent=state.moods.slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(-7);const hist=recent.length>1?'<div class="history">'+recent.map(x=>'<div class="history-item"><span>'+icon(moodIcons[x.value])+'</span>'+esc(fmtDate(x.date).split(' ').slice(0,2).join(' '))+'</div>').join('')+'</div>':'<p class="muted">Regjistro humorin disa ditë dhe do të shohësh këtu si lëviz.</p>';
 shell(dashboard(d)+'<section id="gjendja" class="card mood"><div class="between"><h2>Si ndihesh tani?</h2><span class="muted tiny">Një prekje mjafton</span></div><div class="mood-grid">'+moodNames.map((x,i)=>'<button class="mood-button '+(today?.value===i?'selected':'')+'" data-action="mood:'+i+'" aria-pressed="'+(today?.value===i)+'">'+moodFace(i)+esc(x)+'</button>').join('')+'</div></section>'+(today?'<section class="suggestion"><div class="eyebrow">SUGJERIM PËR TY</div>'+sugg+'</section>':'')+topicPreview()+'<div class="mood-log">'+hist+'</div>'+notice(),'/','Kujdes për mendjen tënde')}
 function category(c){
+ if(!topicTracks(c).length){
+  const header='<div class="subhead"><a class="circle" data-return href="/kategorite" aria-label="Kthehu">'+icon('back')+'</a><h1>'+esc(c.title)+'</h1></div>';
+  const content='<section class="card upcoming"><div class="upcoming-art" aria-hidden="true"></div><h2>Audiot vijnë së shpejti</h2><p>'+esc(c.intro)+'</p>'+linkbtn('Shfleto kategoritë','/kategorite','','arrow')+'</section>';
+  return shell(header+'<div data-topic="'+c.id+'">'+content+'</div>'+notice(),'/kategorite',c.title);
+ }
  const old=find(previousTopics,c.id);
  const extra=c.id==='ditari'?'<a class="support" href="/ditari">Hap ditarin tim '+arrow()+'</a>':
   c.id==='meditimi'?'<a class="support" href="/meditimi">Arkivi '+arrow()+'</a>':'';
