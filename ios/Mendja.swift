@@ -6,6 +6,8 @@ struct Personal: Codable {
     var hearts = Set<String>()
     var note = ""
     var reminder = false
+    var reminderMinute: Int?
+    var skipReminderDay: Int?
     var voice = "Lauren"
 }
 
@@ -60,30 +62,117 @@ struct Personal: Codable {
         return items[(day / topics.count) % items.count]
     }
     func reset() {
+        guard !scheduling else { return }
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
         readable = true
         personal = Personal()
     }
-    func notify(_ enabled:Bool) async {
+    @Published private(set) var scheduling = false
+    var minute: Int { personal.reminderMinute ?? 19 * 60 }
+    func notifications(_ enabled: Bool, minute proposed: Int? = nil, automatic: Bool = false) async {
+        guard !scheduling, readable else { return }
+        scheduling = true
+        defer { scheduling = false }
         let center = UNUserNotificationCenter.current()
         if !enabled {
-            center.removeAllPendingNotificationRequests()
             personal.reminder = false
+            center.removeAllPendingNotificationRequests()
+            center.removeAllDeliveredNotifications()
             return
         }
+        let time = proposed ?? minute
         do {
-            guard try await center.requestAuthorization(options:[.alert,.sound]) else {
-                message = "Aktivizo njoftimet për Mendja te cilësimet e telefonit."
+            if !automatic {
+                guard try await center.requestAuthorization(options:[.alert,.sound]) else {
+                    message = "Aktivizo njoftimet për Mendja te cilësimet e telefonit."
+                    return
+                }
+            }
+            let permission = await center.notificationSettings()
+            guard [.authorized,.provisional,.ephemeral].contains(permission.authorizationStatus) else {
+                center.removeAllPendingNotificationRequests()
+                personal.reminder = false
                 return
             }
-            let body = UNMutableNotificationContent()
-            body.title = "Mendja"
-            body.body = "Një çast për veten?"
-            let trigger = UNCalendarNotificationTrigger(dateMatching:DateComponents(hour:19,minute:0),repeats:true)
-            try await center.add(UNNotificationRequest(identifier:"daily",content:body,trigger:trigger))
+            let file = content.appendingPathComponent("motivations.sq.txt")
+            let quotes = try String(contentsOf:file,encoding:.utf8).split(whereSeparator:\.isNewline).map(String.init)
+            guard quotes.count == 300, Set(quotes).count == 300 else {
+                message = "Lista e mesazheve nuk është e plotë."
+                return
+            }
+            let pending = await center.pendingNotificationRequests()
+            let existing = Dictionary(uniqueKeysWithValues:pending.map { ($0.identifier,$0) })
+            let now = Date()
+            let previous = personal.reminder ? minute : nil
+            let skip = DailyMessages.skipDay(now:now,minute:time,previous:previous,saved:personal.skipReminderDay)
+            let plan = DailyMessages.plan(quotes,now:now,minute:time,skip:skip)
+            let ids = Set(plan.map(\.id))
+            // Replace old notifications by calendar day, including the legacy repeating reminder.
+            let obsolete = existing.keys.filter { ($0 == "daily" || $0.hasPrefix("quote.")) && !ids.contains($0) }
+            center.removePendingNotificationRequests(withIdentifiers:Array(obsolete))
+            for entry in plan {
+                if let old = existing[entry.id],
+                   old.content.body == entry.text,
+                   let trigger = old.trigger as? UNCalendarNotificationTrigger,
+                   trigger.dateComponents == entry.components { continue }
+                let body = UNMutableNotificationContent()
+                body.title = "Mendja"
+                body.body = entry.text
+                body.sound = .default
+                let trigger = UNCalendarNotificationTrigger(dateMatching:entry.components,repeats:false)
+                try await center.add(UNNotificationRequest(identifier:entry.id,content:body,trigger:trigger))
+            }
+            personal.skipReminderDay = skip
+            personal.reminderMinute = time
             personal.reminder = true
-        } catch { message = "Njoftimi nuk u aktivizua." }
+        } catch {
+            if !personal.reminder { center.removeAllPendingNotificationRequests() }
+            message = "Njoftimet nuk u planifikuan plotësisht. Provo përsëri."
+        }
+    }
+}
+
+enum DailyMessages {
+    struct Entry {
+        let id: String
+        let text: String
+        let components: DateComponents
+    }
+    static func skipDay(now:Date,minute:Int,previous:Int?,saved:Int?,zone:TimeZone = .current) -> Int? {
+        var calendar = Calendar(identifier:.gregorian)
+        calendar.timeZone = zone
+        let date = calendar.dateComponents([.year,.month,.day,.hour,.minute],from:now)
+        let key = date.year! * 10000 + date.month! * 100 + date.day!
+        let current = date.hour! * 60 + date.minute!
+        if saved == key || (previous.map { $0 != minute && $0 <= current } ?? false) { return key }
+        return nil
+    }
+    static func plan(_ quotes:[String],now:Date,minute:Int,skip:Int?,zone:TimeZone = .current) -> [Entry] {
+        var calendar = Calendar(identifier:.gregorian)
+        calendar.timeZone = zone
+        let today = calendar.startOfDay(for:now)
+        let epoch = calendar.date(from:DateComponents(year:2026,month:1,day:1))!
+        let current = calendar.component(.hour,from:now)*60 + calendar.component(.minute,from:now)
+        let passed = skipDay(now:now,minute:minute,previous:nil,saved:skip,zone:zone) != nil
+        let start = minute <= current || passed ? 1 : 0
+        return (start..<(start+60)).compactMap { offset in
+            guard let date = calendar.date(byAdding:.day,value:offset,to:today),
+                  let fire = calendar.date(bySettingHour:minute/60,minute:minute%60,second:0,of:date,
+                    matchingPolicy:.nextTime,repeatedTimePolicy:.first,direction:.forward), fire > now else { return nil }
+            let day = calendar.dateComponents([.day],from:epoch,to:date).day!
+            let index = ((day % quotes.count) + quotes.count) % quotes.count
+            let parts = calendar.dateComponents([.year,.month,.day,.hour,.minute],from:fire)
+            return Entry(id:"quote.\(day)",text:quotes[index],components:parts)
+        }
+    }
+}
+
+final class MessagePresenter: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = MessagePresenter()
+    func userNotificationCenter(_ center:UNUserNotificationCenter,willPresent notification:UNNotification,
+                                withCompletionHandler completionHandler:@escaping (UNNotificationPresentationOptions)->Void) {
+        completionHandler([.banner,.list,.sound])
     }
 }
 
@@ -126,12 +215,19 @@ extension View {
     }
 }
 @main struct Mendja: App {
+    @Environment(\.scenePhase) private var phase
+    init() { UNUserNotificationCenter.current().delegate = MessagePresenter.shared }
     @StateObject private var library = Library()
     @StateObject private var player = Player()
     var body: some Scene {
         WindowGroup {
             Root().environmentObject(library).environmentObject(player)
                 .preferredColorScheme(.dark).tint(accent)
+                .task(id:phase) {
+                    if phase == .active && library.personal.reminder {
+                        await library.notifications(true,automatic:true)
+                    }
+                }
         }
     }
 }
@@ -139,15 +235,19 @@ struct Root: View {
     @EnvironmentObject var lib: Library
     @EnvironmentObject var player: Player
     @ViewState private var tab = 0
+    @ViewState private var homeID = UUID()
     var body: some View {
         TabView(selection:$tab) {
-            NavigationStack { Today() }.toolbar(.hidden,for:.tabBar).tag(0)
+            NavigationStack { Today(tab:$tab) }.id(homeID).toolbar(.hidden,for:.tabBar).tag(0)
             NavigationStack { Tracks(title:"Favoritet",rows:lib.all.filter{lib.personal.hearts.contains($0.id)}) }.toolbar(.hidden,for:.tabBar).tag(1)
             NavigationStack { Tracks(title:"SOS",rows:lib.all.filter{$0.topic == "panika"},urgent:true) }.toolbar(.hidden,for:.tabBar).tag(2)
             NavigationStack { CollectionView(title:"Kategoritë") }.toolbar(.hidden,for:.tabBar).tag(3)
             NavigationStack { Profile() }.toolbar(.hidden,for:.tabBar).tag(4)
         }
-        .safeAreaInset(edge:.bottom,spacing:0) { MenuBar(tab:$tab) }
+        .safeAreaInset(edge:.bottom,spacing:0) { MenuBar(tab:Binding(get:{ tab },set:{ destination in
+            if destination == 0 { homeID = UUID() }
+            tab = destination
+        })) }
         .safeAreaInset(edge:.top,spacing:0) {
             if let t = player.track {
                 HStack {
@@ -331,6 +431,7 @@ struct SuggestionCard: View {
 }
 
 struct Today: View {
+    @Binding var tab: Int
     @EnvironmentObject var lib: Library
     @ViewState private var mood: Int?
     let names = ["Shumë keq","Keq","Në mes","Mirë","Shumë mirë"]
@@ -362,7 +463,7 @@ struct Today: View {
                     }
                 }.panel()
                 if let mood { FeelingPanel(mood:mood).id(mood) }
-                NavigationLink { CollectionView(title:"Kategoritë") } label: { Label("Kategoritë",systemImage:"safari").panel() }
+                Button { tab = 3 } label: { Label("Kategoritë",systemImage:"safari").panel() }
                 Safety()
             }.padding()
         }.background(navy).navigationTitle("Mendja").navigationBarTitleDisplayMode(.inline)

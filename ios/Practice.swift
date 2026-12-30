@@ -63,6 +63,31 @@ struct Breath: View {
         }.padding(24).onDisappear { stop() }.onChange(of:phase) { _, p in if p != .active { stop() } }
     }
 }
+struct DailySettings: View {
+    @EnvironmentObject var lib: Library
+    @ViewState private var chosen = Date()
+    private var minute: Int {
+        Calendar.current.component(.hour,from:chosen)*60 + Calendar.current.component(.minute,from:chosen)
+    }
+    var body: some View {
+        Section {
+            Toggle("Mesazhe motivuese",isOn:Binding(get:{ lib.personal.reminder },set:{ enabled in
+                Task { await lib.notifications(enabled,minute:minute) }
+            }))
+            DatePicker("Ora",selection:$chosen,displayedComponents:.hourAndMinute)
+                .environment(\.locale,Locale(identifier:"sq_AL"))
+            if lib.personal.reminder && minute != lib.minute {
+                Button("Ruaj orën") { Task { await lib.notifications(true,minute:minute) } }
+            }
+        } header: {
+            Text("Frymëzim ditor")
+        } footer: {
+            Text("Një mesazh i ri çdo ditë, në orën që zgjedh. Hape aplikacionin të paktën një herë në 60 ditë për të vazhduar njoftimet.")
+        }.disabled(lib.scheduling).onAppear {
+            chosen = Calendar.current.date(bySettingHour:lib.minute/60,minute:lib.minute%60,second:0,of:Date()) ?? Date()
+        }
+    }
+}
 struct Profile: View {
     @EnvironmentObject var lib: Library
     @EnvironmentObject var player: Player
@@ -71,10 +96,10 @@ struct Profile: View {
         Form {
             NavigationLink("Ditari privat") { Journal() }
             NavigationLink("Të preferuarat") { Tracks(title:"Të preferuarat",rows:lib.all.filter{lib.personal.hearts.contains($0.id)}) }
-            Toggle("Kujtesë ditore në 19:00",isOn:Binding(get:{lib.personal.reminder},set:{ value in Task { await lib.notify(value) } }))
+            DailySettings()
             Section("Privatësia") {
                 Text("Mendja punon pa llogari dhe pa internet. Ditari, të preferuarat dhe cilësimet ruhen vetëm në pajisje. Nuk përdorim gjurmim ose reklama. Zgjedhja e humorit nuk ruhet në disk. iOS verifikon identitetin për ditarin. Aplikacioni nuk merr të dhëna biometrike. Kujtesat lokale janë me zgjedhje.")
-                Button("Fshi të dhënat e mia",role:.destructive) { confirm = true }
+                Button("Fshi të dhënat e mia",role:.destructive) { confirm = true }.disabled(lib.scheduling)
             }
             Safety()
         }.scrollContentBackground(.hidden).background(navy).navigationTitle("Profili").confirmationDialog("Të fshihen ditari, të preferuarat dhe cilësimet?",isPresented:$confirm,titleVisibility:.visible) {

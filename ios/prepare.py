@@ -24,6 +24,11 @@ with tempfile.TemporaryDirectory(dir=here, prefix='.build') as temp:
     stage.mkdir()
     for name in ['hero.png', 'tiles.png', 'body-mind.png']:
         shutil.copyfile(source / name, stage / name)
+    messages = here / 'motivations.sq.txt'
+    quotes = messages.read_text(encoding='utf8').splitlines()
+    if len(quotes) != 300 or len(set(quotes)) != 300 or not all(q.strip() for q in quotes):
+        raise ValueError('Expected 300 distinct daily messages')
+    shutil.copyfile(messages, stage / messages.name)
     import math, struct, wave
     for cue, base, shift in [('in', 330, 110), ('out', 440, -110)]:
         with wave.open(str(stage / (cue + '.wav')), 'wb') as sound:

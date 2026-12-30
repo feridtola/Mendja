@@ -42,3 +42,9 @@ Optional mit `--all-audio` alle 130 Titel mit mindestens einer Stimme verlangen.
 - [ ] Für jeden Upload Buildnummer erhöhen. In Xcode ein generisches iOS-Gerät auswählen, Product → Archive, Organizer → Validate App, Distribute App → App Store Connect. Erst intern in TestFlight testen. Abstürze, Datenschutz und Rückmeldungen prüfen. App Review und manuelle Veröffentlichung getrennt freigeben.
 
 [Apple Review](https://developer.apple.com/app-store/review/guidelines/) · [SDK und Einreichung](https://developer.apple.com/app-store/submitting/) · [Datenschutz](https://developer.apple.com/app-store/app-privacy-details/) · [TestFlight](https://developer.apple.com/testflight/)
+
+## Tagesnachrichten
+
+Die 300 albanischen Sprüche stehen zeilenweise in `ios/motivations.sq.txt`. Nach Änderungen erneut `python3 ios/prepare.py` ausführen. Im Profil unter „Frymëzim ditor“ die Uhrzeit wählen und „Mesazhe motivuese“ aktivieren. Bei einer späteren Zeitänderung „Ruaj orën“ antippen. Die bisherige Erinnerung um 19 Uhr wird beim Öffnen ersetzt, wenn sie aktiviert war. Die App plant einmalige lokale Mitteilungen für 60 Tage, füllt sie beim Aktivieren der App auf und bestimmt den Spruch anhand des örtlichen Kalendertags. Ohne erneutes Öffnen endet der Versand nach dem letzten geplanten Tag.
+
+Gerätetest mit einer Uhrzeit zwei Minuten in der Zukunft durchführen. Mitteilungen erlauben, Bildschirm sperren und den Text prüfen. Bei einem zweiten Test in der geöffneten App sollte das Banner erscheinen. Beim Verschieben einer bereits vergangenen Sendezeit wird erst am Folgetag wieder gesendet. Auch das Abschalten prüfen. Auf „Sot“ aus einer Detailseite, von „Kategoritë“ und bei bereits aktivem Starttab tippen. Die Startseite soll jeweils ohne offene Unterauswahl erscheinen.

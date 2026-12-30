@@ -21,7 +21,9 @@ folder = app / 'Content'
 rows = json.loads((folder / 'catalog.json').read_text(encoding='utf8'))
 check(len(rows) == len({row['id'] for row in rows}) == 130, 'catalog')
 check(len({row['topic'] for row in rows}) == 13, 'topics')
-allowed = {'hero.png','tiles.png','body-mind.png','catalog.json','in.wav','out.wav'}
+quotes = (folder / 'motivations.sq.txt').read_text(encoding='utf8').splitlines()
+check(len(quotes) == len(set(quotes)) == 300 and all(quotes), 'daily messages')
+allowed = {'motivations.sq.txt','hero.png','tiles.png','body-mind.png','catalog.json','in.wav','out.wav'}
 allowed.update('nav-' + k + '.png' for k in ('sun','heart','buoy','compass','profile'))
 for topic in {r['topic'] for r in rows}:
     covers = [r['cover'] for r in rows if r['topic'] == topic]
