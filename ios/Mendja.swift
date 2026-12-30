@@ -51,6 +51,14 @@ struct Personal: Codable {
             try JSONEncoder().encode(personal).write(to:file,options:[.atomic,.completeFileProtection])
         } catch { message = "Ruajtja dështoi. Provo përsëri." }
     }
+    func dailyTrack(_ date: Date) -> Track? {
+        guard !topics.isEmpty else { return nil }
+        let cal = Calendar.current
+        let day = abs(cal.dateComponents([.day],from:cal.startOfDay(for:Date(timeIntervalSince1970:0)),to:cal.startOfDay(for:date)).day ?? 0)
+        let group = topics[day % topics.count]
+        let items = all.filter { $0.topic == group.topic }
+        return items[(day / topics.count) % items.count]
+    }
     func reset() {
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
@@ -158,22 +166,181 @@ struct Root: View {
     }
 }
 
+// Keep mood selections in memory only. Match the web categories and ordering.
+enum Feeling: String, CaseIterable {
+    case anxiety = "Ankth", thoughts = "Mendime të shumta", sad = "Trishtim"
+    case stress = "Stres", body = "Shqetësime fizike", tired = "Lodhje"
+    case panic = "Panik", unsure = "Nuk e di"
+    var topics: [String] {
+        switch self {
+        case .anxiety: return ["ankthi","frymemarrja"]
+        case .thoughts: return ["mendimet","meditimi"]
+        case .sad: return ["ndjenjat","pohime"]
+        case .stress: return ["stresi","sistemi-nervor"]
+        case .body: return ["simptomat","sistemi-nervor"]
+        case .tired: return ["gjumi","udhezuara"]
+        case .panic: return ["panika","frymemarrja"]
+        case .unsure: return []
+        }
+    }
+}
+
+enum MoodPicks {
+    static let bases = [
+        ["ndjenjat","frymemarrja","udhezuara","sistemi-nervor","pohime"],
+        ["ankthi","stresi","mendimet"],
+        ["meditimi","sistemi-nervor","ditari"],
+        ["pohime","meditimi","ditari"],
+        ["pohime","ditari","udhezuara"]
+    ]
+    static func select(_ tracks: [Track], mood: Int, feeling: Feeling?, voice: String,
+                       hearts: Set<String>, date: Date, daily: String?) -> [Track] {
+        let specific = feeling?.topics ?? []
+        let cal = Calendar(identifier:.gregorian)
+        let anchor = cal.date(from:DateComponents(year:2026,month:12,day:14))!
+        let day = cal.dateComponents([.day],from:anchor,to:cal.startOfDay(for:date)).day ?? 0
+        let hour = cal.component(.hour,from:date)
+        let night = hour >= 19 || hour < 5
+        let morning = hour >= 5 && hour < 12
+        let timed = night ? ["gjumi","udhezuara","frymemarrja"] : morning ? ["pohime","meditimi"] : []
+        let base = bases[mood]
+        let preferred = Set(tracks.filter { hearts.contains($0.id) }.map(\.topic))
+        var order = [String:Int]()
+        var best = [String:(item:Track, score:Int)]()
+        let recorded = Set(tracks.filter { !$0.audio.isEmpty }.map(\.topic))
+        let voiced = Set(tracks.filter { $0.audio[voice] != nil }.map(\.topic))
+        for t in tracks {
+            let topic = t.topic
+            if order[topic] == nil { order[topic] = order.count }
+            let match = specific.firstIndex(of:topic)
+            if match == nil {
+                if ["panika","simptomat"].contains(topic) { continue }
+                if !base.contains(topic) && !timed.contains(topic) &&
+                    !["meditimi","frymemarrja","udhezuara","pohime"].contains(topic) { continue }
+            }
+            // Prefer a local recording. Keep a relevant text when a topic has none.
+            var score = match == 0 ? 100 : match == 1 ? 65 : 0
+            if base.contains(topic) { score += 30 }
+            if timed.contains(topic) { score += night && topic == "gjumi" ? 26 : 5 }
+            if preferred.contains(topic) { score += 8 }
+            if hearts.contains(t.id) { score += 5 }
+            let title = t.title.lowercased()
+            if morning && (title.contains("mëngjes") || title.contains("fillim")) { score += 3 }
+            if night && (title.contains("gjum") || title.contains("mbrëmje") || title.contains("natën")) { score += 3 }
+            score += (day * 7 + (order[topic] ?? 0) * 5) % 17
+            score = score * 3 + (day + (Int(t.num) ?? 0) * 3) % 10
+            if recorded.contains(topic) && t.audio.isEmpty { continue }
+            if voiced.contains(topic) && t.audio[voice] == nil { continue }
+            if t.audio.isEmpty { score -= 9 }
+            if daily == t.id { score -= 60 }
+            if score > (best[topic]?.score ?? Int.min) { best[topic] = (t,score) }
+        }
+        let ranked = best.values.sorted {
+            $0.score == $1.score ? $0.item.id < $1.item.id : $0.score > $1.score
+        }.map(\.item)
+        if !specific.isEmpty { return specific.compactMap { best[$0]?.item } }
+        guard let first = ranked.first(where:{ base.contains($0.topic) }) ?? ranked.first else { return [] }
+        return [first] + ranked.filter { $0.topic != first.topic }.prefix(1)
+    }
+}
+
+struct PillLayout: Layout {
+    func positions(_ width: CGFloat, _ views: Subviews) -> ([CGRect],CGFloat) {
+        var x: CGFloat = 0, y: CGFloat = 0, bottom: CGFloat = 0
+        var rects = [CGRect]()
+        for view in views {
+            let size = view.sizeThatFits(ProposedViewSize(width:width,height:nil))
+            if x > 0 && x + size.width > width { x = 0; y = bottom + 8 }
+            let box = CGRect(origin:CGPoint(x:x,y:y),size:size)
+            rects.append(box)
+            bottom = max(bottom,box.maxY)
+            x = box.maxX + 8
+        }
+        return (rects,bottom)
+    }
+    func sizeThatFits(proposal:ProposedViewSize,subviews:Subviews,cache:inout ()) -> CGSize {
+        let width = proposal.width ?? 320
+        return CGSize(width:width,height:positions(width,subviews).1)
+    }
+    func placeSubviews(in bounds:CGRect,proposal:ProposedViewSize,subviews:Subviews,cache:inout ()) {
+        for (view,box) in zip(subviews,positions(bounds.width,subviews).0) {
+            view.place(at:CGPoint(x:bounds.minX+box.minX,y:bounds.minY+box.minY),anchor:.topLeading,proposal:ProposedViewSize(box.size))
+        }
+    }
+}
+
+struct FeelingPanel: View {
+    @EnvironmentObject var lib: Library
+    let mood: Int
+    @ViewState private var feeling: Feeling?
+    var body: some View {
+        VStack(alignment:.leading,spacing:14) {
+            Text("Çfarë po ndien më shumë tani?").font(.headline)
+            Text("Nëse dëshiron, zgjidh një përgjigje.").font(.subheadline).foregroundStyle(muted)
+            PillLayout {
+                ForEach(Feeling.allCases,id:\.self) { choice in
+                    let selected = choice == feeling
+                    Button { feeling = selected ? nil : choice } label: {
+                        Text(choice.rawValue).font(.subheadline.weight(.semibold))
+                            .fixedSize(horizontal:false,vertical:true)
+                            .padding(.horizontal,14).frame(minHeight:44)
+                            .foregroundStyle(selected ? navy : muted)
+                            .background(selected ? accent : panelColor,in:Capsule())
+                            .overlay(Capsule().stroke(muted.opacity(0.23)))
+                    }.buttonStyle(.plain).accessibilityAddTraits(selected ? .isSelected : [])
+                }
+            }
+            Divider()
+            if feeling == .panic {
+                NavigationLink { Tracks(title:"SOS",rows:lib.all.filter{$0.topic == "panika"},urgent:true) } label: {
+                    Label("SOS · Mbështetje tani",systemImage:"lifepreserver").font(.headline)
+                }
+            }
+            if feeling == .body { Safety() }
+            Text("SUGJERIME PËR TY").font(.caption.bold()).tracking(1.6).foregroundStyle(muted)
+            TimelineView(.everyMinute) { clock in
+                let picks = MoodPicks.select(lib.all,mood:mood,feeling:feeling,voice:lib.personal.voice,
+                    hearts:lib.personal.hearts,date:clock.date,daily:lib.dailyTrack(clock.date)?.id)
+                VStack(spacing:10) {
+                    ForEach(picks) { item in
+                        NavigationLink { Detail(item:item) } label: {
+                            SuggestionCard(item:item,featured:item.id == picks.first?.id)
+                        }.buttonStyle(.plain)
+                    }
+                }
+            }
+        }.panel()
+    }
+}
+struct SuggestionCard: View {
+    let item: Track
+    let featured: Bool
+    var body: some View {
+        VStack(alignment:.leading,spacing:10) {
+            Text(item.tag).font(.caption2.bold()).tracking(1.3)
+            Text(item.title).font(.headline).fixedSize(horizontal:false,vertical:true)
+            HStack {
+                Text(item.audio.isEmpty ? "Tekst" : String(format:"≈ %d:%02d",item.seconds/60,item.seconds%60))
+                Spacer()
+                Image(systemName:"arrow.right")
+            }.font(.subheadline)
+        }.padding().foregroundStyle(.white)
+            .background(LinearGradient(colors:featured ? [Color(red:0.25,green:0.35,blue:0.72),Color(red:0.06,green:0.46,blue:0.48)] : [panelColor,panelColor],startPoint:.leading,endPoint:.trailing),in:RoundedRectangle(cornerRadius:16))
+            .overlay(RoundedRectangle(cornerRadius:16).stroke(muted.opacity(0.22)))
+    }
+}
+
 struct Today: View {
     @EnvironmentObject var lib: Library
     @ViewState private var mood: Int?
     let names = ["Shumë keq","Keq","Në mes","Mirë","Shumë mirë"]
     let icons = ["cloud.rain","cloud","cloud.sun","sun.min","sun.max"]
-    let suggestions = [["panika","sistemi-nervor","pohime"],["ankthi","ndjenjat"],["stresi","mendimet"],["meditimi","udhezuara"],["pohime","ditari"]]
     var body: some View {
         ScrollView {
             VStack(alignment:.leading,spacing:22) {
                 TimelineView(.everyMinute) { clock in
                     let calendar = Calendar.current
-                    let day = calendar.dateComponents([.day],from:calendar.startOfDay(for:Date(timeIntervalSince1970:0)),to:calendar.startOfDay(for:clock.date)).day ?? 0
-                    if !lib.topics.isEmpty {
-                        let group = lib.topics[abs(day)%lib.topics.count]
-                        let items = lib.all.filter{$0.topic == group.topic}
-                        let item = items[(abs(day)/lib.topics.count)%items.count]
+                    if let item = lib.dailyTrack(clock.date) {
                         VStack(alignment:.leading,spacing:16) {
                             Text(clock.date.formatted(.dateTime.locale(Locale(identifier:"sq")).weekday(.wide).day().month(.wide))).font(.caption.bold()).textCase(.uppercase)
                             Text(calendar.component(.hour,from:clock.date) < 12 ? "Mirëmëngjes!" : (calendar.component(.hour,from:clock.date) < 18 ? "Mirëdita!" : "Mirëmbrëma!")).font(.largeTitle.bold())
@@ -193,15 +360,8 @@ struct Today: View {
                             }.foregroundStyle(mood == i ? Color.mint : Color.white).accessibilityAddTraits(mood == i ? .isSelected : [])
                         }
                     }
-                    if let mood {
-                        Text("Sugjerime për ty").font(.headline)
-                        ForEach(suggestions[mood],id:\.self) { topic in
-                            if let first = lib.topics.first(where:{$0.topic == topic}) {
-                                NavigationLink(first.tag.capitalized) { Tracks(title:first.tag.capitalized,rows:lib.all.filter{$0.topic == topic}) }
-                            }
-                        }
-                    }
                 }.panel()
+                if let mood { FeelingPanel(mood:mood).id(mood) }
                 NavigationLink { CollectionView(title:"Kategoritë") } label: { Label("Kategoritë",systemImage:"safari").panel() }
                 Safety()
             }.padding()
