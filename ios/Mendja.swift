@@ -237,17 +237,24 @@ struct Root: View {
     @ViewState private var tab = 0
     @ViewState private var homeID = UUID()
     var body: some View {
-        TabView(selection:$tab) {
-            NavigationStack { Today(tab:$tab) }.id(homeID).toolbar(.hidden,for:.tabBar).tag(0)
-            NavigationStack { Tracks(title:"Favoritet",rows:lib.all.filter{lib.personal.hearts.contains($0.id)}) }.toolbar(.hidden,for:.tabBar).tag(1)
-            NavigationStack { Tracks(title:"SOS",rows:lib.all.filter{$0.topic == "panika"},urgent:true) }.toolbar(.hidden,for:.tabBar).tag(2)
-            NavigationStack { CollectionView(title:"Kategoritë") }.toolbar(.hidden,for:.tabBar).tag(3)
-            NavigationStack { Profile() }.toolbar(.hidden,for:.tabBar).tag(4)
+        // Give every navigation stack a viewport ending above the menu.
+        VStack(spacing:0) {
+            TabView(selection:$tab) {
+                NavigationStack { Today(tab:$tab) }.id(homeID).toolbar(.hidden,for:.tabBar).tag(0)
+                NavigationStack { Tracks(title:"Favoritet",rows:lib.all.filter{lib.personal.hearts.contains($0.id)}) }.toolbar(.hidden,for:.tabBar).tag(1)
+                NavigationStack { Tracks(title:"SOS",rows:lib.all.filter{$0.topic == "panika"},urgent:true) }.toolbar(.hidden,for:.tabBar).tag(2)
+                NavigationStack { CollectionView(title:"Kategoritë") }.toolbar(.hidden,for:.tabBar).tag(3)
+                NavigationStack { Profile() }.toolbar(.hidden,for:.tabBar).tag(4)
+            }
+            .frame(maxWidth:.infinity,maxHeight:.infinity)
+            .clipped()
+
+            MenuBar(tab:Binding(get:{ tab },set:{ destination in
+                if destination == 0 { homeID = UUID() }
+                tab = destination
+            }))
+            .fixedSize(horizontal:false,vertical:true)
         }
-        .safeAreaInset(edge:.bottom,spacing:0) { MenuBar(tab:Binding(get:{ tab },set:{ destination in
-            if destination == 0 { homeID = UUID() }
-            tab = destination
-        })) }
         .safeAreaInset(edge:.top,spacing:0) {
             if let t = player.track {
                 HStack {
@@ -584,7 +591,8 @@ struct Detail: View {
                 if item.audio.isEmpty { Label("Vetëm tekst",systemImage:"book").foregroundStyle(.secondary) }
                 if ["panika","simptomat","sistemi-nervor"].contains(item.topic) { Safety() }
                 Text(item.parts.joined(separator:"\n\n")).lineSpacing(6)
-            }.padding()
+                    .fixedSize(horizontal:false,vertical:true)
+            }.padding(.horizontal,16).padding(.top,16).padding(.bottom,24)
         }.background(navy).navigationTitle(item.tag).navigationBarTitleDisplayMode(.inline).toolbar {
             let liked = lib.personal.hearts.contains(item.id)
             Button(liked ? "Hiq nga të preferuarat":"Ruaj",systemImage:liked ? "heart.fill":"heart") {
