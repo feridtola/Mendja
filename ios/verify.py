@@ -23,7 +23,7 @@ check(len(rows) == len({row['id'] for row in rows}) == 130, 'catalog')
 check(len({row['topic'] for row in rows}) == 13, 'topics')
 quotes = (folder / 'motivations.sq.txt').read_text(encoding='utf8').splitlines()
 check(len(quotes) == len(set(quotes)) == 300 and all(quotes), 'daily messages')
-allowed = {'motivations.sq.txt','hero.png','tiles.png','body-mind.png','catalog.json','in.wav','out.wav'}
+allowed = {'mobile.json','motivations.sq.txt','hero.png','tiles.png','body-mind.png','catalog.json','in.wav','out.wav'}
 allowed.update('nav-' + k + '.png' for k in ('sun','heart','buoy','compass','profile'))
 for topic in {r['topic'] for r in rows}:
     covers = [r['cover'] for r in rows if r['topic'] == topic]
@@ -31,6 +31,7 @@ for topic in {r['topic'] for r in rows}:
     allowed.update(covers)
 for row in rows:
     check(row['quote'] and row['title'] and all(row['parts']), row['id'])
+    check(int(row['num']) <= 7 or not row['audio'], 'premium bundled')
     for voice, files in row['audio'].items():
         check(voice in ('Lauren','Roger') and files, voice)
         check(len(files) == (1 if voice == 'Lauren' else len(row['parts'])), row['id'])
@@ -47,4 +48,4 @@ print(info['CFBundleIdentifier'], info['CFBundleShortVersionString'], info['CFBu
 print(f'{count}/{len(rows)} titles playable. {len(rows)-count} text only.')
 check(count > 0, 'no recordings available, check MENDJA_AUDIO_CACHE')
 if '--all-audio' in sys.argv:
-    check(count == len(rows), 'incomplete audio library')
+    check(count == sum(int(r['num']) <= 7 for r in rows), 'incomplete audio library')

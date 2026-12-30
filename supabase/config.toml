@@ -1,0 +1,4 @@
+project_id = "mendja"
+# The function verifies the user with Auth, including projects using asymmetric JWTs.
+[functions.delete-account]
+verify_jwt = false

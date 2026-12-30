@@ -195,4 +195,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.innerHTML=''})
  }catch{
   app.innerHTML='<main><p>Nuk u ngarkua biblioteka e audios.</p><button onclick="location.reload()">Provo përsëri</button></main>';return
  }
+ if(window.mendjaDevice){
+  demo=true;
+  user={name:'mik'};
+  try{state=JSON.parse(localStorage.getItem('mendja-demo'))||state}catch{}
+  render();return
+ }
  try{const r=await api('/api/session');if(r.user){user=r.user;state=r.state}}catch{}render()})();

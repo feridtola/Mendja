@@ -122,7 +122,7 @@ function sos(){
  ['Ndiej tension në trup','/meditimi/skanimi-trupit'],['Po zemërohem','/meditimi/pauza']],'/sos')
 }
 function profile(){
- shell('<div class="menuhead"><h1>'+esc(user.name)+'</h1>'+icon('profile')+'</div><div class="options"><a href="/ditari">Ditari im · '+state.notes.length+arrow()+'</a><a href="/kategorite">Temat e mia'+arrow()+'</a><a href="/#gjendja">Si ndihem sot?'+arrow()+'</a></div><section class="card profile-summary"><h2>Statistikat</h2><p>Ditë me humor të regjistruar · '+new Set(state.moods.map(x=>x.date)).size+'</p><p>Shënime në ditar · '+state.notes.length+'</p><p>Favoritet · '+(state.favorites||[]).length+'</p><h2>Zëri dhe muzika</h2><div class="actions">'+voiceSwitch()+'</div></section><div class="actions">'+btn('Dil nga llogaria','logout','logout')+'</div>','/profili','Profili')
+ shell('<div class="menuhead"><h1>'+esc(user.name)+'</h1>'+icon('profile')+'</div><div class="options"><a href="/ditari">Ditari im · '+state.notes.length+arrow()+'</a><a href="/kategorite">Temat e mia'+arrow()+'</a><a href="/#gjendja">Si ndihem sot?'+arrow()+'</a></div><section class="card profile-summary"><h2>Statistikat</h2><p>Ditë me humor të regjistruar · '+new Set(state.moods.map(x=>x.date)).size+'</p><p>Shënime në ditar · '+state.notes.length+'</p><p>Favoritet · '+(state.favorites||[]).length+'</p><h2>Zëri dhe muzika</h2><div class="actions">'+voiceSwitch()+'</div></section><div class="actions">'+(window.mendjaDevice?btn('Llogaria · Hyr ose menaxho','account','profile'):btn('Dil nga llogaria','logout','logout'))+'</div>','/profili','Profili')
 }
 function categoryList(){
  shell(subhead('Kategoritë','/')+topicGrid(),'/kategorite','Kategoritë')

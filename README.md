@@ -1,5 +1,7 @@
 # Mendja
 
+[iPhone und Android mit optionaler Supabase-Anmeldung](MOBILE.md)
+
 Eigenständiger Nachbau der albanischen Mendja-Webanwendung. Keine Base44-Abhängigkeit, keine npm-Installation.
 
 ## Start

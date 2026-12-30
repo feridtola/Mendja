@@ -1,6 +1,6 @@
 # Mendja für iPhone
 
-Eigenständiges SwiftUI-Projekt für iOS ab 17.0, ohne Webserver, Konto, externe SDKs oder ElevenLabs-Zugriff. Die Webversion bleibt separat. Tagebuch, Einstellungen und Favoriten werden nicht mit der Webversion synchronisiert. Die Stimmung bleibt nur in der laufenden Ansicht. Version 1.0, Build 1, vorgeschlagene Bundle-ID `com.feridtola.mendja`.
+Eigenständiges SwiftUI-Projekt für iOS ab 17.0, mit lokalem Gastmodus und optionaler Anmeldung über Supabase. Siehe [Mobile Einrichtung](../MOBILE.md). Die Webversion bleibt separat. Tagebuch, Einstellungen und Favoriten werden nicht mit der Webversion synchronisiert. Die Stimmung bleibt nur in der laufenden Ansicht. Version 1.0, Build 1, vorgeschlagene Bundle-ID `com.feridtola.mendja`.
 
 ## Auf dem eigenen iPhone testen
 

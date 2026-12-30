@@ -9,3 +9,13 @@ __pycache__/
 *.mp3
 *.wav
 *.pem
+/mobile.local.json
+/android/.gradle/
+/android/build/
+/android/local.properties
+/android/.idea/
+/supabase/.temp/
+/supabase/.branches/
+*.p8
+*.jks
+*.keystore

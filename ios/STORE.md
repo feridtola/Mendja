@@ -16,11 +16,11 @@ Kategorie als Vorschlag «Gesundheit und Fitness». Screenshots für Tagesansich
 
 ## Review notes
 
-The interface and content are in Albanian. No account or network is required. Open Kategoritë, select Ankthi and enable Vetëm me audio to find bundled recordings. Text-only items are marked Tekst. Background audio is used for user-initiated playback. Qetësi contains visual breathing exercises. Under Profili the optional private journal uses device owner authentication. Local reminders are optional. No emergency service is provided.
+The interface and content are in Albanian. Guest mode works offline. Optional sign-in under Profili uses Supabase Auth. Open Kategoritë, select Ankthi and enable Vetëm me audio to find bundled recordings. Text-only items are marked Tekst. Background audio is used for user-initiated playback. Qetësi contains visual breathing exercises. Under Profili the optional private journal uses device owner authentication. Local reminders are optional. No emergency service is provided.
 
 ## Privatësia
 
-Mendja funksionon pa llogari dhe pa lidhje interneti. Shënimet, të preferuarat dhe cilësimet ruhen në pajisje dhe përjashtohen nga kopjet rezervë të aplikacionit. Nuk i dërgojmë në server. Nuk përdorim reklama, gjurmim apo analiza të përdorimit. Zgjedhja e humorit është e përkohshme. Për hapjen e ditarit, iOS kontrollon identitetin me biometrinë ose kodin e pajisjes. Mendja nuk merr të dhëna biometrike. Njoftimet janë lokale dhe mund t’i çaktivizosh në çdo kohë. Për të fshirë të dhënat e ruajtura, zgjidh Profili → Fshi të dhënat e mia. Fshirja është përfundimtare.
+Si vizitor mund të përdorësh Mendja pa internet. Hyrja me email, Apple ose Google është me zgjedhje. Supabase përpunon identifikuesin, emailin dhe të dhënat teknike të hyrjes. Mund ta fshish llogarinë te Profili → Fshi llogarinë. Të dhënat në pajisje mbeten të ndara nga llogaria dhe nuk fshihen kur del nga ajo. Shënimet, të preferuarat dhe cilësimet ruhen në pajisje dhe përjashtohen nga kopjet rezervë të aplikacionit. Nuk i dërgojmë në server. Nuk përdorim reklama, gjurmim apo analiza të përdorimit. Zgjedhja e humorit është e përkohshme. Për hapjen e ditarit, iOS kontrollon identitetin me biometrinë ose kodin e pajisjes. Mendja nuk merr të dhëna biometrike. Njoftimet janë lokale dhe mund t’i çaktivizosh në çdo kohë. Për të fshirë të dhënat e ruajtura, zgjidh Profili → Fshi të dhënat lokale. Fshirja është përfundimtare.
 
 [Përgjegjësi, kontakti, data dhe rregullat për kërkesat e mbështetjes duhen plotësuar.]
 

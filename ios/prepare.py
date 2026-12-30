@@ -12,6 +12,7 @@ here = Path(__file__).resolve().parent
 root = here.parent
 sys.path.insert(0, str(root))
 import elevenlabs_audio as lib
+from mobile_config import settings, free
 
 source = root / 'static'
 lines = json.loads((source / 'daily.js').read_text(encoding='utf8')
@@ -22,6 +23,7 @@ total = 0
 with tempfile.TemporaryDirectory(dir=here, prefix='.build') as temp:
     stage = Path(temp) / 'Content'
     stage.mkdir()
+    (stage / "mobile.json").write_text(json.dumps(settings(root)))
     for name in ['hero.png', 'tiles.png', 'body-mind.png']:
         shutil.copyfile(source / name, stage / name)
     messages = here / 'motivations.sq.txt'
@@ -52,6 +54,8 @@ with tempfile.TemporaryDirectory(dir=here, prefix='.build') as temp:
         row['quote'] = lines[row['topic']][int(row['num']) - 1]
         row['audio'] = {}
         for voice, name in [('Grua', 'Lauren'), ('Burrë', 'Roger')]:
+            if not free(row):
+                continue
             files = [lib.local_recording('meditimi', item, voice)
                      for item in lib.recording_ids(row, voice)]
             if not files or not all(files):

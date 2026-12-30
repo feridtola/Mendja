@@ -98,7 +98,7 @@ class Recordings(unittest.TestCase):
         import lauren
         jobs = list(lauren.plan())
         width = len({r["topic"] for r in audio.SERIES})
-        self.assertEqual(width,11)
+        self.assertEqual(width,13)
         self.assertEqual(len(jobs),width*10)
         for i in range(10):
             group = jobs[width*i:width*(i+1)]
