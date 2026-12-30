@@ -3,6 +3,8 @@ import json
 import re
 import shutil
 import sys
+import subprocess
+import os
 import tempfile
 from pathlib import Path
 
@@ -28,7 +30,16 @@ with tempfile.TemporaryDirectory(dir=here, prefix='.build') as temp:
             sound.setparams((1, 2, 22050, 0, 'NONE', 'NONE'))
             sound.writeframes(b''.join(struct.pack('<h', int(3500 * math.sin(math.pi*t)**2 *
                 math.sin(math.tau*(base*t + shift*t*t/2)))) for t in (i/22050 for i in range(22050))))
+    # Reuse the web artwork at build time. No web runtime or network on iOS.
+    env = os.environ.copy()
+    if Path('/Applications/Xcode.app/Contents/Developer').exists():
+        env.setdefault('DEVELOPER_DIR', '/Applications/Xcode.app/Contents/Developer')
+    subprocess.run(['xcrun', 'swift', str(here / 'Artwork.swift'), str(source), str(stage)],
+                   env=env, check=True)
+    mapping = json.loads((stage / 'mapping.json').read_text())
+    (stage / 'mapping.json').unlink()
     for row in lib.SERIES:
+        row['cover'] = mapping[row['id']]
         key = row['id']
         if not re.fullmatch('[a-z0-9-]+', key) or key in seen or not row['parts']:
             raise ValueError(key)

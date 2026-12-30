@@ -22,6 +22,11 @@ rows = json.loads((folder / 'catalog.json').read_text(encoding='utf8'))
 check(len(rows) == len({row['id'] for row in rows}) == 130, 'catalog')
 check(len({row['topic'] for row in rows}) == 13, 'topics')
 allowed = {'hero.png','tiles.png','body-mind.png','catalog.json','in.wav','out.wav'}
+allowed.update('nav-' + k + '.png' for k in ('sun','heart','buoy','compass','profile'))
+for topic in {r['topic'] for r in rows}:
+    covers = [r['cover'] for r in rows if r['topic'] == topic]
+    check(len(set(covers)) == len(covers), topic)
+    allowed.update(covers)
 for row in rows:
     check(row['quote'] and row['title'] and all(row['parts']), row['id'])
     for voice, files in row['audio'].items():

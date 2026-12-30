@@ -77,7 +77,7 @@ struct Profile: View {
                 Button("Fshi të dhënat e mia",role:.destructive) { confirm = true }
             }
             Safety()
-        }.navigationTitle("Profili").confirmationDialog("Të fshihen ditari, të preferuarat dhe cilësimet?",isPresented:$confirm,titleVisibility:.visible) {
+        }.scrollContentBackground(.hidden).background(navy).navigationTitle("Profili").confirmationDialog("Të fshihen ditari, të preferuarat dhe cilësimet?",isPresented:$confirm,titleVisibility:.visible) {
             Button("Fshi përgjithmonë",role:.destructive) { player.stop(); lib.reset() }
             Button("Anulo",role:.cancel) {}
         }

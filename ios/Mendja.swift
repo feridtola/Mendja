@@ -79,7 +79,39 @@ struct Personal: Codable {
     }
 }
 
-let navy = Color(red:0.045,green:0.08,blue:0.14)
+let navy = Color(red:13/255,green:22/255,blue:38/255)
+let accent = Color(red:148/255,green:223/255,blue:214/255)
+let muted = Color(red:181/255,green:199/255,blue:217/255)
+let panelColor = Color(red:24/255,green:39/255,blue:58/255)
+struct MenuBar: View {
+    @Binding var tab: Int
+    let labels = ["Sot","Favoritet","SOS","Kategoritë","Profili"]
+    let icons = ["sun","heart","buoy","compass","profile"]
+    var body: some View {
+        HStack(spacing:0) {
+            ForEach(labels.indices,id:\.self) { i in
+                Button { tab = i } label: {
+                    VStack(spacing:5) {
+                        Image(uiImage:UIImage(contentsOfFile:content.appendingPathComponent("nav-"+icons[i]+".png").path) ?? UIImage())
+                            .renderingMode(.template).resizable().frame(width:23,height:23)
+                        Text(labels[i]).font(.caption.weight(tab == i ? .bold : .medium))
+                            .lineLimit(1).minimumScaleFactor(0.7)
+                    }
+                    .frame(maxWidth:.infinity,minHeight:72)
+                    .contentShape(Rectangle())
+                    .overlay(alignment:.top) {
+                        if tab == i { Capsule().frame(width:36,height:4) }
+                    }
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(i == 2 ? Color(red:1,green:165/255,blue:128/255) : tab == i ? accent : muted)
+                .accessibilityAddTraits(tab == i ? .isSelected : [])
+            }
+        }.padding(.horizontal,6)
+        .background(Color(red:18/255,green:33/255,blue:52/255).ignoresSafeArea(edges:.bottom))
+        .overlay(alignment:.top) { Divider() }
+    }
+}
 extension View {
     func panel() -> some View {
         padding().frame(maxWidth:.infinity,alignment:.leading).background(.white.opacity(0.065),in:RoundedRectangle(cornerRadius:20))
@@ -91,7 +123,7 @@ extension View {
     var body: some Scene {
         WindowGroup {
             Root().environmentObject(library).environmentObject(player)
-                .preferredColorScheme(.dark).tint(.mint)
+                .preferredColorScheme(.dark).tint(accent)
         }
     }
 }
@@ -101,12 +133,13 @@ struct Root: View {
     @ViewState private var tab = 0
     var body: some View {
         TabView(selection:$tab) {
-            NavigationStack { Today() }.tabItem { Label("Sot",systemImage:"sun.max") }.tag(0)
-            NavigationStack { CollectionView(title:"Kategoritë") }.tabItem { Label("Kategoritë",systemImage:"square.grid.2x2") }.tag(1)
-            NavigationStack { Tracks(title:"SOS",rows:lib.all.filter{$0.topic == "panika"},urgent:true) }.tabItem { Label("SOS",systemImage:"lifepreserver") }.tag(2)
-            NavigationStack { Quiet() }.tabItem { Label("Qetësi",systemImage:"wind") }.tag(3)
-            NavigationStack { Profile() }.tabItem { Label("Profili",systemImage:"person") }.tag(4)
+            NavigationStack { Today() }.toolbar(.hidden,for:.tabBar).tag(0)
+            NavigationStack { Tracks(title:"Favoritet",rows:lib.all.filter{lib.personal.hearts.contains($0.id)}) }.toolbar(.hidden,for:.tabBar).tag(1)
+            NavigationStack { Tracks(title:"SOS",rows:lib.all.filter{$0.topic == "panika"},urgent:true) }.toolbar(.hidden,for:.tabBar).tag(2)
+            NavigationStack { CollectionView(title:"Kategoritë") }.toolbar(.hidden,for:.tabBar).tag(3)
+            NavigationStack { Profile() }.toolbar(.hidden,for:.tabBar).tag(4)
         }
+        .safeAreaInset(edge:.bottom,spacing:0) { MenuBar(tab:$tab) }
         .safeAreaInset(edge:.top,spacing:0) {
             if let t = player.track {
                 HStack {
@@ -169,7 +202,7 @@ struct Today: View {
                         }
                     }
                 }.panel()
-                NavigationLink { Tracks(title:"Të preferuarat",rows:lib.all.filter{lib.personal.hearts.contains($0.id)}) } label: { Label("Të preferuarat",systemImage:"heart").panel() }
+                NavigationLink { CollectionView(title:"Kategoritë") } label: { Label("Kategoritë",systemImage:"safari").panel() }
                 Safety()
             }.padding()
         }.background(navy).navigationTitle("Mendja").navigationBarTitleDisplayMode(.inline)
@@ -208,26 +241,72 @@ struct Tracks: View {
     @ViewState private var search = ""
     @ViewState private var audioOnly = false
     var body: some View {
-        List {
+        ScrollView {
+          VStack(spacing:14) {
+            if rows.first?.topic == "frymemarrja" && title != "Favoritet" {
+                NavigationLink { Quiet() } label: { Label("Qetësi · Ushtrime të frymëmarrjes",systemImage:"wind").panel() }
+            }
             if urgent { Safety() }
             Toggle("Vetëm me audio",isOn:$audioOnly)
             let matches = rows.filter{ (!audioOnly || !$0.audio.isEmpty) && (search.isEmpty || $0.title.localizedStandardContains(search)) }
             if matches.isEmpty { Text("Nuk ka materiale këtu.") }
-            ForEach(matches) { t in
-                HStack {
-                    Image(uiImage:lib.images[t.topic] ?? UIImage()).resizable().frame(width:54,height:54).clipShape(RoundedRectangle(cornerRadius:12))
-                    NavigationLink { Detail(item:t) } label: {
-                        VStack(alignment:.leading,spacing:6) {
-                            Text(t.title).font(.headline)
-                            Text(t.audio.isEmpty ? "Tekst" : t.audio.keys.sorted().joined(separator:" · ")).font(.caption).foregroundStyle(.secondary)
-                        }
-                    }
-                    if let voice = t.audio[lib.personal.voice] == nil ? t.audio.keys.sorted().first : lib.personal.voice {
-                        Button("Luaj",systemImage:"play.circle.fill") { player.start(t,voice:voice) }.labelStyle(.iconOnly).font(.title).buttonStyle(.borderless).frame(width:44,height:44)
-                    }
+            LazyVStack(spacing:0) {
+                ForEach(Array(matches.enumerated()),id:\.element.id) { index,t in
+                    TrackRow(t:t)
+                        .background(index.isMultiple(of:2) ? panelColor : Color(red:32/255,green:51/255,blue:74/255))
+                }
+            }.clipShape(RoundedRectangle(cornerRadius:22))
+          }.padding(.horizontal,16).padding(.bottom,24)
+        }.searchable(text:$search,prompt:"Kërko").navigationTitle(title).navigationBarTitleDisplayMode(.inline).scrollContentBackground(.hidden).background(navy)
+    }
+}
+struct TrackRow: View {
+    let t: Track
+    @EnvironmentObject var lib: Library
+    @EnvironmentObject var player: Player
+    var voice: String? { t.audio[lib.personal.voice] == nil ? t.audio.keys.sorted().first : lib.personal.voice }
+    var body: some View {
+        HStack(spacing:10) {
+            NavigationLink { Detail(item:t) } label: {
+                HStack(spacing:12) {
+                    Image(uiImage:UIImage(contentsOfFile:content.appendingPathComponent(t.cover).path) ?? UIImage())
+                        .resizable().aspectRatio(1,contentMode:.fit)
+                        .frame(minWidth:68,idealWidth:94,maxWidth:108)
+                        .overlay(alignment:.bottom) {
+                            LinearGradient(colors:[.clear,navy.opacity(0.92)],startPoint:.top,endPoint:.bottom)
+                                .frame(height:48).overlay(alignment:.bottom) {
+                                    Text(t.num).font(.caption2.bold()).tracking(1).padding(.bottom,8)
+                                }
+                        }.clipShape(RoundedRectangle(cornerRadius:14)).accessibilityHidden(true)
+                    VStack(alignment:.leading,spacing:10) {
+                        Text(t.title).font(.headline).fixedSize(horizontal:false,vertical:true)
+                        Text(voice == nil ? "Tekst · "+t.num : "Audio "+t.num+" · ≈ "+String(format:"%d:%02d",t.seconds/60,t.seconds%60))
+                            .font(.caption.weight(.medium)).foregroundStyle(muted)
+                    }.frame(maxWidth:.infinity,alignment:.leading)
+                }.contentShape(Rectangle())
+            }.buttonStyle(.plain)
+            VStack(spacing:4) {
+                let liked = lib.personal.hearts.contains(t.id)
+                Button {
+                    if liked { lib.personal.hearts.remove(t.id) } else { lib.personal.hearts.insert(t.id) }
+                } label: {
+                    Image(systemName:liked ? "heart.fill":"heart").foregroundStyle(liked ? Color.pink : muted)
+                        .frame(width:44,height:44).contentShape(Rectangle())
+                }.accessibilityLabel((liked ? "Hiq nga të preferuarat ":"Ruaj ")+t.title)
+                if let voice {
+                    let current = player.track?.id == t.id
+                    let playing = current && player.playing
+                    Button {
+                        if playing { player.pause() }
+                        else if current { player.resume() }
+                        else { player.start(t,voice:voice) }
+                    } label: {
+                        Image(systemName:playing ? "pause.fill":"play.fill")
+                            .foregroundStyle(navy).frame(width:44,height:44).background(accent,in:Circle())
+                    }.accessibilityLabel((playing ? "Ndalo ":"Luaj ")+t.title)
                 }
             }
-        }.searchable(text:$search,prompt:"Kërko").navigationTitle(title).scrollContentBackground(.hidden).background(navy)
+        }.padding(10).overlay(alignment:.bottom) { Divider() }
     }
 }
 struct Detail: View {

@@ -4,7 +4,8 @@ import MediaPlayer
 
 let content = Bundle.main.bundleURL.appendingPathComponent("Content")
 struct Track: Codable, Identifiable {
-    let id, title, tag, topic, quote: String
+    let id, title, tag, topic, quote, num, cover: String
+    let seconds: Int
     let parts: [String]
     let audio: [String:[String]]
 }
