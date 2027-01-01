@@ -19,7 +19,7 @@ Eigenständiger Nachbau der albanischen Mendja-Webanwendung. Keine Base44-Abhän
 - Stimmungsauswahl mit lokal gespeicherter Historie; Empfehlungen, Atemtimer, Meditationszeitgeber und Lesestatus.
 - Tagebuch mit Erstellen, Ändern und Löschen.
 - Lokale Konten mit SQLite, PBKDF2-Passworthashes, zufälligen serverseitigen Sitzungen und HttpOnly-Cookies. Demo-Daten liegen ausschließlich im Browser.
-- Albanische Texte mit ElevenLabs und einer im Browser erzeugten Klavierbegleitung. Mit Muzika ein- und ausschaltbar.
+- Albanische Texte mit ElevenLabs und der lokalen Begleitmusik aus `static/qetesi.mp3`. Mit Muzika ein- und ausschaltbar.
 
 ## Grenzen dieser Version
 
@@ -53,7 +53,7 @@ Der Schlüssel bleibt in der aktuellen Terminal-Sitzung, die Eingabe wird nicht 
 
 Mit `unset ELEVENLABS_MODEL` vor dem Serverstart gilt wieder der Standard. Gespeicherte Aufnahmen von v3 bleiben erhalten. 
 
-Der Player lädt ausschließlich lokale MP3s. Die Klavierbegleitung entsteht im Browser. Die geschätzte Dauer wird nach der ersten Wiedergabe pro Stimme durch die gemessene Dauer ersetzt.
+Der Player lädt ausschließlich lokale MP3s. Die Hintergrundmusik läuft als separate Schleife. Beim Öffnen der mobilen App wird sie im normalen Tonmodus mit 24 % eingeblendet. Bei gestarteten Sprachaufnahmen läuft sie mit 14 %. Im Web beginnt sie mit der Wiedergabe. Die geschätzte Dauer wird nach der ersten Wiedergabe pro Stimme durch die gemessene Dauer ersetzt.
 
 Die Live-API wurde ohne echte Zugangsdaten nicht geprüft. Der Player braucht keinen Schlüssel. Der Server bleibt ausschließlich für lokale Nutzung gedacht.
 

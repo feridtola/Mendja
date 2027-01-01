@@ -14,6 +14,9 @@ static = out / 'static'
 static.mkdir(parents=True)
 icon = here / 'build/mobileRes/drawable-nodpi'
 icon.mkdir(parents=True,exist_ok=True)
+raw = icon.parent/'raw'
+raw.mkdir(exist_ok=True)
+shutil.copyfile(root/'static/qetesi.mp3',raw/'qetesi.mp3')
 shutil.copyfile(root/'ios/Assets.xcassets/AppIcon.appiconset/Icon.png',icon/'mendja.png')
 shutil.copyfile(root/'ios/Welcome.jpg',icon/'welcome.jpg')
 shutil.copyfile(root/'ios/GoogleMark.png',icon/'google_mark.png')

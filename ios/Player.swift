@@ -14,7 +14,47 @@ struct Track: Codable, Identifiable {
     @Published var track: Track?
     @Published var playing = false
     @Published var error = false
+    var musicEnabled = true {
+        didSet { if oldValue != musicEnabled { syncMusic() } }
+    }
+    private var foreground = false
+    private var music: AVAudioPlayer?
     private let queue = AVQueuePlayer()
+
+    func setForeground(_ active: Bool) {
+        foreground = active
+        syncMusic()
+    }
+
+    private func syncMusic() {
+        let session = AVAudioSession.sharedInstance()
+        let browsing = track == nil && foreground && !session.isOtherAudioPlaying
+        guard musicEnabled && (playing || browsing) else {
+            music?.pause()
+            return
+        }
+        do {
+            // Ambient follows the silent switch. Explicit playback keeps lock-screen support.
+            if !playing {
+                try session.setCategory(.ambient,mode:.default)
+                try session.setActive(true)
+            }
+            if music == nil {
+                let loop = try AVAudioPlayer(contentsOf:content.appendingPathComponent("qetesi.mp3"))
+                loop.numberOfLoops = -1
+                music = loop
+            }
+            guard let music else { return }
+            if !music.isPlaying {
+                music.volume = 0
+                music.play()
+            }
+            music.setVolume(playing ? 0.14 : 0.24,fadeDuration:playing ? 0.45 : 1.6)
+        } catch {
+            music?.pause()
+            print("[Mendja] Background music unavailable")
+        }
+    }
     private var status: NSKeyValueObservation?
     private var events = [NSObjectProtocol]()
 
@@ -43,9 +83,9 @@ struct Track: Codable, Identifiable {
 
     private var end: NSObjectProtocol?
     func start(_ item: Track, voice: String) {
-        stop()
         error = false
         guard let paths = item.audio[voice], !paths.isEmpty else { error = true; return }
+        clearQueue()
         track = item
         for path in paths {
             let part = AVPlayerItem(url: content.appendingPathComponent(path))
@@ -80,14 +120,17 @@ struct Track: Codable, Identifiable {
         guard track != nil else { return }
         do {
             let session = AVAudioSession.sharedInstance()
+            music?.volume = min(music?.volume ?? 0,0.14)
             try session.setCategory(.playback, mode: .default)
             try session.setActive(true)
             queue.play()
             playing = true
+            syncMusic()
             update()
         } catch { stop(); self.error = true }
     }
     func pause() {
+        music?.pause()
         queue.pause()
         playing = false
         update()
@@ -98,7 +141,7 @@ struct Track: Codable, Identifiable {
             MPMediaItemPropertyTitle: track.title, MPMediaItemPropertyArtist: "Mendja",
             MPNowPlayingInfoPropertyPlaybackRate: playing ? 1.0 : 0.0]
     }
-    func stop() {
+    private func clearQueue() {
         if let end { NotificationCenter.default.removeObserver(end) }
         end = nil
         status = nil
@@ -108,6 +151,14 @@ struct Track: Codable, Identifiable {
         playing = false
         track = nil
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
+    func stop() {
+        if track != nil {
+            clearQueue()
+            music?.pause()
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
+        syncMusic()
     }
 }

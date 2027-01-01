@@ -28,7 +28,7 @@ Object.assign(paths,{
  play:'<path d="M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z" fill="currentColor" stroke="none"/>'
 });
 const nav=[['/','Sot','sun'],['/favoritet','Favoritet','heart'],['/sos','SOS','buoy'],['/kategorite','Kategoritë','compass'],['/profili','Profili','profile']];
-let user=null, state={moods:[],notes:[],read:[]}, demo=false, timer=null, audioActive=false, currentVoice='Grua', music=true, toastTimer;
+let user=null, state={moods:[],notes:[],read:[]}, demo=false, timer=null, audioActive=false, currentVoice='Grua', music=window.MendjaMusic?.enabledMusic() ?? true, toastTimer;
 const find=(arr,id)=>arr.find(x=>x.id===id);
 const dateKey=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 const fmtDate=d=>sqDate(new Date(d+'T12:00:00'))+' '+d.slice(0,4);
@@ -99,8 +99,8 @@ async function playVoice(kind,item,text,b){
    el('speech-duration').textContent=durationLabel(selectedSpeech);
    if(a.paused)statusVoice('Gati · '+durationLabel(selectedSpeech)+'. Shtyp ▶.')};
   a.onplaying=()=>{if(epoch!==audioEpoch)return;accompaniment(true);setPlay(b,'pause','Pauzë');statusVoice('Po luhet · '+(currentVoice==='Grua'?'Lauren':'Roger'))};
-  a.onpause=()=>{if(epoch===audioEpoch)accompaniment(false);if(epoch!==audioEpoch)return;setPlay(b,'play','Luaj');statusVoice('Në pauzë. Shtyp ▶ për të vazhduar.')};
-  a.onwaiting=()=>{if(epoch===audioEpoch)accompaniment(false);if(epoch===audioEpoch)statusVoice('Po ngarkohet audioja…')};
+  a.onpause=()=>{if(epoch===audioEpoch)accompaniment(false,true);if(epoch!==audioEpoch)return;setPlay(b,'play','Luaj');statusVoice('Në pauzë. Shtyp ▶ për të vazhduar.')};
+  a.onwaiting=()=>{if(epoch===audioEpoch)accompaniment(false,true);if(epoch===audioEpoch)statusVoice('Po ngarkohet audioja…')};
   a.onended=()=>{if(epoch===audioEpoch)accompaniment(false);if(epoch!==audioEpoch)return;setPlay(b,'play','Luaj');statusVoice('Audioja përfundoi.')};
   a.onerror=()=>{if(epoch===audioEpoch)accompaniment(false);if(epoch!==audioEpoch)return;statusVoice('Gabim i player-it ('+(a.error?.code||'e panjohur')+'). Provo Hap MP3.',true);setPlay(b,'play','Luaj')};
   a.src=url;a.load();

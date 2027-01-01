@@ -4,50 +4,33 @@ const breaths=[
  {id:'ritmi',title:'Ritëm i barabartë',times:[4,0,4],cycles:12},
  {id:'mbremje',title:'Frymëmarrja në shtrat',times:[3,0,5],cycles:15}
 ];
-let ctx,keys,beat,phrase=0,nextNote=0,session=null;
+let ctx,background,session=null;
 const el=id=>document.getElementById(id);
 function unlock(){
- if(!ctx){
-  ctx=new (window.AudioContext||window.webkitAudioContext)();
-  keys=ctx.createGain();keys.gain.value=0;keys.connect(ctx.destination);
- }
+ if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
  return ctx.resume();
 }
-// Original slow piano miniature. Each partial decays separately after the hammer attack.
-const bars=[[41,53,60,67,69,65],[45,52,60,64,71,67],[38,50,57,65,64,60],[43,53,59,62,69,65],
- [48,55,64,67,72,71],[40,52,59,64,67,62],[46,53,62,65,69,67],[43,50,59,65,64,62]];
-function pianoNote(midi,t,velocity){
- const hz=440*2**((midi-69)/12);
- for(const [multiple,level,decay] of [[1,1,4.6],[1.002,.32,3.8],[2.001,.35,2.1],[3.005,.13,1.3],[4.01,.05,.6]]){
-  const tone=ctx.createOscillator(),amp=ctx.createGain();
-  tone.frequency.value=hz*multiple;
-  amp.gain.setValueAtTime(0,t);
-  amp.gain.linearRampToValueAtTime(velocity*level,t+.014);
-  amp.gain.exponentialRampToValueAtTime(.00001,t+decay);
-  tone.connect(amp);amp.connect(keys);tone.start(t);tone.stop(t+decay+.01);
+// Android owns one native loop across both activities. The browser streams the same file.
+function accompaniment(on,paused=false){
+ if(window.MendjaMusic){
+  window.MendjaMusic.mix(on?'voice':paused?'pause':'browse',music);
+  return;
  }
-}
-function score(){
- nextNote=Math.max(nextNote,ctx.currentTime+.015);
- while(nextNote<ctx.currentTime+.45){
-  const i=phrase%6,bar=bars[Math.floor(phrase/6)%bars.length];
-  pianoNote(bar[i],nextNote,i===0?.34:i===4?.23:.16);
-  nextNote+=[1.11,.57,.55,1.13,.56,.58][i];phrase++;
+ if(!on||!music){background?.pause();return}
+ if(!background){
+  background=new Audio('/static/qetesi.mp3');
+  background.loop=true;
+  const gain=ctx.createGain();
+  gain.gain.value=.14;
+  ctx.createMediaElementSource(background).connect(gain).connect(ctx.destination);
  }
-}
-function accompaniment(on){
- if(!ctx)return;
- clearInterval(beat);
- const enabled=music&&on;
- keys.gain.setTargetAtTime(enabled ? 0.081 : 0,ctx.currentTime,.11);
- if(enabled){score();beat=setInterval(score,200)}
+ background.play().catch(()=>{if(!background.paused)return;toast('Muzika nuk u nis.')});
 }
 function switchMusic(b){
  music=!music;b.setAttribute('aria-pressed',String(music));
- // Changing the preference must never resume a paused voice or timer.
- if(!session?.playing&&(!remoteAudio||remoteAudio.paused))return;
- if(music)unlock().catch(()=>toast('Prek përsëri për muzikën.'));
- accompaniment(music);
+ const playing=session?.playing||(remoteAudio&&!remoteAudio.paused);
+ if(playing&&music)unlock().catch(()=>toast('Prek përsëri për muzikën.'));
+ accompaniment(!!playing,!!session?.elapsed||!!remoteAudio);
 }
 function disposeSession(){
  if(session){
@@ -202,7 +185,7 @@ async function runSession(){
  if(s.playing){
   tick(s);if(s.finished)return;
   stopBall(s);s.playing=false;runLabel('Vazhdo','play');draw(s);
-  clearInterval(beat);
+  accompaniment(false,true);
   await ctx.suspend();return;
  }
  if(s.finished){s.elapsed=0;s.finished=false;s.logged=false}

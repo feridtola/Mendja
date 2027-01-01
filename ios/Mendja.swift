@@ -6,6 +6,7 @@ struct Personal: Codable {
     var hearts = Set<String>()
     var note = ""
     var reminder = false
+    var musicMuted: Bool?
     var reminderMinute: Int?
     var skipReminderDay: Int?
     var voice = "Lauren"
@@ -223,7 +224,12 @@ extension View {
         WindowGroup {
             AppEntry().environmentObject(library).environmentObject(player)
                 .preferredColorScheme(.dark).tint(accent)
+                .onChange(of:library.personal.musicMuted) { _, muted in
+                    player.musicEnabled = muted != true
+                }
                 .task(id:phase) {
+                    player.musicEnabled = library.personal.musicMuted != true
+                    player.setForeground(phase == .active)
                     if phase == .active && library.personal.reminder {
                         await library.notifications(true,automatic:true)
                     }
@@ -588,6 +594,7 @@ struct Detail: View {
                 ForEach(item.audio.keys.sorted(),id:\.self) { voice in
                     Button { lib.personal.voice = voice; player.start(item,voice:voice) } label: { Label(voice,systemImage:"play.fill") }.buttonStyle(.borderedProminent)
                 }
+                if !item.audio.isEmpty { MusicToggle() }
                 if item.audio.isEmpty { Label("Vetëm tekst",systemImage:"book").foregroundStyle(.secondary) }
                 if ["panika","simptomat","sistemi-nervor"].contains(item.topic) { Safety() }
                 Text(item.parts.joined(separator:"\n\n")).lineSpacing(6)

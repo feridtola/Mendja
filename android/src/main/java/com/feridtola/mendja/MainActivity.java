@@ -9,6 +9,10 @@ import android.webkit.*;
 import java.io.*;
 
 public class MainActivity extends Activity {
+    private final Music music = new Music(this);
+    @Override protected void onResume() { super.onResume(); music.enter(); }
+    @Override protected void onPause() { music.leave(); super.onPause(); }
+
     private WebView web;
     private static final String ORIGIN = "https://appassets.androidplatform.net";
 
@@ -33,6 +37,7 @@ public class MainActivity extends Activity {
         settings.setAllowContentAccess(false);
         settings.setDomStorageEnabled(true);
         settings.setJavaScriptEnabled(true);
+        web.addJavascriptInterface(music,"MendjaMusic");
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest r) {
                 Uri u = r.getUrl();

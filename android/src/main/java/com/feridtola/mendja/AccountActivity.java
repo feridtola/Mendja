@@ -19,6 +19,10 @@ import org.json.JSONObject;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 public class AccountActivity extends Activity {
+    private final Music music = new Music(this);
+    @Override protected void onResume() { super.onResume(); music.enter(); }
+    @Override protected void onPause() { music.leave(); super.onPause(); }
+
     private static final String CALLBACK = "com.feridtola.mendja://auth/callback";
     private static final String ALIAS = "mendja.auth";
     private static final ExecutorService worker = Executors.newSingleThreadExecutor();

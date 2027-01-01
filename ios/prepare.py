@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory(dir=here, prefix='.build') as temp:
     stage = Path(temp) / 'Content'
     stage.mkdir()
     (stage / "mobile.json").write_text(json.dumps(settings(root)))
-    for name in ['hero.png', 'tiles.png', 'body-mind.png']:
+    for name in ['qetesi.mp3', 'hero.png', 'tiles.png', 'body-mind.png']:
         shutil.copyfile(source / name, stage / name)
     messages = here / 'motivations.sq.txt'
     quotes = messages.read_text(encoding='utf8').splitlines()

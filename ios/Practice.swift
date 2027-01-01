@@ -88,6 +88,15 @@ struct DailySettings: View {
         }
     }
 }
+struct MusicToggle: View {
+    @EnvironmentObject var lib: Library
+    var body: some View {
+        Toggle("Muzika në sfond",isOn:Binding(
+            get:{ lib.personal.musicMuted != true },
+            set:{ lib.personal.musicMuted = !$0 }))
+    }
+}
+
 struct Profile: View {
     @EnvironmentObject var lib: Library
     @EnvironmentObject var player: Player
@@ -95,6 +104,7 @@ struct Profile: View {
     var body: some View {
         Form {
             AccountSection()
+            MusicToggle()
             NavigationLink("Ditari privat") { Journal() }
             NavigationLink("Të preferuarat") { Tracks(title:"Të preferuarat",rows:lib.all.filter{lib.personal.hearts.contains($0.id)}) }
             DailySettings()
