@@ -75,7 +75,7 @@ Bei den Reden erscheint nach einem Tipp auf Play der Browserplayer. Bei blockier
 
 ## Texte und Ton
 
-Die 130 Einträge aus den PDFs vom 30.12.2026 sind lesbar. Folge 01 jeder Kategorie bekommt einen Playbutton, sobald eine vollständige MP3 zum aktuellen Text vorliegt.
+Die 130 Einträge aus den PDFs vom 30.12.2026 sind lesbar. Im lokalen Web erhält jede Folge einen Playbutton, sobald eine vollständige MP3 zum aktuellen Text vorliegt. Die mobilen Builds übernehmen vorhandene kostenlose Folgen 01 bis 07; Folgen 08 bis 10 bleiben gemäß der Premium-Regel lesbar.
 
 1. `python3 lauren.py --intros --status` prüft die fehlenden ersten Folgen offline.
 2. `python3 lauren.py --intros` fragt bei Bedarf verdeckt nach dem ElevenLabs-Schlüssel. Maximal 30.767 Zeichen, keine weiteren Folgen. Fertige MP3s bleiben im lokalen `audio_cache` und werden bei Wiederholung übersprungen.
