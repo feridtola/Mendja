@@ -24,6 +24,9 @@ check(len({row['topic'] for row in rows}) == 13, 'topics')
 quotes = (folder / 'motivations.sq.txt').read_text(encoding='utf8').splitlines()
 check(len(quotes) == len(set(quotes)) == 300 and all(quotes), 'daily messages')
 allowed = {'qetesi.mp3','mobile.json','motivations.sq.txt','hero.png','tiles.png','body-mind.png','catalog.json','in.wav','out.wav'}
+nature = json.loads((folder/'nature.json').read_text())
+check(len(nature['sounds']) == 7 and len(nature['days']) == 14 and all(len(day)==5 for day in nature['days']), 'nature catalog')
+allowed.update(['nature.json','nature.jpg']+[f'nature{i}.mp3' for i in range(7)])
 allowed.update('nav-' + k + '.png' for k in ('sun','heart','buoy','compass','profile'))
 for topic in {r['topic'] for r in rows}:
     covers = [r['cover'] for r in rows if r['topic'] == topic]

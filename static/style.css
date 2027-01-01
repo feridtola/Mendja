@@ -264,3 +264,28 @@ h1,h2,.brand,.song strong,.evening strong,.login h1{font-family:Poppins,Inter,sy
 #personal .grid{margin-top:10px}
 #personal .card:only-child{grid-column:1/-1}
 #personal .support,#personal>p{margin-bottom:14px}
+
+.topic-grid a[href="/kategorite/tingujt"]::before,.nature-art{background:url('/static/nature.jpg') 100% 50%/300% 300%}
+#inspiration{margin:28px 0;min-width:0}
+#inspiration b,.day-card strong svg{color:#ffdc95;letter-spacing:.13em;font-size:12px}
+.day-strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 0;scrollbar-width:thin}
+.day-card{scroll-snap-align:start;isolation:isolate;position:relative;overflow:hidden;flex:0 0 min(82%,275px);min-height:300px;display:flex;flex-direction:column;justify-content:space-between;align-items:start;padding:18px;border-radius:22px;text-align:left;color:white;background:#122137}
+.day-card .nature-art{position:absolute;inset:0 auto auto 50%;height:100%;aspect-ratio:1;transform:translateX(-50%);z-index:-2}
+.day-card:before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 25%,#10193133 50%,#101931fa);z-index:-1}
+.day-card small{background:white;color:#183150;padding:4px 12px;border-radius:20px;font-weight:700;text-transform:capitalize}
+.day-card strong{display:flex;align-items:center;justify-content:space-between;width:100%;font-size:21px;line-height:1.25;gap:10px}
+.day-card strong svg{flex:none}
+.nature-control{display:grid;place-items:center;align-self:center;border-radius:50%;height:46px;width:46px;background:#96e6da;color:#0f2235}
+.day-card .nature-control{width:58px;height:58px}
+.nature-duration,#nature-player>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nature-duration{margin:16px 0}
+.nature-duration select{background:#1b3047;color:white;padding:10px;border-radius:12px;width:auto}
+.nature-list{border-radius:20px;overflow:hidden}
+.nature-list .nature-row{display:grid;grid-template-columns:30% 1fr 46px;align-items:center;gap:12px;width:100%;color:white;text-align:left;padding:12px;background:#18273c;border:0;border-radius:0;font-size:clamp(16px,3vw,20px)}
+.nature-list .nature-row:nth-child(even){background:#21344b}
+.nature-list .nature-row[hidden]{display:none}
+.nature-row .nature-art{width:100%;aspect-ratio:1;border-radius:14px}
+#nature-player{background:#22455a;border-radius:16px;padding:12px;margin:10px 0;position:sticky;top:78px;z-index:3}
+#nature-player button{background:transparent;color:#96e6da;padding:6px;min-width:40px;min-height:44px}
+#nature-player strong{flex:1}
+#nature-time{font-variant-numeric:tabular-nums}

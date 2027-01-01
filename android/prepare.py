@@ -22,7 +22,7 @@ shutil.copyfile(root/'ios/Welcome.jpg',icon/'welcome.jpg')
 shutil.copyfile(root/'ios/GoogleMark.png',icon/'google_mark.png')
 (out/'mobile.json').write_text(json.dumps(settings(root)))
 for src in (root/'static').iterdir():
-    if src.suffix in ('.html','.js','.css','.png','.svg','.json'):
+    if src.name == 'nature.jpg' or re.fullmatch(r'nature[0-6]\.mp3',src.name) or src.suffix in ('.html','.js','.css','.png','.svg','.json'):
         shutil.copyfile(src,static/src.name)
 page = static/'index.html'
 html = re.sub('<link [^>]*https://fonts[^>]*>', '',page.read_text())

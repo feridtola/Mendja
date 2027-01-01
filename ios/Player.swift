@@ -17,6 +17,39 @@ struct Track: Codable, Identifiable {
     var musicEnabled = true {
         didSet { if oldValue != musicEnabled { syncMusic() } }
     }
+    @Published private(set) var elapsed = 0
+    private var nature: AVAudioPlayer?
+    private var clock: Task<Void,Never>?
+    private var started = 0.0
+    private var accumulated = 0.0
+
+    func playNature(_ index:Int, title:String, lines:[String] = [], minutes:Int = 60) {
+        clearQueue()
+        error = false
+        music?.pause()
+        let file = "nature"+String(index)+".mp3"
+        do {
+            let sound = try AVAudioPlayer(contentsOf:content.appendingPathComponent(file))
+            sound.numberOfLoops = 2*minutes-1
+            nature = sound
+            track = Track(id:"nature-"+title,title:title,tag:"",topic:"nature",quote:"",num:"",cover:"",seconds:minutes*60,parts:lines,audio:[:])
+            resume()
+        } catch { stop(); self.error = true }
+    }
+
+    private func runClock(_ sound: AVAudioPlayer) {
+        clock?.cancel()
+        started = sound.deviceCurrentTime
+        clock = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for:.milliseconds(250))
+                guard !Task.isCancelled, let self, self.nature === sound else { return }
+                self.elapsed = Int(self.accumulated + max(0,sound.deviceCurrentTime-self.started))
+                if !sound.isPlaying || self.elapsed >= (self.track?.seconds ?? 0) { self.stop(); return }
+            }
+        }
+    }
+
     private var foreground = false
     private var music: AVAudioPlayer?
     private let queue = AVQueuePlayer()
@@ -29,7 +62,7 @@ struct Track: Codable, Identifiable {
     private func syncMusic() {
         let session = AVAudioSession.sharedInstance()
         let browsing = track == nil && foreground && !session.isOtherAudioPlaying
-        guard musicEnabled && (playing || browsing) else {
+        guard nature == nil && musicEnabled && (playing || browsing) else {
             music?.pause()
             return
         }
@@ -93,12 +126,12 @@ struct Track: Codable, Identifiable {
         }
         end = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: queue.items().last, queue: .main) { [weak self] _ in
             Task { @MainActor in
-                if self?.queue.items().isEmpty == true { self?.stop() }
+                if self?.nature == nil && self?.queue.items().isEmpty == true { self?.stop() }
             }
         }
         status = queue.observe(\.currentItem, options: [.new]) { [weak self] _, _ in
             Task { @MainActor in
-                guard let self else { return }
+                guard let self, self.nature == nil else { return }
                 if self.queue.currentItem == nil { self.stop() }
                 else { self.watch() }
             }
@@ -117,13 +150,16 @@ struct Track: Codable, Identifiable {
         }
     }
     func resume() {
-        guard track != nil else { return }
+        guard track != nil, !playing else { return }
         do {
             let session = AVAudioSession.sharedInstance()
             music?.volume = min(music?.volume ?? 0,0.14)
             try session.setCategory(.playback, mode: .default)
             try session.setActive(true)
-            queue.play()
+            if let sound = nature {
+                guard sound.play() else { throw URLError(.cannotOpenFile) }
+                runClock(sound)
+            } else { queue.play() }
             playing = true
             syncMusic()
             update()
@@ -131,6 +167,11 @@ struct Track: Codable, Identifiable {
     }
     func pause() {
         music?.pause()
+        if let sound = nature, playing {
+            clock?.cancel()
+            accumulated += max(0,sound.deviceCurrentTime-started)
+            sound.pause()
+        }
         queue.pause()
         playing = false
         update()
@@ -142,6 +183,11 @@ struct Track: Codable, Identifiable {
             MPNowPlayingInfoPropertyPlaybackRate: playing ? 1.0 : 0.0]
     }
     private func clearQueue() {
+        clock?.cancel()
+        nature?.stop()
+        nature = nil
+        elapsed = 0
+        accumulated = 0
         if let end { NotificationCenter.default.removeObserver(end) }
         end = nil
         status = nil

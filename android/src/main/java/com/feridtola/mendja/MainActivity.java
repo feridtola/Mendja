@@ -10,10 +10,11 @@ import java.io.*;
 
 public class MainActivity extends Activity {
     private final Music music = new Music(this);
-    @Override protected void onResume() { super.onResume(); music.enter(); }
+    @Override protected void onResume() { super.onResume(); music.enter(); plus.refresh(); }
     @Override protected void onPause() { music.leave(); super.onPause(); }
 
     private WebView web;
+    private Plus plus;
     private static final String ORIGIN = "https://appassets.androidplatform.net";
 
     static void insets(View view) {
@@ -38,6 +39,8 @@ public class MainActivity extends Activity {
         settings.setDomStorageEnabled(true);
         settings.setJavaScriptEnabled(true);
         web.addJavascriptInterface(music,"MendjaMusic");
+        plus = new Plus(this,web);
+        web.addJavascriptInterface(plus,"MendjaPlus");
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest r) {
                 Uri u = r.getUrl();
@@ -74,5 +77,5 @@ public class MainActivity extends Activity {
     @Override public void onBackPressed() {
         if (web.canGoBack()) web.goBack(); else super.onBackPressed();
     }
-    @Override public void onDestroy() { web.destroy(); super.onDestroy(); }
+    @Override public void onDestroy() { plus.close(); web.destroy(); super.onDestroy(); }
 }

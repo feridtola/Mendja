@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 import LocalAuthentication
 import UserNotifications
 
@@ -220,9 +221,11 @@ extension View {
     init() { UNUserNotificationCenter.current().delegate = MessagePresenter.shared }
     @StateObject private var library = Library()
     @StateObject private var player = Player()
+    @StateObject private var plus = PlusStore()
     var body: some Scene {
         WindowGroup {
-            AppEntry().environmentObject(library).environmentObject(player)
+            AppEntry().environmentObject(library).environmentObject(player).environmentObject(plus)
+                .task { await plus.listen() }
                 .preferredColorScheme(.dark).tint(accent)
                 .onChange(of:library.personal.musicMuted) { _, muted in
                     player.musicEnabled = muted != true
@@ -230,6 +233,7 @@ extension View {
                 .task(id:phase) {
                     player.musicEnabled = library.personal.musicMuted != true
                     player.setForeground(phase == .active)
+                    if phase == .active { await plus.refresh() }
                     if phase == .active && library.personal.reminder {
                         await library.notifications(true,automatic:true)
                     }
@@ -264,7 +268,16 @@ struct Root: View {
         .safeAreaInset(edge:.top,spacing:0) {
             if let t = player.track {
                 HStack {
-                    Text(t.title).font(.subheadline).lineLimit(2)
+                    VStack(alignment:.leading) {
+                        Text(t.title).font(.subheadline).lineLimit(2)
+                        if t.topic == "nature" {
+                            let left = max(0,t.seconds-player.elapsed)
+                            Text(String(format:"%d:%02d",left/60,left%60)).font(.caption.monospacedDigit()).foregroundStyle(accent)
+                            if !t.parts.isEmpty {
+                                Text(t.parts[min(t.parts.count-1,player.elapsed/15)]).fixedSize(horizontal:false,vertical:true)
+                            }
+                        }
+                    }
                     Spacer()
                     Button(player.playing ? "Ndalo" : "Vazhdo",systemImage:player.playing ? "pause.fill":"play.fill") {
                         if player.playing { player.pause() } else { player.resume() }
@@ -476,6 +489,7 @@ struct Today: View {
                     }
                 }.panel()
                 if let mood { FeelingPanel(mood:mood).id(mood) }
+                DailyShelf()
                 Button { tab = 3 } label: { Label("Kategoritë",systemImage:"safari").panel() }
                 Safety()
             }.padding()
@@ -493,6 +507,12 @@ struct CollectionView: View {
     var body: some View {
         ScrollView {
             LazyVGrid(columns:[GridItem(.adaptive(minimum:105),spacing:10)],spacing:12) {
+                NavigationLink { NatureSounds() } label: {
+                    VStack {
+                        NatureTile(index:5).clipShape(RoundedRectangle(cornerRadius:18))
+                        Text("Tingujt e natyrës").font(.subheadline.bold()).foregroundStyle(.white).frame(minHeight:46)
+                    }
+                }
                 ForEach(lib.topics) { t in
                     NavigationLink { Tracks(title:t.tag.capitalized,rows:lib.all.filter{$0.topic == t.topic}) } label: {
                         VStack {
@@ -610,3 +630,196 @@ struct Detail: View {
 }
 
 typealias ViewState<Value> = SwiftUI.State<Value>
+
+@MainActor final class PlusStore: ObservableObject {
+    static let ids = ["com.feridtola.mendja.monthly","com.feridtola.mendja.yearly"]
+    @Published private(set) var active = false
+    @Published var products: [Product] = []
+    @Published var status = ""
+    @Published var busy = false
+
+    func refresh() async {
+        for await result in StoreKit.Transaction.currentEntitlements {
+            if case .verified(let t) = result, Self.ids.contains(t.productID),
+               t.revocationDate == nil, !t.isUpgraded {
+                active = true
+                return
+            }
+        }
+        if !Task.isCancelled { active = false }
+    }
+    func listen() async {
+        for await result in StoreKit.Transaction.updates {
+            if case .verified(let t) = result, Self.ids.contains(t.productID) {
+                await refresh()
+                await t.finish()
+            }
+        }
+    }
+    func load() async {
+        busy = true
+        defer { busy = false }
+        let list = (try? await Product.products(for:Self.ids)) ?? []
+        products = Self.ids.compactMap { id in list.first { $0.id == id && $0.type == .autoRenewable } }
+        status = products.isEmpty ? "Abonimet nuk janë të disponueshme tani." : ""
+    }
+    func order(_ product:Product?) async {
+        guard !busy else { return }
+        busy = true
+        defer { busy = false }
+        status = ""
+        do {
+            if let product {
+                switch try await product.purchase() {
+                case .success(.verified(let t)) where t.productID == product.id:
+                    await refresh()
+                    await t.finish()
+                case .pending: status = "Blerja është në pritje."
+                case .userCancelled: return
+                default: status = "Blerja nuk u verifikua."
+                }
+            } else {
+                try await AppStore.sync()
+                await refresh()
+                if !active { status = "Nuk u gjet abonim aktiv." }
+            }
+        } catch { status = "Provo përsëri më vonë." }
+    }
+}
+
+struct PlusOffer: View {
+    @EnvironmentObject var plus: PlusStore
+    @Environment(\.dismiss) var dismiss
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing:18) {
+                    Image(systemName:"sparkles").font(.largeTitle).foregroundStyle(accent)
+                    Text("Frymëzim ditor").font(.title.bold())
+                    Text("Një minutë çdo ditë me mendime të shkurtra dhe tinguj natyre. Zgjidh një abonim për të hapur të gjitha kartat.")
+                    ForEach(plus.products,id:\.id) { product in
+                        Button { Task { await plus.order(product) } } label: {
+                            HStack {
+                                Text(product.id == PlusStore.ids.first ? "Çdo muaj" : "Çdo vit")
+                                Spacer()
+                                Text(product.displayPrice).bold()
+                            }.padding(8)
+                        }.buttonStyle(.borderedProminent).disabled(plus.busy)
+                    }
+                    if plus.busy { ProgressView() }
+                    if !plus.status.isEmpty { Text(plus.status).foregroundStyle(.secondary) }
+                    Button("Rikthe blerjet") { Task { await plus.order(nil) } }.disabled(plus.busy)
+                    Text("Abonimi rinovohet automatikisht derisa ta anulosh te abonimet e Apple.").font(.footnote)
+                    DisclosureGroup("Privatësia") { Text("Apple përpunon pagesën. Mendja verifikon abonimin në pajisje. Ditari dhe të preferuarat mbeten në pajisje.").font(.footnote) }
+                    Link("Kushtet e përdorimit",destination:URL(string:"https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
+                }.multilineTextAlignment(.center).padding(24)
+            }.background(navy).navigationTitle("Mendja Plus").navigationBarTitleDisplayMode(.inline)
+            .toolbar { Button("Mbyll") { dismiss() } }
+        }.task { await plus.load() }.onChange(of:plus.active) { _, active in if active { dismiss() } }
+    }
+}
+
+private struct NatureData: Decodable {
+    let sounds:[String]
+    let days:[[String]]
+    static let shared: NatureData = {
+        guard let data = try? Data(contentsOf:content.appendingPathComponent("nature.json")),
+              let catalog = try? JSONDecoder().decode(Self.self,from:data) else { return Self(sounds:[],days:[]) }
+        return catalog
+    }()
+}
+private struct NatureTile: View {
+    let index:Int
+    static let art = UIImage(contentsOfFile:content.appendingPathComponent("nature.jpg").path)?.cgImage
+    static let tiles:[UIImage] = (0..<9).map { i in
+        let box = CGRect(x:(i%3)*418+2,y:(i/3)*418+2,width:414,height:414)
+        guard let crop = art?.cropping(to:box) else { return UIImage() }
+        return UIImage(cgImage:crop)
+    }
+    var body: some View {
+        Image(uiImage:Self.tiles[index]).resizable().aspectRatio(1,contentMode:.fit)
+    }
+}
+struct DailyShelf: View {
+    @EnvironmentObject var player:Player
+    @EnvironmentObject var plus:PlusStore
+    @ViewState private var offer = false
+    var body: some View {
+        VStack(alignment:.leading) {
+            HStack {
+                Text("Frymëzim ditor").font(.title2.bold())
+                Spacer()
+                Text("PLUS").font(.caption.bold()).foregroundStyle(.yellow)
+            }
+            TimelineView(.everyMinute) { tick in
+                ScrollView(.horizontal,showsIndicators:false) {
+                    LazyHStack(spacing:12) {
+                        ForEach(0..<7,id:\.self) { offset in
+                            card(Calendar.current.date(byAdding:.day,value:offset,to:tick.date) ?? tick.date)
+                        }
+                    }.scrollTargetLayout()
+                }.scrollTargetBehavior(.viewAligned)
+            }
+        }.sheet(isPresented:$offer) { PlusOffer() }
+    }
+    @ViewBuilder private func card(_ date:Date) -> some View {
+        let days = NatureData.shared.days
+        let local = date.timeIntervalSince1970 + Double(TimeZone.current.secondsFromGMT(for:date))
+        let i = Int(floor(local/86400)) % max(1,days.count)
+        if days.indices.contains(i) {
+            let item = days[i]
+            Button {
+                if plus.active { player.playNature(i%7,title:item[0],lines:Array(item.dropFirst()),minutes:1) }
+                else { offer = true }
+            } label: {
+                VStack(alignment:.leading) {
+                    Text(date.formatted(.dateTime.weekday(.wide).locale(Locale(identifier:"sq"))).capitalized)
+                        .font(.caption.bold()).padding(8).background(.white,in:Capsule()).foregroundStyle(navy)
+                    Spacer()
+                    Image(systemName:"play.fill").padding(16).background(accent,in:Circle()).foregroundStyle(navy).frame(maxWidth:.infinity)
+                    Spacer()
+                    HStack {
+                        Text(item[0]).font(.title3.bold()).multilineTextAlignment(.leading).fixedSize(horizontal:false,vertical:true)
+                        Spacer()
+                        if !plus.active { Image(systemName:"lock.fill").foregroundStyle(.yellow) }
+                    }
+                }.padding().frame(width:258).frame(minHeight:290)
+                .background(LinearGradient(colors:[.clear,navy.opacity(0.15),navy],startPoint:.top,endPoint:.bottom))
+                .background { GeometryReader { g in
+                    NatureTile(index:(i+7)%9).frame(width:max(g.size.width,g.size.height),height:max(g.size.width,g.size.height)).position(x:g.size.width/2,y:g.size.height/2)
+                } }.clipShape(RoundedRectangle(cornerRadius:22))
+            }.buttonStyle(.plain).accessibilityHint(plus.active ? "Luaj" : "Shiko abonimet")
+        }
+    }
+}
+struct NatureSounds: View {
+    @EnvironmentObject var player:Player
+    @ViewState private var minutes = 60
+    var body: some View {
+        ScrollView {
+            Picker("Kohëzgjatja",selection:$minutes) {
+                ForEach([15,30,60],id:\.self) { n in Text("\(n) min").tag(n) }
+            }.pickerStyle(.segmented).padding(.bottom)
+            VStack(spacing:0) {
+                ForEach(Array(NatureData.shared.sounds.enumerated()),id:\.offset) { i,name in
+                    let current = player.track?.id == "nature-"+name
+                    let playing = current && player.playing
+                    Button {
+                        if !current { player.playNature(i,title:name,minutes:minutes) }
+                        else if playing { player.pause() } else { player.resume() }
+                    } label: {
+                        HStack(spacing:12) {
+                            NatureTile(index:i).frame(width:84,height:84).clipShape(RoundedRectangle(cornerRadius:14))
+                            VStack(alignment:.leading,spacing:8) {
+                                Text(name).bold().multilineTextAlignment(.leading)
+                                Text("\(current ? (player.track?.seconds ?? 0)/60 : minutes) min").font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Image(systemName:playing ? "pause.fill":"play.fill").frame(width:44,height:44).background(accent,in:Circle()).foregroundStyle(navy)
+                        }.padding(10).background(.white.opacity(i%2==0 ? 0.05:0.09))
+                    }.buttonStyle(.plain).accessibilityLabel((playing ? "Pauzë " : "Luaj ")+name)
+                }
+            }.clipShape(RoundedRectangle(cornerRadius:20))
+        }.padding(.horizontal).background(navy).navigationTitle("Tingujt e natyrës").navigationBarTitleDisplayMode(.inline)
+    }
+}

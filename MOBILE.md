@@ -41,5 +41,32 @@ Python 3 und der lokale audio_cache werden beim Build verwendet. Alternativ MEND
 
 * Lokal bleiben Tagebuch, Favoriten, Stimmung, Texte, Grafiken und Einstellungen. Sie gehören zum Gerät. Ein Kontowechsel trennt diese lokalen Daten nicht. Vor Weitergabe des Gerätes lokale Daten löschen. Abmelden entfernt den lokalen Anmeldenachweis. iOS verwendet die Keychain, Android verschlüsselt mit dem Keystore.
 * In Supabase sind nur Auth einschließlich technischer Protokolle, ein privater MP3-Bucket und eine optionale Zugriffsfrist pro Benutzer vorgesehen. Keine Profilkopie. Der Gastmodus nutzt keine Supabase-Anmeldung.
-* Beide Builds übernehmen ausschließlich vorhandene vollständige Aufnahmen auf den Plätzen 01 bis 07. 08 bis 10 bleiben lesbar. Die Migration erlaubt Premiumdateien nur bei gültiger serverseitiger Berechtigung. Es gibt noch keine Kaufprüfung, keinen automatischen Upload und keinen Premium-Download. Erst nach StoreKit- oder Play-Prüfung serverseitig eine Frist setzen. Keine Berechtigung aus frei editierbaren Benutzermetadaten übernehmen.
+* Beide Builds übernehmen ausschließlich vorhandene vollständige Aufnahmen auf den Plätzen 01 bis 07. 08 bis 10 bleiben lesbar. Die Migration erlaubt Premiumdateien nur bei gültiger serverseitiger Berechtigung. Für diese MP3-Dateien gibt es noch keine serverseitige Kaufprüfung, keinen automatischen Upload und keinen Premium-Download. Erst nach StoreKit- oder Play-Prüfung serverseitig eine Frist setzen. Keine Berechtigung aus frei editierbaren Benutzermetadaten übernehmen.
 * Auf beiden Geräten im Flugmodus Gaststart und lokale Wiedergabe prüfen. Danach Registrierung mit Bestätigungslink, E-Mail-Anmeldung mit falschem und richtigem Passwort, OAuth-Abbruch, Rückkehr, Neustart, Abmeldung und Löschen eines Testkontos prüfen. Im Dashboard darf das Tagebuch nie erscheinen. Ohne Freigabe und nach Ablauf muss der Zugriff auf eine bekannte private Testdatei scheitern.
+
+## Mendja Plus
+
+„Sot“ zeigt heute und die nächsten sechs Tage. Die 14 albanischen Impulse
+wiederholen sich nach zwei Wochen. Vier Texte erscheinen im Abstand von
+15 Sekunden mit Naturklang. Die sieben Klänge unter „Tingujt e natyrës“
+bleiben kostenlos. Die App wiederholt lokale 30-Sekunden-Dateien für die
+gewählte Dauer. Die Webversion zeigt nur die Vorschau der Plus-Karten.
+
+| Laufzeit | App Store Connect | Google Play Console |
+| --- | --- | --- |
+| Monat | com.feridtola.mendja.monthly | mendja_monthly |
+| Jahr | com.feridtola.mendja.yearly | mendja_yearly |
+
+Beide Apple-Produkte in derselben Abogruppe auf gleicher Leistungsstufe
+als automatisch verlängerbare Abos anlegen. Bei Google Play je Produkt
+einen automatisch verlängerbaren Basisplan mit P1M bzw. P1Y aktivieren.
+Preise, Länder und Beschreibung in den Stores pflegen. Vor Freigabe
+Datenschutzlink und Vertragsangaben vervollständigen und Testkäufe mit
+Sandbox bzw. Lizenztestern prüfen. Abbruch, ausstehende Zahlung,
+Wiederherstellung, Verlängerung, Ablauf und Widerruf testen.
+
+Diese erste Version prüft den Zugang lokal über StoreKit bzw. Google Play
+und enthält die Texte im App-Paket. Die Inhalte sind im öffentlichen
+Quellcode lesbar. Keine automatische Übertragung auf die andere Plattform.
+Vor Verkauf die Play-Käufe serverseitig validieren und bei plattformübergreifendem
+Zugriff beide Stores mit der Supabase-Berechtigung verknüpfen.

@@ -62,7 +62,7 @@ const topicEmblems={
  ndjenjat:6,mendimet:7,ditari:8,pohime:9,udhezuara:10,simptomat:12,'sistemi-nervor':13
 };
 function topicGrid(){
- return '<div class="topic-grid">'+categories.map(({id,title,med})=>
+ return '<div class="topic-grid"><a href="/kategorite/tingujt" data-title="Tingujt e natyrës"><span>Tingujt e natyrës</span></a>'+categories.map(({id,title,med})=>
   `<a href="/kategorite/${id}" data-title="${esc(title)}${id==='simptomat'?' symptomat':''}" style="--column:${topicEmblems[id]%4};--row:${Math.floor(topicEmblems[id]/4)}"><span>${esc(title)}</span>${med?'':'<small>Së shpejti</small>'}</a>`
  ).join('')+'</div>';
 }

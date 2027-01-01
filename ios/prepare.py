@@ -26,6 +26,11 @@ with tempfile.TemporaryDirectory(dir=here, prefix='.build') as temp:
     (stage / "mobile.json").write_text(json.dumps(settings(root)))
     for name in ['qetesi.mp3', 'hero.png', 'tiles.png', 'body-mind.png']:
         shutil.copyfile(source / name, stage / name)
+    nature = json.loads((source/'nature.js').read_text().split('const natureData = ',1)[1].split('};',1)[0]+'}')
+    (stage/'nature.json').write_text(json.dumps(nature))
+    shutil.copyfile(source/'nature.jpg',stage/'nature.jpg')
+    for i in range(len(nature['sounds'])):
+        shutil.copyfile(source/f'nature{i}.mp3',stage/f'nature{i}.mp3')
     messages = here / 'motivations.sq.txt'
     quotes = messages.read_text(encoding='utf8').splitlines()
     if len(quotes) != 300 or len(set(quotes)) != 300 or not all(q.strip() for q in quotes):

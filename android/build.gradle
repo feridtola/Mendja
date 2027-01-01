@@ -18,3 +18,4 @@ tasks.register('prepareMobile', Exec) {
     commandLine 'python3', 'android/prepare.py'
 }
 preBuild.dependsOn prepareMobile
+dependencies { implementation 'com.android.billingclient:billing:8.0.0' }
