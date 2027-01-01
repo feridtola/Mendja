@@ -1,4 +1,4 @@
-"""Generate complete Lauren tracks in rounds. Run locally with python3 lauren.py."""
+"""Generate complete Shqiponja tracks in rounds. Run locally with python3 lauren.py."""
 import argparse
 import getpass
 import json
@@ -40,7 +40,7 @@ def render(jobs, budget):
         print(f"{row['id']} · {cost} Zeichen", flush=True)
         prepare_audio("meditimi", row["id"], "Grua")
         budget -= cost
-    print("Alle ausgewählten Lauren-Titel liegen als vollständige MP3s vor.")
+    print("Alle ausgewählten Shqiponja-Titel liegen als vollständige MP3s vor.")
     return True
 
 

@@ -157,9 +157,9 @@ async function recording(s){
  return result;
 }
 function mp3Url(kind,item){
- return '/audio/'+kind+'/'+encodeURIComponent(item)+'/'+(currentVoice==='Grua'?'lauren':'roger')+'.mp3';
+ return '/audio/'+kind+'/'+encodeURIComponent(item)+'/lauren.mp3';
 }
-const missingMp3='MP3 mungon për këtë zë. Provo zërin tjetër ose lexo tekstin.';
+const missingMp3='Audioja mungon. Mund ta lexosh tekstin.';
 async function loadPart(s,item,optional=false){
  const audio=await fetch(mp3Url('meditimi',item),{signal:s.controller.signal});
  if(optional&&audio.status===404)return null;
@@ -206,7 +206,7 @@ async function runSession(){
     src.onended=()=>{if(s.source===src)finish(s)};
     src.start();s.source=src;
    }
-   el('guide-status').textContent=currentVoice==='Grua'?'Lauren':'Roger';
+   el('guide-status').textContent='Shqiponja';
   }
   s.started=ctx.currentTime-s.elapsed;
   s.playing=true;runLabel('Pauzë','pause');accompaniment(true);tick(s);animateBall(s);

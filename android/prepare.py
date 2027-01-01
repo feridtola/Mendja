@@ -31,7 +31,7 @@ shutil.copyfile(here/'device.js',static/'device.js')
 for row in lib.SERIES:
     if not free(row):
         continue
-    for voice, label in [('Grua','lauren'),('Burrë','roger')]:
+    for voice, label in [('Grua','lauren')]:
         ids = lib.recording_ids(row,voice)
         files = [lib.local_recording('meditimi',key,voice) for key in ids]
         if not files or not all(files):

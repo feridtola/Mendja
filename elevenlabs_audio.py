@@ -56,10 +56,11 @@ def provider_error(error, key):
 
 def config(voice):
     key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
-    voice_id = os.environ.get("ELEVENLABS_VOICE_FEMALE" if voice == "Grua" else "ELEVENLABS_VOICE_MALE", "DODLEQrClDo8wCz460ld" if voice == "Grua" else "CwhRBWXzGAHq8TQ4Fs17").strip()
+    if voice != "Grua":
+        raise TTSError(400,"Zëri nuk u gjet.")
+    voice_id = os.environ.get("ELEVENLABS_VOICE_FEMALE","").strip() or "DODLEQrClDo8wCz460ld"
     model = os.environ.get("ELEVENLABS_MODEL", "").strip() or "eleven_v4"
 
-    if not voice_id: voice_id="DODLEQrClDo8wCz460ld" if voice=="Grua" else "CwhRBWXzGAHq8TQ4Fs17"
     if not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", voice_id) or not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", model):
         raise TTSError(503, "Konfigurimi i ElevenLabs është i pavlefshëm.")
     return key,voice_id,model
@@ -74,7 +75,7 @@ def cached_audio(filename):
     return path if path.is_file() and 0<path.stat().st_size<=MAX_AUDIO else None
 
 def script_text(kind, item, voice):
-    if not isinstance(kind,str) or not isinstance(item,str) or voice not in ("Grua", "Burrë"):
+    if not isinstance(kind,str) or not isinstance(item,str) or voice != "Grua":
         raise TTSError(400,"Audioja nuk u gjet.")
     if kind == "meditimi" and item in PHYSIOLOGY_CATALOG:
         text = PHYSIOLOGY_CATALOG[item]["body"]
@@ -162,11 +163,11 @@ def prepare_audio(kind, item, voice):
         return file
 
 def recording_ids(row, voice):
-    # Lauren is rendered in a single request. Keep Roger's existing files.
-    return [row["id"]] if voice == "Grua" else SEGMENTS[row["id"]]
+    if voice != "Grua": raise TTSError(400,"Zëri nuk u gjet.")
+    return [row["id"]]
 
 
-def prepare_meditations(check_only=False, voices=("Grua","Burrë"), topics=(), intros=False, limit=None):
+def prepare_meditations(check_only=False, voices=("Grua",), topics=(), intros=False, limit=None):
     rows = [r for r in SERIES if (not topics or r["topic"] in topics)
             and (not intros or r["num"] == "01")]
     rows.sort(key=lambda row: int(row["num"]))

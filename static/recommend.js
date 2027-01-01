@@ -89,7 +89,7 @@ async function updatePicks(){
  const d=new Date();
  let ids=new Set(),failed=false;
  try{
-  const result=await api('/api/available/'+(voice==='Grua'?'lauren':'roger'));
+  const result=await api('/api/available/lauren');
   ids=new Set(result.ids);
  }catch{failed=true}
  if(revision!==homeRevision||!lake.isConnected||voice!==currentVoice)return;

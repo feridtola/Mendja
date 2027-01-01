@@ -39,7 +39,7 @@ Der Server bindet bewusst ausschließlich an localhost. Die Datenbank ist nicht 
 
 ## ElevenLabs (optional)
 
-Die API wird serverseitig angesprochen. Nur die fest hinterlegten öffentlichen Texte werden übertragen, niemals Tagebucheinträge, Stimmung oder Benutzerdaten. Stimmen: **Lauren (Grua)** und **Roger (Burrë)**. Die Voice IDs sind voreingestellt.
+Die API wird serverseitig angesprochen. Nur die fest hinterlegten öffentlichen Texte werden übertragen, niemals Tagebucheinträge, Stimmung oder Benutzerdaten. **Shqiponja** verwendet die bisherige Lauren Voice ID und die bestehenden Cache-Schlüssel.
 
 Auf macOS im Terminal im Projektordner:
 
@@ -49,7 +49,7 @@ export ELEVENLABS_API_KEY
 python3 server.py --audio-status --intros
 ```
 
-Der Schlüssel bleibt in der aktuellen Terminal-Sitzung, die Eingabe wird nicht angezeigt. Verwende einen neuen API-Key mit minimalen Berechtigungen (Text to Speech für die voreingestellten IDs) und einem Kreditlimit. Optional kannst du die beiden IDs vor dem Serverstart über `ELEVENLABS_VOICE_FEMALE` und `ELEVENLABS_VOICE_MALE` setzen. Das Modell ist für beide Stimmen und alle gesprochenen Inhalte standardmäßig `eleven_v4` und mit `ELEVENLABS_MODEL` konfigurierbar.
+Der Schlüssel bleibt in der aktuellen Terminal-Sitzung, die Eingabe wird nicht angezeigt. Verwende einen neuen API-Key mit minimalen Berechtigungen (Text to Speech für die voreingestellten IDs) und einem Kreditlimit. Optional kannst du die ID vor dem Serverstart über `ELEVENLABS_VOICE_FEMALE` setzen. Das Modell ist für alle gesprochenen Inhalte standardmäßig `eleven_v4` und mit `ELEVENLABS_MODEL` konfigurierbar.
 
 Mit `unset ELEVENLABS_MODEL` vor dem Serverstart gilt wieder der Standard. Gespeicherte Aufnahmen von v3 bleiben erhalten. 
 
@@ -77,11 +77,11 @@ Bei den Reden erscheint nach einem Tipp auf Play der Browserplayer. Bei blockier
 
 Die albanischen Texte sind eigenständig verfasst. Anregungen für die Übungen geben [WHO, Doing What Matters in Times of Stress](https://www.who.int/publications/i/item/9789240003927) und die NHS Beiträge zu [Sorgen](https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/tackling-your-worries/), [Trauer](https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/grief-bereavement-loss/), [Ärger](https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/anger/) und [Beziehungen](https://www.nhs.uk/every-mind-matters/lifes-challenges/maintaining-healthy-relationships-and-mental-wellbeing/).
 
-Für Lauren und Roger gilt bei Meditationen und Reden das Tempo 0,75. Bei Eleven v4, v4 Turbo und v3 erhält jede Meditation zusätzlich die Anweisung, sanft, entspannt und in etwas tieferer Lage zu sprechen. Die tatsächliche Tonlage kann variieren. 
+Für Shqiponja gilt bei Meditationen und Reden das Tempo 0,75. Bei Eleven v4, v4 Turbo und v3 erhält jede Meditation zusätzlich die Anweisung, sanft, entspannt und in etwas tieferer Lage zu sprechen. Die tatsächliche Tonlage kann variieren.
 
 Inhaltliche Anregungen für die eigenen albanischen Texte waren die Visualisierung bei [Jay Shetty](https://news.jayshetty.me/products/meditation-101), der Einstieg in kleinen Schritten bei [Mel Robbins](https://www.melrobbins.com/episode/episode-377/) und der lösungsorientierte Blick von [Les Brown](https://www.lesbrown.com/).
 
-## Lauren als durchgehende MP3
+## Shqiponja als durchgehende MP3
 
 Für die 20 neuen Texte aus „Simptomat“ und „Sistemi nervor“ prüft `python3 lauren.py --topic simptomat --topic sistemi-nervor --status` den Bedarf. Ohne `--status` werden nur die fehlenden Lauren-Aufnahmen dieser Auswahl mit ElevenLabs erstellt und lokal gespeichert. Das verbraucht Credits.
 
@@ -89,7 +89,7 @@ Für die 20 neuen Texte aus „Simptomat“ und „Sistemi nervor“ prüft `pyt
 
 ## Die 13 Audioserien lokal speichern
 
-`python3 server.py --audio-status` zählt vorhandene und fehlende Aufnahmen für beide Stimmen ohne Internetzugriff.
+`python3 server.py --audio-status` zählt vorhandene und fehlende Aufnahmen für Shqiponja ohne Internetzugriff.
 
 Vor dem Erzeugen die Auswahl ohne Kosten prüfen. Anschließend den gewünschten Auftrag mit gesetztem Schlüssel starten.
 
@@ -99,7 +99,7 @@ python3 server.py --sync-audio --intros
 python3 server.py --port 8001
 ```
 
-`--intros` wählt die 13 ersten Beiträge. Alternativ z.B. `--topic ankthi --topic panika --voice lauren`. Ohne Filter sind beide Stimmen und alle 130 Titel ausgewählt. Nur explizite Aufträge mit `--sync-audio` oder dem bisherigen Hintergrundmodus `--prepare-audio` verwenden ElevenLabs. Bei mehr als 22.000 fehlenden Zeichen wird der gesamte Auftrag abgelehnt. `--max-characters` ändert die Grenze pro Auftrag. Sie ist kein Kontolimit. Bei Abbruch denselben Befehl wiederholen. Keine zwei Aufträge gleichzeitig starten.
+`--intros` wählt die 13 ersten Beiträge. Alternativ z.B. `--topic ankthi --topic panika --voice lauren`. Ohne Filter sind alle 130 Titel ausgewählt. Nur explizite Aufträge mit `--sync-audio` oder dem bisherigen Hintergrundmodus `--prepare-audio` verwenden ElevenLabs. Bei mehr als 22.000 fehlenden Zeichen wird der gesamte Auftrag abgelehnt. `--max-characters` ändert die Grenze pro Auftrag. Sie ist kein Kontolimit. Bei Abbruch denselben Befehl wiederholen. Keine zwei Aufträge gleichzeitig starten.
 
 Der Ordner `audio_cache/refs` ordnet Text und Stimme den fertigen Dateien zu. Bitte die gesamte Ablage sichern. Änderungen an Titel oder Reihenfolge benötigen keine Sprachgenerierung. Fehlende oder geänderte Abschnitte werden beim nächsten expliziten Abgleich erzeugt.
 
@@ -107,6 +107,6 @@ Der lokale Server spielt vorhandene Dateien auch ohne API-Schlüssel oder Intern
 
 ### Katalog
 
-Die Startseite und die Themenübersicht verwenden die 13 Reihen aus `static/series.json`. Jeder Eintrag enthält die nummerierten Texte, die geschätzte Gesamtdauer in Sekunden. Für Lauren lädt der Browser die vollständige MP3. Wenn diese noch fehlt oder Roger gewählt ist, spielt er die bisherigen Abschnitte ohne zusätzliche Stille ab. Pro Titel und Stimme können mehrere API-Aufrufe anfallen. Die vollständige Vorbereitung beider Stimmen kann erhebliche Credits verbrauchen. Beim normalen Start und beim Abspielen entstehen keine API-Kosten.
+Die Startseite und die Themenübersicht verwenden die 13 Reihen aus `static/series.json`. Jeder Eintrag enthält die nummerierten Texte, die geschätzte Gesamtdauer in Sekunden. Für Shqiponja lädt der Browser die vollständige MP3 oder vorhandene Abschnitte. Beim normalen Start und beim Abspielen entstehen keine API-Kosten.
 
 Unter Qetësi → Arkivi bleiben bisherige Beiträge verfügbar. Der Status und die Vorabgenerierung beziehen sich nur auf die neuen Reihen. Die alten MP3s bleiben erhalten.

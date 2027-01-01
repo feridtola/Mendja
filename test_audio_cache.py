@@ -35,10 +35,12 @@ class Recordings(unittest.TestCase):
     def test_resume_and_check(self, output):
         audio.prepare_meditations(check_only=True)
         self.request.assert_not_called()
-        audio.prepare_audio("meditimi", "panika-audio-01.0", "Burrë")
+        with self.assertRaises(audio.TTSError):
+            audio.prepare_audio("meditimi", "panika-audio-01.0", "Burrë")
+        self.request.assert_not_called()
         audio.prepare_meditations()
         count = len({audio.audio_request("meditimi", part, voice)[0]
-                     for row in audio.SERIES for voice in ("Grua","Burrë")
+                     for row in audio.SERIES for voice in ("Grua",)
                      for part in audio.recording_ids(row,voice)})
         self.assertEqual(self.request.call_count, count)
         self.assertEqual(len(list(audio.cache_directory().glob("*.mp3"))), count)

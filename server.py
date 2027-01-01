@@ -122,11 +122,11 @@ class Handler(BaseHTTPRequestHandler):
             except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
                 self.close_connection = True
     def local_mp3(self, p, head=False):
-        match = re.fullmatch(r"/audio/(meditimi|fjalime)/([a-z0-9._-]+)/(lauren|roger)\.mp3", p)
+        match = re.fullmatch(r"/audio/(meditimi|fjalime)/([a-z0-9._-]+)/(lauren)\.mp3", p)
         if match:
             kind, item, name = match.groups()
             try:
-                path = local_recording(kind, item, "Grua" if name == "lauren" else "Burrë")
+                path = local_recording(kind, item, "Grua")
                 if path:
                     return self.audio_response(path.name, head)
             except TTSError:
@@ -144,8 +144,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         p=urlparse(self.path).path
         if p.startswith("/audio/"):return self.local_mp3(p)
-        if p in ("/api/available/lauren","/api/available/roger"):
-            voice="Grua" if p.endswith("/lauren") else "Burrë"
+        if p == "/api/available/lauren":
+            voice="Grua"
             return self.reply(200,{"ids":available_tracks(voice)})
         if p=="/api/session":
             u=self.user();return self.reply(200,self.user_data(u) if u else {"user":None,"state":EMPTY})
@@ -216,14 +216,14 @@ if __name__=="__main__":
     parser.add_argument("--port",type=int,default=8000)
     mode=parser.add_mutually_exclusive_group()
     mode.add_argument("--audio-status",action="store_true",help="Lokale MP3s ohne API-Aufruf prüfen")
-    mode.add_argument("--prepare-audio",action="store_true",help="Fehlende Meditationen mit beiden Stimmen erzeugen (kostet ElevenLabs-Credits)")
+    mode.add_argument("--prepare-audio",action="store_true",help="Fehlende Meditationen mit Shqiponja erzeugen (kostet ElevenLabs-Credits)")
     mode.add_argument("--sync-audio",action="store_true",help="Fehlende oder geänderte MP3s erstellen, dann beenden (verbraucht Credits)")
-    parser.add_argument("--voice",choices=["lauren","roger","both"],default="both")
+    parser.add_argument("--voice",choices=["lauren","shqiponja"],default="shqiponja")
     parser.add_argument("--topic",action="append",choices=sorted({r["topic"] for r in SERIES}),default=[])
     parser.add_argument("--intros",action="store_true",help="Nur die erste Folge jeder ausgewählten Reihe")
     parser.add_argument("--max-characters",type=int,default=22000,help="Zeichenlimit vor dem ersten Aufruf, kein Credit-Limit")
     args=parser.parse_args()
-    voices={"lauren":("Grua",),"roger":("Burrë",),"both":("Grua","Burrë")}[args.voice]
+    voices=("Grua",)
     options=dict(voices=voices,topics=args.topic,intros=args.intros,limit=args.max_characters)
     if args.sync_audio:
         raise SystemExit(0 if prepare_meditations(**options) else 1)

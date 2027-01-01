@@ -10,7 +10,7 @@ struct Personal: Codable {
     var musicMuted: Bool?
     var reminderMinute: Int?
     var skipReminderDay: Int?
-    var voice = "Lauren"
+    var voice: String { "Shqiponja" }
 }
 
 @MainActor final class Library: ObservableObject {
@@ -612,7 +612,7 @@ struct Detail: View {
             VStack(alignment:.leading,spacing:20) {
                 Text(item.title).font(.title.bold())
                 ForEach(item.audio.keys.sorted(),id:\.self) { voice in
-                    Button { lib.personal.voice = voice; player.start(item,voice:voice) } label: { Label(voice,systemImage:"play.fill") }.buttonStyle(.borderedProminent)
+                    Button { player.start(item,voice:voice) } label: { Label(voice,systemImage:"play.fill") }.buttonStyle(.borderedProminent)
                 }
                 if !item.audio.isEmpty { MusicToggle() }
                 if item.audio.isEmpty { Label("Vetëm tekst",systemImage:"book").foregroundStyle(.secondary) }

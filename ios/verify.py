@@ -36,8 +36,8 @@ for row in rows:
     check(row['quote'] and row['title'] and all(row['parts']), row['id'])
     check(int(row['num']) <= 7 or not row['audio'], 'premium bundled')
     for voice, files in row['audio'].items():
-        check(voice in ('Lauren','Roger') and files, voice)
-        check(len(files) == (1 if voice == 'Lauren' else len(row['parts'])), row['id'])
+        check(voice == 'Shqiponja' and files, voice)
+        check(len(files) == 1, row['id'])
         allowed.update(files)
 check(allowed == {file.name for file in folder.iterdir()}, 'missing or unexpected content')
 for file in app.rglob('*'):
