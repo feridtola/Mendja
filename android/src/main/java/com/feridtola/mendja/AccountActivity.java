@@ -24,7 +24,8 @@ public class AccountActivity extends Activity {
     private static final ExecutorService worker = Executors.newSingleThreadExecutor();
     private JSONObject config, session;
     private LinearLayout box;
-    private String sentTo, verifier;
+    private String address = "", verifier, notice = "";
+    private boolean registering;
     private boolean busy;
 
     @Override public void onCreate(Bundle state) {
@@ -34,7 +35,7 @@ public class AccountActivity extends Activity {
         MainActivity.insets(scroll);
         box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(44,56,44,44);
+        box.setPadding(dp(22),dp(22),dp(22),dp(32));
         scroll.setBackgroundColor(0xff0d1626);
         scroll.addView(box);
         setContentView(scroll);
@@ -46,40 +47,71 @@ public class AccountActivity extends Activity {
                 if (config.getString("url").equals(saved.getString("url"))) session = saved;
             }
         } catch (Exception e) { clear(); }
+        boolean profile = getIntent().getBooleanExtra("profile",false);
+        if (session != null && !profile) { home(); return; }
         if (state != null) {
+            notice = state.getString("notice","");
             verifier = state.getString("pkce");
-            sentTo = state.getString("sentTo");
+            address = state.getString("email",""); registering = state.getBoolean("register");
         }
         render();
         callback(getIntent());
     }
     @Override protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
+        out.putString("notice",notice);
         out.putString("pkce",verifier);
-        out.putString("sentTo",sentTo);
+        out.putString("email",address); out.putBoolean("register",registering);
     }
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         callback(intent);
     }
+    private void restart() {
+        startActivity(new Intent(this, AccountActivity.class)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+        finish();
+    }
+    private void home() {
+        startActivity(new Intent(this, MainActivity.class)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+        finish();
+    }
+    private int dp(int size) { return Math.round(size * getResources().getDisplayMetrics().density); }
     private void label(String s,int size) {
         TextView t = new TextView(this);
         t.setTextSize(size); t.setText(s); t.setTextColor(0xffedf5ff);
-        t.setPadding(0,16,0,24);
+        t.setPadding(0,dp(8),0,dp(12)); t.setGravity(Gravity.CENTER);
         box.addView(t);
     }
-    private void button(String text,Runnable click) {
+    private Button button(String text,Runnable click) {
         Button b = new Button(this);
         b.setText(text); b.setAllCaps(false);
-        b.setOnClickListener(v -> click.run()); box.addView(b);
+        b.setOnClickListener(v -> click.run());
+        b.setTextColor(0xffedf5ff);
+        b.setTextSize(16);
+        b.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        color(b,0xff1b3047);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1,dp(52));
+        lp.bottomMargin = dp(12);
+        box.addView(b,lp);
+        return b;
+    }
+    private void color(Button b,int background) {
+        android.graphics.drawable.GradientDrawable surface = new android.graphics.drawable.GradientDrawable();
+        surface.setCornerRadius(dp(26)); surface.setColor(background);
+        b.setBackground(new android.graphics.drawable.RippleDrawable(
+            android.content.res.ColorStateList.valueOf(0x30777777),surface,null));
+        b.setTextColor(background==0xff1b3047 ? 0xffedf5ff : 0xff0d1626);
     }
     private void render() {
         box.removeAllViews();
-        label("Llogaria",28);
+
         if (busy) { box.addView(new ProgressBar(this)); return; }
         if (session != null) {
+            label("Llogaria",28);
             label(session.optString("email","Llogari aktive"),18);
-            button("Dil nga llogaria",() -> { clear(); render(); });
+            button("Dil nga llogaria",() -> { clear(); restart(); });
             button("Fshi llogarinë",() -> new AlertDialog.Builder(this)
                 .setMessage("Të fshihet llogaria? Të dhënat lokale mbeten në pajisje.")
                 .setNegativeButton("Anulo",null)
@@ -87,48 +119,83 @@ public class AccountActivity extends Activity {
             button("Kthehu",this::finish);
             return;
         }
-        label("Vizitor · Ditari dhe të preferuarat mbeten në pajisje. Hyrja me Supabase është me zgjedhje.",16);
+        color(button("Vazhdo si vizitor",this::home),0xff66e8a6);
+        ImageView icon = new ImageView(this);
+        icon.setImageResource(R.drawable.mendja);
+        icon.setClipToOutline(true);
+        icon.setOutlineProvider(new ViewOutlineProvider() {
+            @Override public void getOutline(View view,android.graphics.Outline outline) {
+                outline.setRoundRect(0,0,view.getWidth(),view.getHeight(),dp(20));
+            }
+        });
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(76),dp(76));
+        params.gravity = Gravity.CENTER_HORIZONTAL; params.topMargin = dp(12);
+        box.addView(icon,params);
+        label("Mirë se erdhe në Mendja",24);
         if (config != null && config.has("url")) {
-            button("Vazhdo me Apple",() -> oauth("apple"));
-            button("Vazhdo me Google",() -> oauth("google"));
-            EditText field = new EditText(this);
-            field.setSingleLine();
-            field.setHint(sentTo == null ? "Email" : "Kodi për " + sentTo);
-            field.setInputType(sentTo == null ? InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS : InputType.TYPE_CLASS_NUMBER);
-            box.addView(field);
-            button(sentTo == null ? "Dërgo kodin" : "Verifiko kodin",() -> {
-                String value = field.getText().toString().trim();
-                if (value.isEmpty()) return;
-                verifier = null;
-                run(() -> {
-                    if (sentTo == null) {
-                        post("/auth/v1/otp",new JSONObject().put("email",value),null);
-                        sentTo = value;
-                    } else {
-                        save(post("/auth/v1/verify",new JSONObject().put("email",sentTo)
-                            .put("token",value).put("type","email"),null));
-                    }
-                });
+            color(button("Vazhdo me Google",() -> oauth("google")),0xffffffff);
+            if (!notice.isEmpty()) label(notice,15);
+            EditText mail = new EditText(this);
+            mail.setSingleLine(); mail.setHint("Email"); mail.setText(address);
+            mail.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+            box.addView(mail);
+            EditText pass = new EditText(this);
+            pass.setSingleLine(); pass.setHint("Fjalëkalimi");
+            pass.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+            pass.setSaveEnabled(false);
+            box.addView(pass);
+            if (registering) label("Përdor të paktën 8 karaktere.",14);
+            color(button(registering ? "Krijo llogarinë" : "Hyr me email",() -> {
+                address = mail.getText().toString().trim();
+                String password = pass.getText().toString();
+                if (!android.util.Patterns.EMAIL_ADDRESS.matcher(address).matches()) {
+                    mail.setError("Kontrollo emailin."); return;
+                }
+                if (password.isEmpty() || (registering && password.length()<8)) {
+                    pass.setError("Kontrollo fjalëkalimin."); return;
+                }
+                notice = "";
+                run(() -> email(password));
+            }),0xff94dfd6);
+            button(registering ? "Ke llogari? Hyr" : "Nuk ke llogari? Regjistrohu",() -> {
+                address = mail.getText().toString().trim();
+                registering = !registering; notice = ""; render();
             });
-            if (sentTo != null) button("Ndrysho emailin",() -> { sentTo = null; render(); });
         } else label("Hyrja online nuk është konfiguruar ende.",16);
-        button("Vazhdo si vizitor",this::finish);
+        label("Ditari dhe të preferuarat mbeten në këtë pajisje.",15);
+    }
+    private void email(String password) throws Exception {
+        JSONObject fields = new JSONObject().put("email",address).put("password",password);
+        String path = "/auth/v1/token?grant_type=password";
+        if (registering) {
+            path = "/auth/v1/signup?redirect_to="+Uri.encode(CALLBACK);
+            fields.put("code_challenge",challenge()).put("code_challenge_method","s256");
+        }
+        JSONObject data = post(path,fields,null);
+        if (registering && !data.has("refresh_token")) {
+            registering = false;
+            notice = "Kontrollo emailin dhe hap lidhjen për të konfirmuar llogarinë. Pastaj hyr me fjalëkalimin tënd.";
+        } else save(data);
     }
     private void error() {
-        Toast.makeText(this,"Veprimi dështoi. Kontrollo lidhjen ose kodin dhe provo përsëri.",Toast.LENGTH_LONG).show();
+        Toast.makeText(this,"Veprimi dështoi. Kontrollo lidhjen dhe provo përsëri.",Toast.LENGTH_LONG).show();
     }
     private interface Request { void execute() throws Exception; }
     private void run(Request job) {
         if (busy) return;
         busy = true;
         render();
+        boolean signingIn = session == null;
         worker.execute(() -> {
             boolean ok = false;
             try { job.execute(); ok = true; } catch (Exception ignored) {}
             final boolean success = ok;
             runOnUiThread(() -> {
                 if (isDestroyed()) return;
-                busy = false; render(); if (!success) error();
+                busy = false;
+                if (success && signingIn && session != null) { home(); return; }
+                if (success && !signingIn && session == null) { restart(); return; }
+                render(); if (!success && notice.isEmpty()) error();
             });
         });
     }
@@ -149,7 +216,19 @@ public class AccountActivity extends Activity {
             c.setRequestProperty("apikey",config.getString("key"));
             if (token != null) c.setRequestProperty("Authorization","Bearer "+token);
             try (OutputStream out = c.getOutputStream()) { out.write(body.toString().getBytes(UTF_8)); }
-            if (c.getResponseCode()/100 != 2) throw new IOException();
+            if (c.getResponseCode()/100 != 2) {
+                InputStream stream = c.getErrorStream();
+                if (stream != null) {
+                    switch (new JSONObject(read(stream)).optString("error_code")) {
+                        case "email_not_confirmed": notice = "Konfirmo emailin para se të hysh."; break;
+                        case "invalid_credentials": notice = "Emaili ose fjalëkalimi nuk është i saktë."; break;
+                        case "over_email_send_rate_limit":
+                        case "over_request_rate_limit": notice = "Prit pak para se të provosh përsëri."; break;
+                        case "weak_password": notice = "Zgjidh një fjalëkalim më të fortë."; break;
+                    }
+                }
+                throw new IOException();
+            }
             String data = read(c.getInputStream());
             return data.isEmpty() ? new JSONObject() : new JSONObject(data);
         } finally { c.disconnect(); }
@@ -157,12 +236,16 @@ public class AccountActivity extends Activity {
     private static String b64(byte[] data) {
         return Base64.encodeToString(data,Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING);
     }
+    private String challenge() throws Exception {
+        byte[] random = new byte[32];
+        new SecureRandom().nextBytes(random);
+        verifier = b64(random);
+        return b64(MessageDigest.getInstance("SHA-256").digest(verifier.getBytes(UTF_8)));
+    }
     private void oauth(String provider) {
         try {
-            byte[] random = new byte[32];
-            new SecureRandom().nextBytes(random);
-            verifier = b64(random);
-            String challenge = b64(MessageDigest.getInstance("SHA-256").digest(verifier.getBytes(UTF_8)));
+            notice = "";
+            String challenge = challenge();
             Uri url = Uri.parse(config.getString("url")+"/auth/v1/authorize").buildUpon()
                 .appendQueryParameter("provider",provider).appendQueryParameter("redirect_to",CALLBACK)
                 .appendQueryParameter("code_challenge",challenge).appendQueryParameter("code_challenge_method","s256").build();
@@ -171,10 +254,15 @@ public class AccountActivity extends Activity {
     }
     private void callback(Intent intent) {
         Uri u = intent.getData();
-        if (busy || session != null || verifier == null || u == null || !u.toString().startsWith(CALLBACK+"?")) return;
+        if (busy || session != null || u == null || !CALLBACK.equals(u.buildUpon().clearQuery().fragment(null).build().toString())) return;
+        if (verifier == null) {
+            notice = "Kontrollo konfirmimin e emailit dhe hyr me fjalëkalimin tënd.";
+            render(); return;
+        }
         String code = u.getQueryParameter("code"), v = verifier;
         verifier = null;
-        if (code == null) { error(); return; }
+        if (code == null) { notice = "Hyrja nuk u përfundua. Provo përsëri."; render(); return; }
+        notice = "";
         run(() -> save(post("/auth/v1/token?grant_type=pkce",
             new JSONObject().put("auth_code",code).put("code_verifier",v),null)));
     }
@@ -199,7 +287,7 @@ public class AccountActivity extends Activity {
     }
     private void clear() {
         getPreferences(0).edit().remove("session").apply();
-        session = null; sentTo = null; verifier = null;
+        session = null; address = ""; notice = ""; verifier = null;
     }
     private void save(JSONObject result) throws Exception {
         JSONObject user = result.getJSONObject("user");
@@ -207,7 +295,7 @@ public class AccountActivity extends Activity {
             .put("id",user.getString("id")).put("email",user.optString("email","Llogari aktive"))
             .put("refresh",result.getString("refresh_token"));
         if (!getPreferences(0).edit().putString("session",crypt(data.toString(),true)).commit()) throw new IOException();
-        session = data; sentTo = null;
+        session = data; verifier = null;
     }
     private void deleteAccount() throws Exception {
         JSONObject refreshed = post("/auth/v1/token?grant_type=refresh_token",

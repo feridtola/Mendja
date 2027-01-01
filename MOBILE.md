@@ -1,13 +1,13 @@
 # Mendja auf iOS und Android
 
-Beide Apps öffnen als Gast, ohne Supabase-Anfrage oder anonymen Cloudnutzer. Im Profil lässt sich ein Konto anlegen oder öffnen. Die Webversion am Python-Server bleibt getrennt.
+Ohne gespeicherte Sitzung zeigen beide Apps beim Kaltstart die Anmeldeseite. „Vazhdo si vizitor“ öffnet Sot offline ohne Cloudkonto. Über Profili lässt sich die Anmeldung erneut öffnen. Bestehende Sitzungen überspringen die Auswahl. Abmelden führt zur Anmeldung zurück. Die Webversion am Python-Server bleibt getrennt.
 
 ## Einrichtung
 
 1. Im Projektstamm mobile.example.json nach mobile.local.json kopieren. Die URL ohne abschließenden Schrägstrich und den Publishable Key aus dem Supabase-Dialog Connect einsetzen. Die Datei bleibt außerhalb von Git. Ohne Datei oder mit leerem Schlüssel bleibt die Anmeldung deaktiviert. Keine privaten Schlüssel in Apps einbauen.
 2. Unter Authentication → URL Configuration exakt `com.feridtola.mendja://auth/callback` für die mobile Rückkehr erlauben. Die Clients verwenden PKCE und tauschen den Code direkt mit Supabase aus.
-3. Unter Authentication → Providers E-Mail und Registrierungen erlauben. Sowohl im Template „Magic Link“ als auch „Confirm signup“ den Einmalcode `{{ .Token }}` einfügen. Für externe Nutzer eigenen SMTP-Versand konfigurieren und Zustellung testen.
-4. Apple und Google als OAuth-Anbieter einrichten. Bei beiden Anbietern die im Supabase-Dashboard angezeigte Callback-URL `https://PROJECT.supabase.co/auth/v1/callback` registrieren. Apple benötigt eine Services ID mit zugehöriger App ID, Google eine Webclient-ID. Die Anbieter-Secrets gehören nur in Supabase. Apple-Secret rechtzeitig vor Ablauf erneuern.
+3. Unter Authentication → Providers E-Mail und Registrierungen erlauben. Die Registrierung nutzt E-Mail und Passwort mit der Standardvorlage „Confirm signup“ und Bestätigungslink. Bei Bestätigung auf einem anderen Gerät anschließend manuell mit dem Passwort anmelden. Für externe Nutzer eigenen SMTP-Versand konfigurieren und Zustellung testen.
+4. Google als OAuth-Anbieter einrichten. Apple bleibt in der Oberfläche ausgeblendet und kann später ergänzt werden. Bei beiden Anbietern die im Supabase-Dashboard angezeigte Callback-URL `https://PROJECT.supabase.co/auth/v1/callback` registrieren. Apple benötigt eine Services ID mit zugehöriger App ID, Google eine Webclient-ID. Die Anbieter-Secrets gehören nur in Supabase. Apple-Secret rechtzeitig vor Ablauf erneuern.
 5. Die SQL-Migration in einem neuen Projekt einmal per SQL Editor oder CLI anwenden. Für die Kontolöschung zusätzlich die Edge Function aus dem Repository mit der Supabase CLI bereitstellen. Bei CLI-Nutzung im Projektstamm ausführen.
 
 ```sh
@@ -42,4 +42,4 @@ Python 3 und der lokale audio_cache werden beim Build verwendet. Alternativ MEND
 * Lokal bleiben Tagebuch, Favoriten, Stimmung, Texte, Grafiken und Einstellungen. Sie gehören zum Gerät. Ein Kontowechsel trennt diese lokalen Daten nicht. Vor Weitergabe des Gerätes lokale Daten löschen. Abmelden entfernt den lokalen Anmeldenachweis. iOS verwendet die Keychain, Android verschlüsselt mit dem Keystore.
 * In Supabase sind nur Auth einschließlich technischer Protokolle, ein privater MP3-Bucket und eine optionale Zugriffsfrist pro Benutzer vorgesehen. Keine Profilkopie. Der Gastmodus nutzt keine Supabase-Anmeldung.
 * Beide Builds übernehmen ausschließlich vorhandene vollständige Aufnahmen auf den Plätzen 01 bis 07. 08 bis 10 bleiben lesbar. Die Migration erlaubt Premiumdateien nur bei gültiger serverseitiger Berechtigung. Es gibt noch keine Kaufprüfung, keinen automatischen Upload und keinen Premium-Download. Erst nach StoreKit- oder Play-Prüfung serverseitig eine Frist setzen. Keine Berechtigung aus frei editierbaren Benutzermetadaten übernehmen.
-* Auf beiden Geräten im Flugmodus Gaststart und lokale Wiedergabe prüfen. Danach E-Mail-Code mit neuem und bestehendem Testkonto, falschen Code, OAuth-Abbruch, Rückkehr, Neustart, Abmeldung und Löschen eines Testkontos prüfen. Im Dashboard darf das Tagebuch nie erscheinen. Ohne Freigabe und nach Ablauf muss der Zugriff auf eine bekannte private Testdatei scheitern.
+* Auf beiden Geräten im Flugmodus Gaststart und lokale Wiedergabe prüfen. Danach Registrierung mit Bestätigungslink, E-Mail-Anmeldung mit falschem und richtigem Passwort, OAuth-Abbruch, Rückkehr, Neustart, Abmeldung und Löschen eines Testkontos prüfen. Im Dashboard darf das Tagebuch nie erscheinen. Ohne Freigabe und nach Ablauf muss der Zugriff auf eine bekannte private Testdatei scheitern.

@@ -156,7 +156,9 @@ private struct LoginSession: Codable {
     @Published private(set) var session: LoginSession?
     @Published var busy = false
     @Published var message = ""
-    @Published var sentTo = ""
+    @Published var visiting = false
+    private var signupVerifier: String?
+    private static let callback = "com.feridtola.mendja://auth/callback"
     private var browser: ASWebAuthenticationSession?
     private let store: [String:Any]
 
@@ -182,7 +184,13 @@ private struct LoginSession: Codable {
         }
         guard status == errSecSuccess else { throw URLError(.cannotWriteToFile) }
         session = value
-        sentTo = ""
+        visiting = false; signupVerifier = nil
+    }
+
+    func visit() {
+        signupVerifier = nil
+        message = ""
+        visiting = true
     }
 
     func logout() {
@@ -191,7 +199,7 @@ private struct LoginSession: Codable {
             message = "Nuk u fshi sesioni lokal."; return
         }
         session = nil
-        sentTo = ""
+        visiting = false; signupVerifier = nil
         message = ""
     }
 
@@ -205,6 +213,14 @@ private struct LoginSession: Codable {
         request.httpBody = try JSONEncoder().encode(body)
         let (data,response) = try await URLSession.shared.data(for:request)
         guard let http = response as? HTTPURLResponse,(200..<300).contains(http.statusCode) else {
+            let code = (try? JSONSerialization.jsonObject(with:data) as? [String:Any])?["error_code"] as? String
+            switch code {
+            case "email_not_confirmed": message = "Konfirmo emailin para se të hysh."
+            case "invalid_credentials": message = "Emaili ose fjalëkalimi nuk është i saktë."
+            case "over_email_send_rate_limit", "over_request_rate_limit": message = "Prit pak para se të provosh përsëri."
+            case "weak_password": message = "Zgjidh një fjalëkalim më të fortë."
+            default: break
+            }
             throw URLError(.badServerResponse)
         }
         return data
@@ -217,18 +233,49 @@ private struct LoginSession: Codable {
         Task {
             defer { busy = false }
             do { try await action() }
-            catch { message = "Veprimi dështoi. Kontrollo lidhjen ose kodin dhe provo përsëri." }
+            catch { if message.isEmpty { message = "Veprimi dështoi. Kontrollo lidhjen dhe provo përsëri." } }
         }
     }
 
-    func email(_ address: String, code: String) async throws {
-        if sentTo.isEmpty {
-            _ = try await post("/auth/v1/otp",["email":address])
-            sentTo = address
-        } else {
-            let data = try await post("/auth/v1/verify",["email":sentTo,"token":code,"type":"email"])
-            try persist(JSONDecoder().decode(LoginSession.self,from:data))
+    private func challenge(_ verifier: String) -> String {
+        Data(SHA256.hash(data:Data(verifier.utf8))).base64EncodedString()
+            .replacingOccurrences(of:"+",with:"-").replacingOccurrences(of:"/",with:"_").replacingOccurrences(of:"=",with:"")
+    }
+
+    func email(_ address: String, password: String, register: Bool) async throws {
+        var fields = ["email":address,"password":password]
+        var path = "/auth/v1/token?grant_type=password"
+        if register {
+            path = "/auth/v1/signup?redirect_to=" + Self.callback
+            let verifier = UUID().uuidString + UUID().uuidString
+            signupVerifier = verifier
+            fields["code_challenge"] = challenge(verifier)
+            fields["code_challenge_method"] = "s256"
         }
+        let data = try await post(path,fields)
+        if register, let json = try JSONSerialization.jsonObject(with:data) as? [String:Any],
+           json["refresh_token"] == nil {
+            message = "Kontrollo emailin dhe hap lidhjen për të konfirmuar llogarinë. Pastaj hyr me fjalëkalimin tënd."
+            return
+        }
+        try persist(JSONDecoder().decode(LoginSession.self,from:data))
+    }
+
+    func confirmEmail(_ url: URL) {
+        guard session == nil, !busy, url.scheme == "com.feridtola.mendja",
+              url.host == "auth", url.path == "/callback" else { return }
+        guard let verifier = signupVerifier,
+              let code = URLComponents(url:url,resolvingAgainstBaseURL:false)?.queryItems?.first(where:{$0.name == "code"})?.value else {
+            message = "Kontrollo konfirmimin e emailit dhe hyr me fjalëkalimin tënd."
+            return
+        }
+        signupVerifier = nil
+        run { try await self.exchange(code,verifier) }
+    }
+
+    private func exchange(_ code: String,_ verifier: String) async throws {
+        let data = try await post("/auth/v1/token?grant_type=pkce",["auth_code":code,"code_verifier":verifier])
+        try persist(JSONDecoder().decode(LoginSession.self,from:data))
     }
 
     func deleteAccount() async throws {
@@ -250,12 +297,12 @@ private struct LoginSession: Codable {
     func oauth(_ provider: String) {
         guard !busy,let base = config["url"] else { return }
         let verifier = UUID().uuidString + UUID().uuidString
-        let challenge = Data(SHA256.hash(data:Data(verifier.utf8))).base64EncodedString()
-            .replacingOccurrences(of:"+",with:"-").replacingOccurrences(of:"/",with:"_").replacingOccurrences(of:"=",with:"")
+        let challenge = challenge(verifier)
         let scheme = "com.feridtola.mendja"
         var parts = URLComponents(string:base + "/auth/v1/authorize")!
         parts.queryItems = ["provider":provider,"redirect_to":scheme + "://auth/callback",
             "code_challenge":challenge,"code_challenge_method":"s256"].map { URLQueryItem(name:$0.key,value:$0.value) }
+        signupVerifier = nil
         message = ""
         busy = true
         browser = ASWebAuthenticationSession(url:parts.url!,callbackURLScheme:scheme) { [weak self] url,_ in
@@ -263,15 +310,12 @@ private struct LoginSession: Codable {
                 guard let self else { return }
                 self.browser = nil
                 self.busy = false
-                guard let url else { return }
+                guard let url else { self.message = "Hyrja me Google nuk u përfundua."; return }
                 guard url.scheme == scheme,url.host == "auth",url.path == "/callback",
                       let code = URLComponents(url:url,resolvingAgainstBaseURL:false)?.queryItems?.first(where:{$0.name == "code"})?.value else {
                     self.message = "Hyrja nuk u përfundua."; return
                 }
-                self.run {
-                    let data = try await self.post("/auth/v1/token?grant_type=pkce",["auth_code":code,"code_verifier":verifier])
-                    try self.persist(JSONDecoder().decode(LoginSession.self,from:data))
-                }
+                self.run { try await self.exchange(code,verifier) }
             }
         }
         browser?.presentationContextProvider = self
@@ -279,12 +323,91 @@ private struct LoginSession: Codable {
     }
 }
 
+struct AppEntry: View {
+    @ObservedObject private var account = Account.shared
+    @EnvironmentObject private var player: Player
+    var body: some View {
+        Group {
+            if account.session != nil || account.visiting {
+                Root().id(account.session?.user.id)
+            } else {
+                Welcome()
+            }
+        }
+        .onOpenURL { account.confirmEmail($0) }
+        .onChange(of:account.session?.user.id) { _,_ in player.stop() }
+    }
+}
+
+private struct Welcome: View {
+    @ObservedObject private var account = Account.shared
+    @EnvironmentObject private var lib: Library
+    @ViewState private var register = false
+    @ViewState private var address = ""
+    @ViewState private var password = ""
+    private var email: String { address.trimmingCharacters(in:.whitespacesAndNewlines) }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing:18) {
+                Button {
+                    account.visit()
+                } label: {
+                    Label("Vazhdo si vizitor",systemImage:"person")
+                        .frame(maxWidth:.infinity,minHeight:52)
+                        .background(Color(red:0.40,green:0.91,blue:0.65),in:Capsule())
+                        .foregroundStyle(navy).font(.headline)
+                }
+                VStack(alignment:.leading,spacing:4) {
+                    Text("Mirë se erdhe në").font(.headline)
+                    Text("Mendja").font(.largeTitle.bold())
+                }.foregroundStyle(.white).padding(20)
+                    .frame(maxWidth:.infinity,minHeight:145,alignment:.leading)
+                    .background {
+                        Image(uiImage:lib.images["hero"] ?? UIImage()).resizable().scaledToFill()
+                            .overlay(LinearGradient(colors:[navy.opacity(0.85),.clear],startPoint:.leading,endPoint:.trailing))
+                    }.clipShape(RoundedRectangle(cornerRadius:24))
+                if account.enabled {
+                    Button { account.oauth("google") } label: {
+                        Text("Vazhdo me Google").font(.headline).frame(maxWidth:.infinity,minHeight:50)
+                            .foregroundStyle(navy).background(.white,in:Capsule())
+                    }
+                    Picker("Llogaria",selection:$register) {
+                        Text("Hyr").tag(false)
+                        Text("Regjistrohu").tag(true)
+                    }.pickerStyle(.segmented)
+                        .onChange(of:register) { _,_ in password = "" }
+                    VStack(spacing:0) {
+                        TextField("Email",text:$address).keyboardType(.emailAddress).textContentType(.emailAddress)
+                            .textInputAutocapitalization(.never).autocorrectionDisabled().padding()
+                        Divider()
+                        SecureField("Fjalëkalimi",text:$password)
+                            .textContentType(register ? .newPassword : .password).padding()
+                    }.background(panelColor,in:RoundedRectangle(cornerRadius:16))
+                    if register { Text("Përdor të paktën 8 karaktere.").font(.footnote).foregroundStyle(muted) }
+                    Button {
+                        let signup = register, input = password, mail = email
+                        account.run {
+                            try await account.email(mail,password:input,register:signup)
+                            password = ""
+                            register = false
+                        }
+                    } label: {
+                        Text(register ? "Krijo llogarinë" : "Hyr me email").font(.headline)
+                            .frame(maxWidth:.infinity,minHeight:50).foregroundStyle(navy).background(accent,in:Capsule())
+                    }.disabled(!email.contains("@") || password.isEmpty || (register && password.count < 8))
+                    if account.busy { ProgressView() }
+                    if !account.message.isEmpty { Text(account.message).foregroundStyle(accent) }
+                } else { Text("Hyrja online nuk është konfiguruar ende.") }
+                Text("Ditari dhe të preferuarat mbeten në këtë pajisje.").font(.footnote).foregroundStyle(muted)
+            }.disabled(account.busy).frame(maxWidth:480).padding(22).frame(maxWidth:.infinity)
+        }.scrollDismissesKeyboard(.interactively).background(navy)
+    }
+}
+
 private struct AccountSection: View {
     @ObservedObject private var account = Account.shared
-    @ViewState private var address = ""
-    @ViewState private var code = ""
     @ViewState private var confirmDelete = false
-    @ViewState private var expanded = false
     var body: some View {
         Section("Llogaria") {
             if let session = account.session {
@@ -297,29 +420,10 @@ private struct AccountSection: View {
                     }
             } else {
                 Label("Vizitor",systemImage:"person")
-                DisclosureGroup("Hyr ose regjistrohu",isExpanded:$expanded) {
-                    if account.enabled {
-                        Button("Vazhdo me Apple") { account.oauth("apple") }
-                        Button("Vazhdo me Google") { account.oauth("google") }
-                        if account.sentTo.isEmpty {
-                            TextField("Email",text:$address).keyboardType(.emailAddress).textContentType(.emailAddress)
-                                .textInputAutocapitalization(.never).autocorrectionDisabled()
-                            Button("Dërgo kodin") { account.run { try await account.email(address.trimmingCharacters(in:.whitespacesAndNewlines),code:"") } }
-                                .disabled(!address.contains("@"))
-                        } else {
-                            Text("Shkruaj kodin dërguar në " + account.sentTo)
-                            TextField("Kodi",text:$code).keyboardType(.numberPad).textContentType(.oneTimeCode)
-                            Button("Verifiko kodin") { account.run { try await account.email("",code:code) } }.disabled(code.isEmpty)
-                            Button("Ndrysho emailin") { code = ""; account.sentTo = "" }
-                        }
-                    } else { Text("Hyrja online nuk është konfiguruar ende.") }
-                    Button("Vazhdo si vizitor") { expanded = false; account.sentTo = ""; code = ""; address = ""; account.message = "" }
-                }
+                Button("Hyr ose regjistrohu") { account.visiting = false }
             }
             if account.busy { ProgressView() }
             if !account.message.isEmpty { Text(account.message).font(.footnote) }
-        }.disabled(account.busy).onChange(of:account.session?.user.id) { _,_ in
-            expanded = false; code = ""; address = ""
-        }
+        }.disabled(account.busy)
     }
 }

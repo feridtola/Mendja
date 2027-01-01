@@ -37,7 +37,7 @@ public class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest r) {
                 Uri u = r.getUrl();
                 if (r.isForMainFrame() && "mendja-local://account".equals(u.toString()))
-                    startActivity(new Intent(MainActivity.this,AccountActivity.class));
+                    startActivity(new Intent(MainActivity.this,AccountActivity.class).putExtra("profile",true));
                 if (r.hasGesture() && "tel".equals(u.getScheme())) {
                     try { startActivity(new Intent(Intent.ACTION_DIAL,u)); }
                     catch (android.content.ActivityNotFoundException ignored) {}

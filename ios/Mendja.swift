@@ -221,7 +221,7 @@ extension View {
     @StateObject private var player = Player()
     var body: some Scene {
         WindowGroup {
-            Root().environmentObject(library).environmentObject(player)
+            AppEntry().environmentObject(library).environmentObject(player)
                 .preferredColorScheme(.dark).tint(accent)
                 .task(id:phase) {
                     if phase == .active && library.personal.reminder {
