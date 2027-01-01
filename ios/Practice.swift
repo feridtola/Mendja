@@ -378,6 +378,20 @@ struct AppEntry: View {
 }
 
 private struct Welcome: View {
+    // These are standalone files in Copy Bundle Resources, outside the asset catalog.
+    private static func artwork(_ filename: String, fallback: String) -> UIImage {
+        let path = Bundle.main.bundleURL.appendingPathComponent(filename).path
+        guard let image = UIImage(contentsOfFile:path) else {
+            print("[Mendja] Missing welcome artwork: \(filename)")
+            return UIImage(systemName:fallback) ?? UIImage()
+        }
+        return image.withRenderingMode(.alwaysOriginal)
+    }
+
+    private static let lake = artwork("Welcome.jpg", fallback:"moon.stars")
+    private static let logo = artwork("Icon.png", fallback:"leaf")
+    private static let google = artwork("GoogleMark.png", fallback:"g.circle")
+
     @ObservedObject private var account = Account.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ViewState private var glow = false
@@ -390,7 +404,7 @@ private struct Welcome: View {
     private var email: String { address.trimmingCharacters(in:.whitespacesAndNewlines) }
 
     private var scene: some View {
-        Image("Welcome.jpg").resizable().aspectRatio(1,contentMode:.fit)
+        Image(uiImage:Self.lake).resizable().aspectRatio(1,contentMode:.fit)
             .overlay {
                 LinearGradient(colors:[.clear,night],startPoint:UnitPoint(x:0.5,y:0.76),endPoint:.bottom)
             }
@@ -411,7 +425,7 @@ private struct Welcome: View {
             }
             .overlay(alignment:.top) {
                 HStack(spacing:10) {
-                    Image("Icon.png").resizable().frame(width:42,height:42)
+                    Image(uiImage:Self.logo).resizable().frame(width:42,height:42)
                         .clipShape(RoundedRectangle(cornerRadius:11))
                     Text("Mendja").font(.title.bold())
                 }.foregroundStyle(.white).shadow(radius:6).padding(.top,18)
@@ -422,7 +436,7 @@ private struct Welcome: View {
         HStack(spacing:12) {
             Group {
                 if icon == "google" {
-                    Image("GoogleMark.png").resizable()
+                    Image(uiImage:Self.google).resizable()
                 } else {
                     Image(systemName:icon).font(.title3)
                 }
