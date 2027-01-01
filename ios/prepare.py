@@ -59,7 +59,7 @@ with tempfile.TemporaryDirectory(dir=here, prefix='.build') as temp:
         row['quote'] = lines[row['topic']][int(row['num']) - 1]
         row['audio'] = {}
         for voice, name in [('Grua', 'Shqiponja')]:
-            if row.get('textOnly') or not free(row):
+            if row['num'] != '01' or not free(row):
                 continue
             files = [lib.local_recording('meditimi', item, voice)
                      for item in lib.recording_ids(row, voice)]
@@ -71,6 +71,7 @@ with tempfile.TemporaryDirectory(dir=here, prefix='.build') as temp:
                 shutil.copyfile(file, stage / filename)
                 tracks.append(filename)
             row['audio'][name] = tracks
+            row['textOnly'] = False
             total += 1
     if not seen:
         raise ValueError('Empty catalog')

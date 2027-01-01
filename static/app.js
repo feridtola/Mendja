@@ -148,7 +148,7 @@ function category(c){
   (old?practiceDetails(old):'')+notice(),'/kategorite',c.title)
 }
 function practiceDetails(c){return '<p class="category-intro">'+esc(c.intro)+'</p><div class="eyebrow">SI SHFAQET</div><div class="chips">'+c.symptoms.map(t=>'<span class="chip">'+esc(t)+'</span>').join('')+'</div><div class="eyebrow">PROVO NJË USHTRIM</div>'+c.practices.map(([t,d,...steps],i)=>'<section class="card practice"><span class="num">'+String(i+1).padStart(2,'0')+'</span><div><h3>'+esc(t)+'</h3><p>'+esc(d)+'</p><ol>'+steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></div></section>').join('')}
-function voiceSwitch(){return musicButton()}
+function voiceSwitch(){return '<span class="pill">Shqiponja</span>'+musicButton()}
 function musicButton(){return '<button class="pill" data-action="music" aria-pressed="'+music+'">'+icon('volume')+' Muzika</button>'}
 let selectedSpeech=null;
 function speech(s){selectedSpeech=s;shell(back('/kategorite','Temat')+'<div class="eyebrow">'+s.tag+' · <span id="speech-duration">'+durationLabel(s)+'</span></div><h1>'+s.title+'</h1><div class="actions speech-controls">'+favoriteButton(s)+btn(state.read.includes(s.id)?'Lexuar':'Shëno si lexuar','markread',state.read.includes(s.id)?'check':'square')+voiceSwitch()+'</div>'+'<article class="reading">'+s.body.split('\n\n').map(p=>'<p>'+esc(p)+'</p>').join('')+'</article>','/kategorite',s.title)}
@@ -190,9 +190,14 @@ document.addEventListener('submit',async e=>{e.preventDefault();if(e.target.id==
 document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.innerHTML=''});window.addEventListener('popstate',render);
 (async()=>{
  try{
-  const res=await fetch('/static/series.json?v=36');
+  const res=await fetch('/static/series.json?v=37');
   if(!res.ok)throw Error();
-  installSeries(await res.json());
+  const rows=await res.json();
+  if(!window.mendjaDevice){
+   const ids=new Set((await api('/api/available/lauren').catch(()=>({ids:[]}))).ids);
+   for(const row of rows)row.textOnly=!ids.has(row.id);
+  }
+  installSeries(rows);
  }catch{
   app.innerHTML='<main><p>Nuk u ngarkuan tekstet.</p><button onclick="location.reload()">Provo përsëri</button></main>';return
  }

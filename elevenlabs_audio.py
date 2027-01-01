@@ -1,5 +1,6 @@
 """Opt-in ElevenLabs TTS for fixed Mendja content only, with local MP3 cache."""
 import hashlib
+from contextlib import contextmanager
 import json
 import os
 import re
@@ -127,6 +128,18 @@ def remember(kind,item,voice,path):
     temp.replace(ref)
 
 
+@contextmanager
+def generation_lock(directory):
+    # Serialize separate CLI launches on macOS/Linux as well as worker threads.
+    with LOCK:
+        directory.mkdir(mode=0o700,parents=True,exist_ok=True)
+        with (directory/".generation.lock").open("a") as handle:
+            if os.name == "posix":
+                import fcntl
+                fcntl.flock(handle,fcntl.LOCK_EX)
+            yield
+
+
 def prepare_audio(kind, item, voice):
     existing=local_recording(kind,item,voice)
     if existing:return existing
@@ -135,10 +148,9 @@ def prepare_audio(kind, item, voice):
     if cached_audio(file.name):
         return file
     directory=file.parent
-    with LOCK:
-        # Another request may have finished while we waited.
-        if cached_audio(file.name):
-            return file
+    with generation_lock(directory):
+        existing=local_recording(kind,item,voice)
+        if existing:return existing
         if not key:
             raise TTSError(503,"Vendos ELEVENLABS_API_KEY dhe rinis serverin.")
         request=Request(f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}?output_format=mp3_44100_128",

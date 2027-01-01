@@ -140,12 +140,12 @@ function track(m,name=m.title,collection,count){
  const dur=m.times?m.times.reduce((a,b)=>a+b)*m.cycles:0;
  const time=dur?Math.floor(dur/60)+':'+String(dur%60).padStart(2,'0'):durationLabel(m);
  const tag=m.times?'Ritmi '+m.times.filter(Boolean).join(' · '):m.topic==='pohime'?'Pohim':kind==='meditimi'?'Meditim':'Fjalim';
- const meta=collection?count+' tekste '+arrow():(m.num?'Tekst '+m.num:m.times?tag:'Tekst')+' · '+time+(kind==='fjalime'&&state.read.includes(m.id)?' ✓':'');
+ const meta=collection?count+' tekste '+arrow():(m.num?(m.textOnly?'Tekst ':'Audio ')+m.num:m.times?tag:'Tekst')+' · '+time+(kind==='fjalime'&&state.read.includes(m.id)?' ✓':'');
  const cover=['/meditimi','/frymemarrja'].includes(collection)?collection.slice(1):m.id;
  return `<div class="track" data-title="${esc([name,m.title,tag,m.tag].join(' '))}">
   <a href="${collection||url}">${landscape(cover)}
   <span class="song"><strong>${esc(name)}</strong><small>${meta}</small></span></a>
-  <div class="track-tools">${collection?'':favoriteButton(m)}${m.times?`<button class="roundplay" data-action="start" data-url="${url}" aria-label="Luaj ${esc(collection?m.title:name)}" title="Luaj ${esc(m.title)}">${icon('play')}</button>`:''}</div></div>`
+  <div class="track-tools">${collection?'':favoriteButton(m)}${m.times||(!collection&&m.textOnly===false)?`<button class="roundplay" data-action="start" data-url="${url}" aria-label="Luaj ${esc(collection?m.title:name)}" title="Luaj ${esc(m.title)}">${icon('play')}</button>`:''}</div></div>`
 }
 function filterRows(input){
  const clean=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();

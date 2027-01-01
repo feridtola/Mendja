@@ -24,20 +24,9 @@ def password_hash(password,salt):
     return hashlib.pbkdf2_hmac("sha256",password.encode(),bytes.fromhex(salt),310000).hex()
 def token_hash(token): return hashlib.sha256(token.encode()).hexdigest()
 def available_tracks(voice):
-    """Match the player's whole-file and segmented paths without generating audio."""
-    def present(item):
-        try:
-            return bool(local_recording("meditimi",item,voice))
-        except (OSError, UnicodeError, TTSError):
-            return False
-    result=[]
-    for row in SERIES:
-        item=row["id"]
-        if (voice=="Grua" and present(item)) or (
-            row["parts"] and all(present(f"{item}.{i}") for i in range(len(row["parts"])))
-        ):
-            result.append(item)
-    return result
+    """Only advertise complete local MP3s for the first episode of each topic."""
+    return [r["id"] for r in SERIES if r["num"] == "01"
+            and local_recording("meditimi",r["id"],voice)]
 
 
 class Handler(BaseHTTPRequestHandler):

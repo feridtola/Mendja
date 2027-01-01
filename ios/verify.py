@@ -34,7 +34,7 @@ for topic in {r['topic'] for r in rows}:
     allowed.update(covers)
 for row in rows:
     check(row['quote'] and row['title'] and all(row['parts']), row['id'])
-    check(int(row['num']) <= 7 or not row['audio'], 'premium bundled')
+    check(row['num'] == '01' or not row['audio'], 'premium bundled')
     for voice, files in row['audio'].items():
         check(voice == 'Shqiponja' and files, voice)
         check(len(files) == 1, row['id'])
@@ -53,4 +53,4 @@ check(all(not r['audio'] for r in rows if r.get('textOnly')), 'unexpected narrat
 if any(not r.get('textOnly') for r in rows):
     check(count > 0, 'no recordings available, check MENDJA_AUDIO_CACHE')
 if '--all-audio' in sys.argv:
-    check(count == sum(int(r['num']) <= 7 for r in rows), 'incomplete audio library')
+    check(count == sum(r['num'] == '01' for r in rows), 'incomplete audio library')

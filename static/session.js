@@ -145,36 +145,14 @@ function draw(s){
  }
 }
 async function recording(s){
- const m=s.m;
- if(!m.parts)return loadPart(s,m.id);
- if(currentVoice==='Grua'){
-  const full=await loadPart(s,m.id,true);
-  if(full)return full;
-  // Retain existing segmented recordings until the replacement is ready.
- }
- const chunks=[];
- const offsets=[];
- let frames=0;
- for(let i=0;i<m.parts.length;i++){
-  if(s.controller.signal.aborted)throw Error('Anuluar');
-  el('guide-status').textContent='Po ngarkohet pjesa '+(i+1)+' / '+m.parts.length;
-  const chunk=await loadPart(s,m.id+'.'+i);
-  offsets.push(frames);
-  chunks.push(chunk);
-  frames+=chunk.length;
- }
- // decodeAudioData resamples every segment to the context rate.
- const result=ctx.createBuffer(1,frames,ctx.sampleRate);
- chunks.forEach((chunk,i)=>result.copyToChannel(chunk.getChannelData(0),0,offsets[i]));
- return result;
+ return loadPart(s,s.m.id);
 }
 function mp3Url(kind,item){
  return '/audio/'+kind+'/'+encodeURIComponent(item)+'/lauren.mp3';
 }
 const missingMp3='Audioja mungon. Mund ta lexosh tekstin.';
-async function loadPart(s,item,optional=false){
+async function loadPart(s,item){
  const audio=await fetch(mp3Url('meditimi',item),{signal:s.controller.signal});
- if(optional&&audio.status===404)return null;
  if(!audio.ok)throw Error(audio.status===404?missingMp3:'Audio HTTP '+audio.status);
  return ctx.decodeAudioData(await audio.arrayBuffer());
 }

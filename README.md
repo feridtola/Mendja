@@ -75,7 +75,13 @@ Bei den Reden erscheint nach einem Tipp auf Play der Browserplayer. Bei blockier
 
 ## Texte und Ton
 
-Die 130 aktualisierten Einträge aus den PDFs vom 30.12.2026 sind als `textOnly` markiert. Diese Fassung enthält keine gesprochenen Titel. Die Sekundenwerte sind Schätzungen aus den PDFs. Die Begleitmusik und die sieben Naturklänge bleiben verfügbar. Die Anleitungen zur Sprachgenerierung unten sind optional und kostenpflichtig.
+Die 130 Einträge aus den PDFs vom 30.12.2026 sind lesbar. Folge 01 jeder Kategorie bekommt einen Playbutton, sobald eine vollständige MP3 zum aktuellen Text vorliegt.
+
+1. `python3 lauren.py --intros --status` prüft die fehlenden ersten Folgen offline.
+2. `python3 lauren.py --intros` fragt bei Bedarf verdeckt nach dem ElevenLabs-Schlüssel. Maximal 30.767 Zeichen, keine weiteren Folgen. Fertige MP3s bleiben im lokalen `audio_cache` und werden bei Wiederholung übersprungen.
+3. `python3 ios/prepare.py` übernimmt die Aufnahmen für Xcode. Android übernimmt sie beim nächsten Build. Die Web-App nach dem Lauf neu laden.
+
+Die Wiedergabe verwendet ausschließlich lokale MP3s. Die Sekundenwerte sind Schätzungen aus den PDFs. Die Begleitmusik und die sieben Naturklänge bleiben verfügbar. Die Anleitungen zur Sprachgenerierung unten sind optional und kostenpflichtig.
 
 Die albanischen Texte sind eigenständig verfasst. Anregungen für die Übungen geben [WHO, Doing What Matters in Times of Stress](https://www.who.int/publications/i/item/9789240003927) und die NHS Beiträge zu [Sorgen](https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/tackling-your-worries/), [Trauer](https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/grief-bereavement-loss/), [Ärger](https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/anger/) und [Beziehungen](https://www.nhs.uk/every-mind-matters/lifes-challenges/maintaining-healthy-relationships-and-mental-wellbeing/).
 
@@ -97,7 +103,7 @@ Vor dem Erzeugen die Auswahl ohne Kosten prüfen. Anschließend den gewünschten
 
 ```sh
 python3 server.py --audio-status --intros
-python3 server.py --sync-audio --intros
+python3 server.py --sync-audio --intros --max-characters 30767
 python3 server.py --port 8001
 ```
 

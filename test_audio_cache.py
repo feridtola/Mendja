@@ -114,3 +114,21 @@ class Recordings(unittest.TestCase):
             text=json.loads(call.args[0].data)["text"]
             self.assertEqual(len(text),n)
             self.assertTrue(text.endswith(" ".join(row["parts"])))
+
+    @patch("builtins.print")
+    def test_only_first_episode_once(self, output):
+        import lauren
+        from server import available_tracks
+        jobs = list(lauren.plan(intros=True))
+        self.assertEqual(len(jobs),13)
+        self.assertEqual(len({r['topic'] for r,_ in jobs}),13)
+        self.assertEqual({r['num'] for r,_ in jobs},{'01'})
+        self.assertEqual(sum(n for _,n in jobs),30767)
+        self.assertTrue(lauren.render(jobs,30767))
+        self.assertEqual(self.request.call_count,13)
+        self.request.reset_mock()
+        del os.environ['ELEVENLABS_API_KEY']
+        self.assertEqual(list(lauren.plan(intros=True)),[])
+        self.assertTrue(lauren.render(jobs,30767))
+        self.assertEqual(available_tracks('Grua'),[r['id'] for r,_ in jobs])
+        self.request.assert_not_called()

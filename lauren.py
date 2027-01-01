@@ -10,8 +10,10 @@ from urllib.error import URLError
 from elevenlabs_audio import SERIES, TTSError, audio_request, local_recording, prepare_audio
 
 
-def plan(topics=()):
+def plan(topics=(), intros=False):
     for row in sorted(SERIES, key=lambda r: int(r["num"])):
+        if intros and row["num"] != "01":
+            continue
         if topics and row["topic"] not in topics:
             continue
         args = ("meditimi", row["id"], "Grua")
@@ -46,13 +48,16 @@ def render(jobs, budget):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--intros", action="store_true", help="Nur Folge 01 jeder Kategorie, maximal 30.767 Zeichen")
     parser.add_argument("--status", action="store_true")
     parser.add_argument("--budget", type=int, help="Obergrenze in Zeichen für diesen Lauf")
     parser.add_argument("--topic", action="append", choices=sorted({r["topic"] for r in SERIES}), default=[])
     args = parser.parse_args()
-    jobs = list(plan(args.topic))
+    if args.intros:
+        args.budget = min(30767, args.budget) if args.budget is not None else 30767
+    jobs = list(plan(args.topic, args.intros))
     print(f"Noch {len(jobs)} Titel, {sum(n for _, n in jobs)} Zeichen.")
-    print("Davon Folgen 01 bis 03:", sum(n for r, n in jobs if int(r["num"]) <= 3))
+    if not args.intros: print("Davon Folgen 01 bis 03:", sum(n for r, n in jobs if int(r["num"]) <= 3))
     if args.status or not jobs:
         return 0
     if not os.environ.get("ELEVENLABS_API_KEY", "").strip():
@@ -72,6 +77,8 @@ def main():
     elif args.budget is not None:
         budget = min(budget, args.budget)
     print(f"Zeichenbudget für diesen Lauf: {budget}")
+    if args.intros and sum(cost for _,cost in jobs) > budget:
+        raise SystemExit("Das Budget reicht nicht für die fehlenden ersten Folgen. Keine Generierung gestartet.")
     return 0 if render(jobs, budget) else 2
 
 
