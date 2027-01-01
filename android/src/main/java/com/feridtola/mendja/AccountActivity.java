@@ -36,7 +36,7 @@ public class AccountActivity extends Activity {
         box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(22),dp(22),dp(22),dp(32));
-        scroll.setBackgroundColor(0xff0d1626);
+        scroll.setBackgroundColor(0xff031124);
         scroll.addView(box);
         setContentView(scroll);
         try {
@@ -103,11 +103,69 @@ public class AccountActivity extends Activity {
     }
     private void color(Button b,int background) {
         android.graphics.drawable.GradientDrawable surface = new android.graphics.drawable.GradientDrawable();
-        surface.setCornerRadius(dp(24)); surface.setColor(background);
+        surface.setCornerRadius(dp(14));
+        if (background == 0xff031124) surface.setStroke(dp(1),0xffedf5ff); surface.setColor(background);
         b.setBackground(new android.graphics.drawable.RippleDrawable(
             android.content.res.ColorStateList.valueOf(0x30777777),surface,null));
-        b.setTextColor(background==0xff1b3047 ? 0xffedf5ff : 0xff0d1626);
+        b.setTextColor((background==0xff1b3047 || background==0xff031124) ? 0xffedf5ff : 0xff0d1626);
     }
+    private Button option(String title,Runnable action,int image,int background) {
+        Button b = button(title,action);
+        color(b,background);
+        b.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        b.setPadding(dp(18),dp(8),dp(12),dp(8));
+        android.graphics.drawable.Drawable mark = getDrawable(image);
+        mark.setBounds(0,0,dp(22),dp(22));
+        b.setCompoundDrawablePadding(dp(12));
+        b.setCompoundDrawablesRelative(mark,null,null,null);
+        return b;
+    }
+
+    private void welcomeScene() {
+        FrameLayout scene = new FrameLayout(this) {
+            @Override protected void onMeasure(int width,int height) {
+                int size = MeasureSpec.getSize(width);
+                super.onMeasure(width,MeasureSpec.makeMeasureSpec(size,MeasureSpec.EXACTLY));
+            }
+        };
+        ImageView lake = new ImageView(this);
+        lake.setImageResource(R.drawable.welcome);
+        lake.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        scene.addView(lake,new FrameLayout.LayoutParams(-1,-1));
+        android.graphics.drawable.GradientDrawable fade = new android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{0x00031124,0x00031124,0x00031124,0x00031124,0xff031124});
+        scene.setForeground(fade);
+        LinearLayout brand = new LinearLayout(this);
+        brand.setGravity(Gravity.CENTER);
+        ImageView icon = new ImageView(this);
+        icon.setImageResource(R.drawable.mendja);
+        icon.setClipToOutline(true);
+        icon.setOutlineProvider(new ViewOutlineProvider() {
+            @Override public void getOutline(View view,android.graphics.Outline outline) {
+                outline.setRoundRect(0,0,view.getWidth(),view.getHeight(),dp(11));
+            }
+        });
+        brand.addView(icon,dp(42),dp(42));
+        TextView name = new TextView(this);
+        name.setText("Mendja"); name.setTextSize(27); name.setTextColor(0xffffffff);
+        name.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        name.setPadding(dp(10),0,0,0);
+        brand.addView(name);
+        FrameLayout.LayoutParams top = new FrameLayout.LayoutParams(-1,-2);
+        top.topMargin = dp(18);
+        scene.addView(brand,top);
+        LinearLayout.LayoutParams full = new LinearLayout.LayoutParams(-1,-2);
+        full.setMargins(-dp(22),-dp(22),-dp(22),0);
+        box.addView(scene,full);
+        TextView greeting = new TextView(this);
+        greeting.setText("Mirë se erdhe"); greeting.setTextSize(34);
+        greeting.setTextColor(0xffffffff); greeting.setGravity(Gravity.CENTER);
+        greeting.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        greeting.setPadding(0,0,0,dp(18));
+        box.addView(greeting,-1,-2);
+    }
+
     private void render() {
         box.removeAllViews();
 
@@ -123,29 +181,18 @@ public class AccountActivity extends Activity {
             button("Kthehu",this::finish);
             return;
         }
-        ImageView icon = new ImageView(this);
-        icon.setImageResource(R.drawable.mendja);
-        icon.setClipToOutline(true);
-        icon.setOutlineProvider(new ViewOutlineProvider() {
-            @Override public void getOutline(View view,android.graphics.Outline outline) {
-                outline.setRoundRect(0,0,view.getWidth(),view.getHeight(),dp(20));
-            }
-        });
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(76),dp(76));
-        params.gravity = Gravity.CENTER_HORIZONTAL; params.topMargin = dp(12);
-        box.addView(icon,params);
-        label("Mirë se erdhe në Mendja",32);
-        color(button("Vazhdo si vizitor",this::home),0xff66e8a6);
+        welcomeScene();
+        option("Vazhdo si vizitor",this::home,R.drawable.guest,0xff94ffc7);
         if (config != null && config.has("url")) {
-            color(button("Vazhdo me Google",() -> oauth("google")),0xffffffff);
-            Button apple = button("Vazhdo me Apple · Së shpejti",() -> {});
+            option("Vazhdo me Google",() -> oauth("google"),R.drawable.google_mark,0xffffffff);
+            Button apple = option("Vazhdo me Apple · Së shpejti",() -> {},R.drawable.apple,0xff1b3047);
             apple.setEnabled(false);
             apple.setTextColor(0xffb5c7d9);
-            Button toggle = button("Vazhdo me Email" + (emailExpanded ? "   ⌃" : "   ⌄"),() -> {
+            Button toggle = option("Vazhdo me Email" + (emailExpanded ? "   ⌃" : "   ⌄"),() -> {
                 emailExpanded = !emailExpanded;
                 notice = "";
                 render();
-            });
+            },R.drawable.mail,0xff031124);
             toggle.setContentDescription("Vazhdo me Email, " + (emailExpanded ? "hapur" : "mbyllur"));
             if (!notice.isEmpty()) label(notice,15);
             if (emailExpanded) emailForm();

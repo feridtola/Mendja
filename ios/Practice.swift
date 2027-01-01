@@ -379,59 +379,97 @@ struct AppEntry: View {
 
 private struct Welcome: View {
     @ObservedObject private var account = Account.shared
-    @EnvironmentObject private var lib: Library
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ViewState private var glow = false
+    private let night = Color(red:0.01,green:0.065,blue:0.14)
+    private let tile = RoundedRectangle(cornerRadius:14,style:.continuous)
     @ViewState private var emailExpanded = false
     @ViewState private var register = false
     @ViewState private var address = ""
     @ViewState private var password = ""
     private var email: String { address.trimmingCharacters(in:.whitespacesAndNewlines) }
 
+    private var scene: some View {
+        Image("Welcome.jpg").resizable().aspectRatio(1,contentMode:.fit)
+            .overlay {
+                LinearGradient(colors:[.clear,night],startPoint:UnitPoint(x:0.5,y:0.76),endPoint:.bottom)
+            }
+            .overlay {
+                if !reduceMotion {
+                    GeometryReader { geo in
+                        ForEach(0..<4,id:\.self) { i in
+                            Circle().fill(.yellow).frame(width:4,height:4)
+                                .shadow(color:.yellow,radius:5)
+                                .opacity(glow ? 0.9 : 0.1)
+                                .offset(y:glow ? -8 : 0)
+                                .position(x:geo.size.width * [0.19,0.31,0.72,0.87][i],
+                                          y:geo.size.height * [0.61,0.48,0.56,0.44][i])
+                                .animation(.easeInOut(duration:2.4).repeatForever().delay(Double(i)*0.6),value:glow)
+                        }
+                    }.onAppear { glow = true }
+                }
+            }
+            .overlay(alignment:.top) {
+                HStack(spacing:10) {
+                    Image("Icon.png").resizable().frame(width:42,height:42)
+                        .clipShape(RoundedRectangle(cornerRadius:11))
+                    Text("Mendja").font(.title.bold())
+                }.foregroundStyle(.white).shadow(radius:6).padding(.top,18)
+            }
+    }
+
+    private func option(_ title: String, icon: String, background: Color, ink: Color) -> some View {
+        HStack(spacing:12) {
+            Group {
+                if icon == "google" {
+                    Image("GoogleMark.png").resizable()
+                } else {
+                    Image(systemName:icon).font(.title3)
+                }
+            }.frame(width:22,height:22).accessibilityHidden(true)
+            Text(title).font(.headline).fixedSize(horizontal:false,vertical:true)
+            Spacer(minLength:0)
+            if icon == "apple.logo" {
+                Text("Së shpejti").font(.caption).padding(6).background(.white.opacity(0.13),in:Capsule())
+            } else if icon == "envelope" {
+                Image(systemName:emailExpanded ? "chevron.up" : "chevron.down")
+            }
+        }.padding(.horizontal,18).padding(.vertical,6).frame(minHeight:48)
+            .foregroundStyle(ink).background(background,in:tile).contentShape(tile)
+    }
+
     var body: some View {
         ScrollView {
-            VStack(spacing:14) {
-                VStack(alignment:.leading,spacing:4) {
-                    Text("Mirë se erdhe në").font(.title.bold())
-                    Text("Mendja").font(.largeTitle.bold())
-                }.foregroundStyle(.white).padding(20)
-                    .frame(maxWidth:.infinity,minHeight:145,alignment:.leading)
-                    .background {
-                        Image(uiImage:lib.images["hero"] ?? UIImage()).resizable().scaledToFill()
-                            .overlay(LinearGradient(colors:[navy.opacity(0.85),.clear],startPoint:.leading,endPoint:.trailing))
-                    }.clipShape(RoundedRectangle(cornerRadius:24))
-                Button {
-                    account.visit()
-                } label: {
-                    Label("Vazhdo si vizitor",systemImage:"person")
-                        .frame(maxWidth:.infinity,minHeight:44)
-                        .background(Color(red:0.40,green:0.91,blue:0.65),in:Capsule())
-                        .foregroundStyle(navy).font(.subheadline.bold())
+            VStack(spacing:0) {
+                scene
+                Text("Mirë se erdhe").font(.largeTitle.weight(.heavy)).foregroundStyle(.white)
+                    .multilineTextAlignment(.center).padding(.bottom,20)
+                controls
+            }.frame(maxWidth:520).frame(maxWidth:.infinity)
+        }.scrollDismissesKeyboard(.interactively).background(night.ignoresSafeArea())
+    }
+
+    private var controls: some View {
+        VStack(spacing:12) {
+                Button { account.visit() } label: {
+                    option("Vazhdo si vizitor",icon:"person",background:Color(red:0.58,green:1,blue:0.78),ink:night)
                 }
                 if account.enabled {
                     Button { account.oauth("google") } label: {
-                        Text("Vazhdo me Google").font(.subheadline.bold()).frame(maxWidth:.infinity,minHeight:44)
-                            .foregroundStyle(navy).background(.white,in:Capsule())
+                        option("Vazhdo me Google",icon:"google",background:.white,ink:night)
                     }
                     if !account.googleStatus.isEmpty {
                         Text(account.googleStatus).font(.subheadline).foregroundStyle(accent)
                             .multilineTextAlignment(.center).accessibilityLabel(account.googleStatus)
                     }
-                    Text("Vazhdo me Apple · Së shpejti")
-                        .font(.subheadline.bold()).foregroundStyle(muted)
-                        .frame(maxWidth:.infinity,minHeight:44)
-                        .background(panelColor,in:Capsule())
-                        .accessibilityAddTraits(.isButton).disabled(true)
+                    option("Vazhdo me Apple",icon:"apple.logo",background:.white.opacity(0.15),ink:.white)
+                        .accessibilityElement(children:.combine).accessibilityAddTraits(.isButton).disabled(true)
                     Button {
                         withAnimation(.easeInOut(duration:0.2)) { emailExpanded.toggle() }
                         if !emailExpanded { password = ""; account.message = "" }
                     } label: {
-                        Label("Vazhdo me Email",systemImage:"envelope")
-                            .font(.subheadline.bold()).foregroundStyle(.white)
-                            .frame(maxWidth:.infinity,minHeight:44)
-                            .background(panelColor,in:Capsule())
-                            .overlay(alignment:.trailing) {
-                                Image(systemName:emailExpanded ? "chevron.up" : "chevron.down")
-                                    .foregroundStyle(accent).padding(.trailing,18)
-                            }
+                        option("Vazhdo me Email",icon:"envelope",background:night,ink:.white)
+                            .overlay(tile.stroke(.white.opacity(0.85)))
                     }.accessibilityValue(emailExpanded ? "Hapur" : "Mbyllur")
                     if emailExpanded {
                         Picker("Llogaria",selection:$register) {
@@ -463,8 +501,7 @@ private struct Welcome: View {
                     if !account.message.isEmpty { Text(account.message).foregroundStyle(accent) }
                 } else { Text("Hyrja online nuk është konfiguruar ende.") }
                 Text("Ditari dhe të preferuarat mbeten në këtë pajisje.").font(.footnote).foregroundStyle(muted)
-            }.disabled(account.busy).frame(maxWidth:480).padding(22).frame(maxWidth:.infinity)
-        }.scrollDismissesKeyboard(.interactively).background(navy)
+        }.buttonStyle(.plain).disabled(account.busy).padding(.horizontal,22).padding(.bottom,24)
     }
 }
 

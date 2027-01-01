@@ -15,6 +15,8 @@ static.mkdir(parents=True)
 icon = here / 'build/mobileRes/drawable-nodpi'
 icon.mkdir(parents=True,exist_ok=True)
 shutil.copyfile(root/'ios/Assets.xcassets/AppIcon.appiconset/Icon.png',icon/'mendja.png')
+shutil.copyfile(root/'ios/Welcome.jpg',icon/'welcome.jpg')
+shutil.copyfile(root/'ios/GoogleMark.png',icon/'google_mark.png')
 (out/'mobile.json').write_text(json.dumps(settings(root)))
 for src in (root/'static').iterdir():
     if src.suffix in ('.html','.js','.css','.png','.svg','.json'):
