@@ -59,7 +59,7 @@ with tempfile.TemporaryDirectory(dir=here, prefix='.build') as temp:
         row['quote'] = lines[row['topic']][int(row['num']) - 1]
         row['audio'] = {}
         for voice, name in [('Grua', 'Shqiponja')]:
-            if not free(row):
+            if row.get('textOnly') or not free(row):
                 continue
             files = [lib.local_recording('meditimi', item, voice)
                      for item in lib.recording_ids(row, voice)]

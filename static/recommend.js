@@ -87,11 +87,7 @@ async function updatePicks(){
  const feeling=document.querySelector('.feelings [aria-pressed="true"]')?.dataset.action.split(':')[1];
  const today=state.moods.find(x=>x.date===dateKey());
  const d=new Date();
- let ids=new Set(),failed=false;
- try{
-  const result=await api('/api/available/lauren');
-  ids=new Set(result.ids);
- }catch{failed=true}
+ const ids=new Set(series.map(m=>m.id));
  if(revision!==homeRevision||!lake.isConnected||voice!==currentVoice)return;
  const daily=dailyPick(d,ids);
  lake.outerHTML=dashboard(d,daily);
@@ -99,6 +95,6 @@ async function updatePicks(){
  const picks=recommendations(d,today.value,feeling,ids,daily.track?.id);
  const help=feeling==='panic'?'<a class="support" href="/sos">SOS · Mbështetje tani '+arrow()+'</a>':feeling==='body'?panicNotice():'';
  const cards=picks.map(m=>`<a class="card" href="/meditimi/${m.id}"><div class="eyebrow">${esc(m.tag)}</div><h3>${esc(m.title)}</h3><p>${durationLabel(m)} ${arrow()}</p></a>`).join('');
- const empty=failed?'Nuk u kontrolluan skedarët audio. Provo përsëri.':'Nuk ka audio të përshtatshme për këtë zë. Mund të zgjedhësh një zë tjetër te Profili.';
+ const empty='Nuk ka sugjerime për momentin.';
  target.innerHTML=help+(cards?'<div class="eyebrow">Sugjerime për ty</div><div class="grid">'+cards+'</div>':'<p class="muted">'+empty+'</p>'+linkbtn('Profili','/profili','','arrow'));
 }

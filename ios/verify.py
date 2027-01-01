@@ -49,6 +49,8 @@ for file in app.rglob('*'):
 count = sum(bool(r['audio']) for r in rows)
 print(info['CFBundleIdentifier'], info['CFBundleShortVersionString'], info['CFBundleVersion'])
 print(f'{count}/{len(rows)} titles playable. {len(rows)-count} text only.')
-check(count > 0, 'no recordings available, check MENDJA_AUDIO_CACHE')
+check(all(not r['audio'] for r in rows if r.get('textOnly')), 'unexpected narration')
+if any(not r.get('textOnly') for r in rows):
+    check(count > 0, 'no recordings available, check MENDJA_AUDIO_CACHE')
 if '--all-audio' in sys.argv:
     check(count == sum(int(r['num']) <= 7 for r in rows), 'incomplete audio library')

@@ -143,15 +143,15 @@ function category(c){
   c.id==='meditimi'?'<a class="support" href="/meditimi">Arkivi '+arrow()+'</a>':'';
  const extras={meditimi:['skanimi-trupit'],gjumi:['qetesimi-para-gjumit'],udhezuara:['bregu']};
  const added=(extras[c.id]||[]).map(id=>find(archive,id)).filter(Boolean);
- const timers=c.id==='frymemarrja'?'<h2>Ushtrime me kohëmatës</h2>'+playlist(breaths)+'<h2>Me zë</h2>':'';
+ const timers=c.id==='frymemarrja'?'<h2>Ushtrime me kohëmatës</h2>'+playlist(breaths)+'<h2>Tekste</h2>':'';
  shell(subhead(c.title,'/kategorite')+(['panika','simptomat'].includes(c.id)?panicNotice():'')+timers+playlist([...topicTracks(c),...added])+extra+
   (old?practiceDetails(old):'')+notice(),'/kategorite',c.title)
 }
 function practiceDetails(c){return '<p class="category-intro">'+esc(c.intro)+'</p><div class="eyebrow">SI SHFAQET</div><div class="chips">'+c.symptoms.map(t=>'<span class="chip">'+esc(t)+'</span>').join('')+'</div><div class="eyebrow">PROVO NJË USHTRIM</div>'+c.practices.map(([t,d,...steps],i)=>'<section class="card practice"><span class="num">'+String(i+1).padStart(2,'0')+'</span><div><h3>'+esc(t)+'</h3><p>'+esc(d)+'</p><ol>'+steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></div></section>').join('')}
-function voiceSwitch(){return '<span class="pill">Shqiponja</span>'+musicButton()}
+function voiceSwitch(){return musicButton()}
 function musicButton(){return '<button class="pill" data-action="music" aria-pressed="'+music+'">'+icon('volume')+' Muzika</button>'}
 let selectedSpeech=null;
-function speech(s){selectedSpeech=s;shell(back('/kategorite','Temat')+'<div class="eyebrow">'+s.tag+' · <span id="speech-duration">'+durationLabel(s)+'</span></div><h1>'+s.title+'</h1><div class="actions speech-controls">'+favoriteButton(s)+playControl('listen')+btn(state.read.includes(s.id)?'Lexuar':'Shëno si lexuar','markread',state.read.includes(s.id)?'check':'square')+voiceSwitch()+'</div>'+playerMarkup()+'<article class="reading">'+s.body.split('\n\n').map(p=>'<p>'+esc(p)+'</p>').join('')+'</article>','/kategorite',s.title)}
+function speech(s){selectedSpeech=s;shell(back('/kategorite','Temat')+'<div class="eyebrow">'+s.tag+' · <span id="speech-duration">'+durationLabel(s)+'</span></div><h1>'+s.title+'</h1><div class="actions speech-controls">'+favoriteButton(s)+btn(state.read.includes(s.id)?'Lexuar':'Shëno si lexuar','markread',state.read.includes(s.id)?'check':'square')+voiceSwitch()+'</div>'+'<article class="reading">'+s.body.split('\n\n').map(p=>'<p>'+esc(p)+'</p>').join('')+'</article>','/kategorite',s.title)}
 function journal(){let html=heading('Vetëm për sytë e tu','Ditari','Shkrimi i jep një vend mendimeve që rrotullohen pa pushim. Nuk duhet të jetë i bukur. Duhet vetëm të dalë.');html=html.replace('class="page-head"','class="page-head journal-head"')+btn('Shënim i ri','newnote','plus','primary');if(!state.notes.length)html+='<section class="empty">'+icon('book')+'<div class="empty-title">Faqja e parë është bosh.</div><p class="muted">Nis me një fjali: çfarë mbaj mend nga sot?</p>'+btn('Shkruaj','newnote','plus')+'</section>';else html+='<div class="section-title">'+state.notes.slice().reverse().map(n=>'<article class="card note"><div class="eyebrow">'+esc(fmtDate(n.date))+'</div><h3>'+esc(n.title||'Shënim')+'</h3><p style="white-space:pre-wrap">'+esc(n.body)+'</p><div class="actions note-controls">'+btn('Ndrysho','edit:'+n.id)+btn('Fshi','delete:'+n.id,'','delete')+'</div></article>').join('')+'</div>';shell(html,'/ditari','Ditari')}
 function noteDialog(id){const n=id?state.notes.find(x=>x.id===id):null;modal.innerHTML='<div class="overlay"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="modal-heading"><button class="iconbtn close" data-action="close" aria-label="Mbyll">'+icon('close')+'</button><h2 id="modal-heading">'+(n?'Ndrysho shënimin':'Shënim i ri')+'</h2><form id="note-form" data-id="'+esc(id||'')+'"><label for="title">Titulli (opsional)</label><input id="title" placeholder="Si e quaj këtë ditë?" value="'+esc(n?.title||'')+'" maxlength="120"><label for="note">Shënimi</label><textarea id="note" required placeholder="Shkruaj lirshëm. Askush tjetër nuk e lexon." maxlength="30000">'+esc(n?.body||'')+'</textarea><div class="actions">'+btn('Anulo','close')+'<button class="button primary" type="submit">Ruaj</button></div></form></div></div>';document.getElementById('title').focus()}
 function auth(){cleanup();const reg=location.pathname==='/register';document.title='Mendja — '+(reg?'Regjistrohu':'Hyr');app.innerHTML='<div class="login"><div class="login-box"><div class="brand"><img class="logo" src="/static/breeze.svg" width="44" height="44" alt="">Mendja</div><h1>'+(reg?'Krijo llogari':'Mirë se u ktheve')+'</h1><p class="muted">'+(reg?'Regjistrohu në Mendja':'Hyr në llogarinë tënde')+'</p><form id="auth-form" data-mode="'+(reg?'register':'login')+'">'+(reg?'<label for="name">Emri</label><input id="name" required autocomplete="name">':'')+'<label for="email">Email</label><input id="email" type="email" required autocomplete="email"><label for="password">Fjalëkalimi</label><input id="password" type="password" required '+(reg?'minlength="10" autocomplete="new-password"':'autocomplete="current-password"')+'><div id="auth-error" class="error"></div><button type="submit" class="button primary">'+(reg?'Regjistrohu':'Hyr')+'</button></form><p class="muted">'+(reg?'Ke llogari? <a href="/login">Hyr</a>':'Nuk ke llogari? <a href="/register">Krijo llogari</a>')+'</p><button class="button" data-action="demo">Vazhdo pa llogari (demo)</button><p class="tiny muted">Demo: të dhënat ruhen vetëm në këtë shfletues.</p></div></div>'}
@@ -190,11 +190,11 @@ document.addEventListener('submit',async e=>{e.preventDefault();if(e.target.id==
 document.addEventListener('keydown',e=>{if(e.key==='Escape')modal.innerHTML=''});window.addEventListener('popstate',render);
 (async()=>{
  try{
-  const res=await fetch('/static/series.json?v=31');
+  const res=await fetch('/static/series.json?v=36');
   if(!res.ok)throw Error();
   installSeries(await res.json());
  }catch{
-  app.innerHTML='<main><p>Nuk u ngarkua biblioteka e audios.</p><button onclick="location.reload()">Provo përsëri</button></main>';return
+  app.innerHTML='<main><p>Nuk u ngarkuan tekstet.</p><button onclick="location.reload()">Provo përsëri</button></main>';return
  }
  if(window.mendjaDevice){
   demo=true;

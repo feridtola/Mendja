@@ -53,7 +53,7 @@ function dashboard(d,pick){
   <p>${esc(line)}</p>
   ${track?`<div class="daily-link">
    <a href="/meditimi/${track.id}"><small>${esc(category.title)}</small><strong>${esc(track.title)}</strong></a>
-   <button type="button" class="roundplay" data-action="start" data-url="/meditimi/${track.id}" aria-label="Luaj ${esc(track.title)}">${icon('play')}</button>
+   ${icon('book')}
   </div>`:`<div class="daily-link"><a href="/kategorite"><strong>Shfleto kategoritë ${arrow()}</strong></a></div>`}
  </section>`;
 }
@@ -112,7 +112,7 @@ async function toggleFavorite(button){
 function favoritesPage(){
  const library=new Map([...meditations,...breaths,...speeches].map(m=>[favoriteKey(m),m]));
  const items=(state.favorites||[]).map(key=>library.get(key)).filter(Boolean);
- const empty='<div class="empty-favorites"><p>Prek zemrën pranë një audioje ose ushtrimi për ta ruajtur këtu.</p>'+linkbtn('Shfleto kategoritë','/kategorite','','arrow')+'</div>';
+ const empty='<div class="empty-favorites"><p>Prek zemrën pranë një teksti ose ushtrimi për ta ruajtur këtu.</p>'+linkbtn('Shfleto kategoritë','/kategorite','','arrow')+'</div>';
  shell((items.length?subhead('Favoritet','/')+playlist(items):'<h1>Favoritet</h1>'+empty),'/favoritet','Favoritet');
 }
 function sos(){
@@ -122,7 +122,7 @@ function sos(){
  ['Ndiej tension në trup','/meditimi/skanimi-trupit'],['Po zemërohem','/meditimi/pauza']],'/sos')
 }
 function profile(){
- shell('<div class="menuhead"><h1>'+esc(user.name)+'</h1>'+icon('profile')+'</div><div class="options"><a href="/ditari">Ditari im · '+state.notes.length+arrow()+'</a><a href="/kategorite">Temat e mia'+arrow()+'</a><a href="/#gjendja">Si ndihem sot?'+arrow()+'</a></div><section class="card profile-summary"><h2>Statistikat</h2><p>Ditë me humor të regjistruar · '+new Set(state.moods.map(x=>x.date)).size+'</p><p>Shënime në ditar · '+state.notes.length+'</p><p>Favoritet · '+(state.favorites||[]).length+'</p><h2>Zëri dhe muzika</h2><div class="actions">'+voiceSwitch()+'</div></section><div class="actions">'+(window.mendjaDevice?btn('Llogaria · Hyr ose menaxho','account','profile'):btn('Dil nga llogaria','logout','logout'))+'</div>','/profili','Profili')
+ shell('<div class="menuhead"><h1>'+esc(user.name)+'</h1>'+icon('profile')+'</div><div class="options"><a href="/ditari">Ditari im · '+state.notes.length+arrow()+'</a><a href="/kategorite">Temat e mia'+arrow()+'</a><a href="/#gjendja">Si ndihem sot?'+arrow()+'</a></div><section class="card profile-summary"><h2>Statistikat</h2><p>Ditë me humor të regjistruar · '+new Set(state.moods.map(x=>x.date)).size+'</p><p>Shënime në ditar · '+state.notes.length+'</p><p>Favoritet · '+(state.favorites||[]).length+'</p><h2>Muzika</h2><div class="actions">'+voiceSwitch()+'</div></section><div class="actions">'+(window.mendjaDevice?btn('Llogaria · Hyr ose menaxho','account','profile'):btn('Dil nga llogaria','logout','logout'))+'</div>','/profili','Profili')
 }
 function categoryList(){
  shell(subhead('Kategoritë','/')+topicGrid(),'/kategorite','Kategoritë')
@@ -140,12 +140,12 @@ function track(m,name=m.title,collection,count){
  const dur=m.times?m.times.reduce((a,b)=>a+b)*m.cycles:0;
  const time=dur?Math.floor(dur/60)+':'+String(dur%60).padStart(2,'0'):durationLabel(m);
  const tag=m.times?'Ritmi '+m.times.filter(Boolean).join(' · '):m.topic==='pohime'?'Pohim':kind==='meditimi'?'Meditim':'Fjalim';
- const meta=collection?count+' audio '+arrow():(m.num?'Audio '+m.num:tag)+' · '+time+(kind==='fjalime'&&state.read.includes(m.id)?' ✓':'');
+ const meta=collection?count+' tekste '+arrow():(m.num?'Tekst '+m.num:m.times?tag:'Tekst')+' · '+time+(kind==='fjalime'&&state.read.includes(m.id)?' ✓':'');
  const cover=['/meditimi','/frymemarrja'].includes(collection)?collection.slice(1):m.id;
  return `<div class="track" data-title="${esc([name,m.title,tag,m.tag].join(' '))}">
   <a href="${collection||url}">${landscape(cover)}
   <span class="song"><strong>${esc(name)}</strong><small>${meta}</small></span></a>
-  <div class="track-tools">${collection?'':favoriteButton(m)}<button class="roundplay" data-action="start" data-url="${url}" aria-label="Luaj ${esc(collection?m.title:name)}" title="Luaj ${esc(m.title)}">${icon('play')}</button></div></div>`
+  <div class="track-tools">${collection?'':favoriteButton(m)}${m.times?`<button class="roundplay" data-action="start" data-url="${url}" aria-label="Luaj ${esc(collection?m.title:name)}" title="Luaj ${esc(m.title)}">${icon('play')}</button>`:''}</div></div>`
 }
 function filterRows(input){
  const clean=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();

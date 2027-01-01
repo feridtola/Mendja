@@ -50,6 +50,7 @@ struct Track: Codable, Identifiable {
         }
     }
 
+    var inNatureList = false { didSet { syncMusic() } }
     private var foreground = false
     private var music: AVAudioPlayer?
     private let queue = AVQueuePlayer()
@@ -61,7 +62,7 @@ struct Track: Codable, Identifiable {
 
     private func syncMusic() {
         let session = AVAudioSession.sharedInstance()
-        let browsing = track == nil && foreground && !session.isOtherAudioPlaying
+        let browsing = !inNatureList && track == nil && foreground && !session.isOtherAudioPlaying
         guard nature == nil && musicEnabled && (playing || browsing) else {
             music?.pause()
             return
@@ -82,7 +83,7 @@ struct Track: Codable, Identifiable {
                 music.volume = 0
                 music.play()
             }
-            music.setVolume(playing ? 0.14 : 0.24,fadeDuration:playing ? 0.45 : 1.6)
+            music.setVolume(playing ? 0.12 : 0.16,fadeDuration:playing ? 0.45 : 1.6)
         } catch {
             music?.pause()
             print("[Mendja] Background music unavailable")

@@ -19,7 +19,7 @@ Eigenständiger Nachbau der albanischen Mendja-Webanwendung. Keine Base44-Abhän
 - Stimmungsauswahl mit lokal gespeicherter Historie; Empfehlungen, Atemtimer, Meditationszeitgeber und Lesestatus.
 - Tagebuch mit Erstellen, Ändern und Löschen.
 - Lokale Konten mit SQLite, PBKDF2-Passworthashes, zufälligen serverseitigen Sitzungen und HttpOnly-Cookies. Demo-Daten liegen ausschließlich im Browser.
-- Albanische Texte mit ElevenLabs und der lokalen Begleitmusik aus `static/qetesi.mp3`. Mit Muzika ein- und ausschaltbar.
+- Albanische Texte mit ElevenLabs und der lokalen Begleitmusik „Rainfall Serenity“ aus `static/qetesi.mp3`. Mit Muzika ein- und ausschaltbar.
 
 ## Grenzen dieser Version
 
@@ -74,6 +74,8 @@ Datenbank und audio_cache bleiben lokal. Für bestehende Installationen diese be
 Bei den Reden erscheint nach einem Tipp auf Play der Browserplayer. Bei blockiertem Autostart ▶ drücken. Hap MP3 öffnet die Datei direkt. Shkarko MP3 lädt sie herunter. Der lokale Server unterstützt Teilabrufe der MP3-Dateien.
 
 ## Texte und Ton
+
+Die 130 aktualisierten Einträge aus den PDFs vom 30.12.2026 sind als `textOnly` markiert. Diese Fassung enthält keine gesprochenen Titel. Die Sekundenwerte sind Schätzungen aus den PDFs. Die Begleitmusik und die sieben Naturklänge bleiben verfügbar. Die Anleitungen zur Sprachgenerierung unten sind optional und kostenpflichtig.
 
 Die albanischen Texte sind eigenständig verfasst. Anregungen für die Übungen geben [WHO, Doing What Matters in Times of Stress](https://www.who.int/publications/i/item/9789240003927) und die NHS Beiträge zu [Sorgen](https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/tackling-your-worries/), [Trauer](https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/grief-bereavement-loss/), [Ärger](https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/anger/) und [Beziehungen](https://www.nhs.uk/every-mind-matters/lifes-challenges/maintaining-healthy-relationships-and-mental-wellbeing/).
 

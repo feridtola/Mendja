@@ -541,7 +541,7 @@ struct Tracks: View {
                 NavigationLink { Quiet() } label: { Label("Qetësi · Ushtrime të frymëmarrjes",systemImage:"wind").panel() }
             }
             if urgent { Safety() }
-            Toggle("Vetëm me audio",isOn:$audioOnly)
+            if rows.contains(where:{ !$0.audio.isEmpty }) { Toggle("Vetëm me audio",isOn:$audioOnly) }
             let matches = rows.filter{ (!audioOnly || !$0.audio.isEmpty) && (search.isEmpty || $0.title.localizedStandardContains(search)) }
             if matches.isEmpty { Text("Nuk ka materiale këtu.") }
             LazyVStack(spacing:0) {
@@ -574,7 +574,7 @@ struct TrackRow: View {
                         }.clipShape(RoundedRectangle(cornerRadius:14)).accessibilityHidden(true)
                     VStack(alignment:.leading,spacing:10) {
                         Text(t.title).font(.headline).fixedSize(horizontal:false,vertical:true)
-                        Text(voice == nil ? "Tekst · "+t.num : "Audio "+t.num+" · ≈ "+String(format:"%d:%02d",t.seconds/60,t.seconds%60))
+                        Text((voice == nil ? "Tekst · " : "Audio ")+t.num+" · ≈ "+String(format:"%d:%02d",t.seconds/60,t.seconds%60))
                             .font(.caption.weight(.medium)).foregroundStyle(muted)
                     }.frame(maxWidth:.infinity,alignment:.leading)
                 }.contentShape(Rectangle())
@@ -614,8 +614,8 @@ struct Detail: View {
                 ForEach(item.audio.keys.sorted(),id:\.self) { voice in
                     Button { player.start(item,voice:voice) } label: { Label(voice,systemImage:"play.fill") }.buttonStyle(.borderedProminent)
                 }
-                if !item.audio.isEmpty { MusicToggle() }
-                if item.audio.isEmpty { Label("Vetëm tekst",systemImage:"book").foregroundStyle(.secondary) }
+                MusicToggle()
+                if item.audio.isEmpty { Label("Tekst · ≈ "+String(format:"%d:%02d",item.seconds/60,item.seconds%60),systemImage:"book").foregroundStyle(.secondary) }
                 if ["panika","simptomat","sistemi-nervor"].contains(item.topic) { Safety() }
                 Text(item.parts.joined(separator:"\n\n")).lineSpacing(6)
                     .fixedSize(horizontal:false,vertical:true)
@@ -822,6 +822,8 @@ struct NatureSounds: View {
                     }.buttonStyle(.plain).accessibilityLabel((playing ? "Pauzë " : "Luaj ")+name)
                 }
             }.clipShape(RoundedRectangle(cornerRadius:20))
-        }.padding(.horizontal).background(navy).navigationTitle("Tingujt e natyrës").navigationBarTitleDisplayMode(.inline)
+        }.onAppear { player.inNatureList = true }
+        .onDisappear { player.inNatureList = false }
+        .padding(.horizontal).background(navy).navigationTitle("Tingujt e natyrës").navigationBarTitleDisplayMode(.inline)
     }
 }

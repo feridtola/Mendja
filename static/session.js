@@ -12,13 +12,14 @@ function unlock(){
 }
 // Android owns one native loop across both activities. The browser streams the same file.
 function accompaniment(on,paused=false){
+ if(location.pathname.replace(/\/$/,'')==='/kategorite/tingujt'){on=false;paused=true}
  if(window.MendjaMusic){
   window.MendjaMusic.mix(on?'voice':paused?'pause':'browse',music);
   return;
  }
  if(!on||!music){background?.pause();return}
  if(!background){
-  background=new Audio('/static/qetesi.mp3');
+  background=new Audio('/static/qetesi.mp3?v=2');
   background.loop=true;
   const gain=ctx.createGain();
   gain.gain.value=.14;
@@ -28,7 +29,7 @@ function accompaniment(on,paused=false){
 }
 function switchMusic(b){
  music=!music;b.setAttribute('aria-pressed',String(music));
- const playing=session?.playing||(remoteAudio&&!remoteAudio.paused);
+ const playing=document.querySelector('[data-reading]')||session?.playing||(remoteAudio&&!remoteAudio.paused);
  if(playing&&music)unlock().catch(()=>toast('Prek përsëri për muzikën.'));
  accompaniment(!!playing,!!session?.elapsed||!!remoteAudio);
 }
@@ -43,7 +44,7 @@ function disposeSession(){
 }
 // Estimate before the first listen. Keep measured lengths separate by voice and tempo.
 function durationKey(item){
- return 'mendja:duration:075:'+(item.parts?'single-v1:':'')+currentVoice+':'+item.id+':'+item.body.length;
+ return 'mendja:duration:075:'+(item.parts?'pdf-v2:':'')+currentVoice+':'+item.id+':'+item.body.length;
 }
 function rememberDuration(item,seconds){
  if(!Number.isFinite(seconds)||seconds<=0)return;
@@ -96,6 +97,17 @@ function toggleGuide(button){
 }
 function showSession(m){
  const breathing=!!m.times;
+ if(!breathing && (m.textOnly || !m.parts)){
+  const category=find(categories,m.topic);
+  const parent=category?'/kategorite/'+category.id:'/kategorite';
+  const warning=['panika','simptomat','sistemi-nervor'].includes(m.topic)?panicNotice():'';
+  const paragraphs=m.body.split('\n\n').map(p=>'<p>'+esc(p)+'</p>').join('');
+  shell(back(parent,category?.title||'Kategoritë')+'<div class="eyebrow">Tekst · '+durationLabel(m)+'</div><h1>'+esc(m.title)+'</h1><div class="actions">'+favoriteButton(m)+musicButton()+'</div>'+warning+'<article class="reading" data-reading>'+paragraphs+'</article>'+notice(),parent,m.title);
+  if(music&&!window.MendjaMusic)unlock().then(()=>{
+   if(document.querySelector('[data-reading]'))accompaniment(true);
+  }).catch(()=>{});
+  return;
+ }
  const rhythm=m.times||((m.topic==='frymemarrja'||m.id==='panika-fryma')?
   (Number(m.num)===3?[3,0,3]:Number(m.num)===4?[3,0,5]:[4,0,4]):null);
  const guide=rhythm&&!breathing?'<button class="pill guide-toggle" aria-pressed="true" data-action="guide">Ritmi vizual</button><p class="muted tiny">Ritëm orientues, i pavarur nga zëri. Ndiq frymën tënde.</p>':'';

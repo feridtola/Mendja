@@ -29,7 +29,7 @@ html = re.sub('<link [^>]*https://fonts[^>]*>', '',page.read_text())
 page.write_text(html.replace('<head>', '''<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; form-action 'none'; base-uri 'none'"><script src="/static/device.js"></script>'''))
 shutil.copyfile(here/'device.js',static/'device.js')
 for row in lib.SERIES:
-    if not free(row):
+    if row.get('textOnly') or not free(row):
         continue
     for voice, label in [('Grua','lauren')]:
         ids = lib.recording_ids(row,voice)
