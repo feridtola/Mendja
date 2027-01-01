@@ -720,11 +720,12 @@ struct PlusOffer: View {
 }
 
 private struct NatureData: Decodable {
+    let freePreview:Bool
     let sounds:[String]
     let days:[[String]]
     static let shared: NatureData = {
         guard let data = try? Data(contentsOf:content.appendingPathComponent("nature.json")),
-              let catalog = try? JSONDecoder().decode(Self.self,from:data) else { return Self(sounds:[],days:[]) }
+              let catalog = try? JSONDecoder().decode(Self.self,from:data) else { return Self(freePreview:false,sounds:[],days:[]) }
         return catalog
     }()
 }
@@ -743,18 +744,19 @@ private struct NatureTile: View {
 struct DailyShelf: View {
     @EnvironmentObject var player:Player
     @EnvironmentObject var plus:PlusStore
+    private var unlocked:Bool { NatureData.shared.freePreview || plus.active }
     @ViewState private var offer = false
     var body: some View {
         VStack(alignment:.leading) {
             HStack {
                 Text("Frymëzim ditor").font(.title2.bold())
                 Spacer()
-                Text("PLUS").font(.caption.bold()).foregroundStyle(.yellow)
+                if !NatureData.shared.freePreview { Text("PLUS").font(.caption.bold()).foregroundStyle(.yellow) }
             }
             TimelineView(.everyMinute) { tick in
                 ScrollView(.horizontal,showsIndicators:false) {
                     LazyHStack(spacing:12) {
-                        ForEach(0..<7,id:\.self) { offset in
+                        ForEach(0..<(NatureData.shared.freePreview ? NatureData.shared.days.count : 7),id:\.self) { offset in
                             card(Calendar.current.date(byAdding:.day,value:offset,to:tick.date) ?? tick.date)
                         }
                     }.scrollTargetLayout()
@@ -769,11 +771,11 @@ struct DailyShelf: View {
         if days.indices.contains(i) {
             let item = days[i]
             Button {
-                if plus.active { player.playNature(i%7,title:item[0],lines:Array(item.dropFirst()),minutes:1) }
+                if unlocked { player.playNature(i%7,title:item[0],lines:Array(item.dropFirst()),minutes:1) }
                 else { offer = true }
             } label: {
                 VStack(alignment:.leading) {
-                    Text(date.formatted(.dateTime.weekday(.wide).locale(Locale(identifier:"sq"))).capitalized)
+                    Text(date.formatted(.dateTime.locale(Locale(identifier:"sq")).weekday(.wide).day().month(.abbreviated)).capitalized)
                         .font(.caption.bold()).padding(8).background(.white,in:Capsule()).foregroundStyle(navy)
                     Spacer()
                     Image(systemName:"play.fill").padding(16).background(accent,in:Circle()).foregroundStyle(navy).frame(maxWidth:.infinity)
@@ -781,14 +783,14 @@ struct DailyShelf: View {
                     HStack {
                         Text(item[0]).font(.title3.bold()).multilineTextAlignment(.leading).fixedSize(horizontal:false,vertical:true)
                         Spacer()
-                        if !plus.active { Image(systemName:"lock.fill").foregroundStyle(.yellow) }
+                        if !unlocked { Image(systemName:"lock.fill").foregroundStyle(.yellow) }
                     }
                 }.padding().frame(width:258).frame(minHeight:290)
                 .background(LinearGradient(colors:[.clear,navy.opacity(0.15),navy],startPoint:.top,endPoint:.bottom))
                 .background { GeometryReader { g in
                     NatureTile(index:(i+7)%9).frame(width:max(g.size.width,g.size.height),height:max(g.size.width,g.size.height)).position(x:g.size.width/2,y:g.size.height/2)
                 } }.clipShape(RoundedRectangle(cornerRadius:22))
-            }.buttonStyle(.plain).accessibilityHint(plus.active ? "Luaj" : "Shiko abonimet")
+            }.buttonStyle(.plain).accessibilityHint(unlocked ? "Luaj" : "Shiko abonimet")
         }
     }
 }

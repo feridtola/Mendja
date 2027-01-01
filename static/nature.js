@@ -1,5 +1,6 @@
 'use strict';
 const natureData = {
+ "freePreview":true,
  "sounds":["Kënga e zogjve","Zjarri i kampit","Valët e detit","Bubullima të largëta","Shi në dritare","Gurgullima e përroit","Fëshfërima e gjetheve"],
  "days":[
   ["Vetëm hapi i parë","Zgjidh diçka që e ke shtyrë prej ditësh.","Cili është veprimi më i vogël që mund të bësh?","Mbase mjafton të hapësh një faqe të bardhë.","Shkruaj rreshtin e parë. Për sot, kjo është një nisje."],
@@ -24,20 +25,20 @@ function natureArt(i){
  return 'background-position:'+(i%3)*50+'% '+Math.floor(i/3)*50+'%';
 }
 function inspirationShelf(now=new Date()){
- const active=window.MendjaPlus?.active();
- const cards=Array.from({length:7},(_,offset)=>{
+ const active=natureData.freePreview||window.MendjaPlus?.active();
+ const cards=Array.from({length:natureData.freePreview?natureData.days.length:7},(_,offset)=>{
   const date=new Date(now.getFullYear(),now.getMonth(),now.getDate()+offset,12);
   const i=Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000%natureData.days.length;
-  const weekday=date.toLocaleDateString('sq',{weekday:'long'});
+  const weekday=date.toLocaleDateString('sq',{weekday:'long',day:'numeric',month:'short'});
   return `<button class="day-card" data-daily="${i}"><span class="nature-art" style="${natureArt((i+7)%9)}"></span>
    <small>${esc(weekday)}</small><span class="nature-control">${icon('play')}</span>
    <strong>${esc(natureData.days[i][0])}${active?'':icon('lock')}</strong></button>`;
  }).join('');
- return `<section id="inspiration"><div class="between"><h2>Frymëzim ditor</h2><b>PLUS</b></div><div class="day-strip">${cards}</div><div id="nature-player" hidden></div></section>`;
+ return `<section id="inspiration"><div class="between"><h2>Frymëzim ditor</h2>${natureData.freePreview?'':'<b>PLUS</b>'}</div><div class="day-strip">${cards}</div><div id="nature-player" hidden></div></section>`;
 }
 window.refreshDaily=()=>{
  const shelf=el('inspiration');
- if(!shelf)return;
+ if(!shelf||natureData.freePreview)return;
  if(natureSession?.daily)endNature();
  shelf.outerHTML=inspirationShelf();
 };
@@ -78,7 +79,7 @@ async function toggleNature(s){
   try{
    await unlock();
    if(!s.buffer){
-    const res=await fetch('/static/nature'+s.index+'.mp3');
+    const res=await fetch('/static/nature'+s.index+'.mp3?v=2');
     if(!res.ok)throw Error();
     s.buffer=await ctx.decodeAudioData(await res.arrayBuffer());
    }
@@ -124,7 +125,7 @@ document.addEventListener('click',event=>{
  }
  const card=event.target.closest('[data-daily]');
  if(!card)return;
- if(window.MendjaPlus?.active()){
+ if(natureData.freePreview||window.MendjaPlus?.active()){
   const i=Number(card.dataset.daily);
   startNature(i%7,natureData.days[i],null);
  }else if(window.MendjaPlus)window.MendjaPlus.showPlans();

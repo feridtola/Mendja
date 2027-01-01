@@ -30,7 +30,7 @@ struct Track: Codable, Identifiable {
         let file = "nature"+String(index)+".mp3"
         do {
             let sound = try AVAudioPlayer(contentsOf:content.appendingPathComponent(file))
-            sound.numberOfLoops = 2*minutes-1
+            sound.numberOfLoops = max(0,Int(ceil(Double(minutes*60) / sound.duration))-1)
             nature = sound
             track = Track(id:"nature-"+title,title:title,tag:"",topic:"nature",quote:"",num:"",cover:"",seconds:minutes*60,parts:lines,audio:[:])
             resume()
