@@ -91,17 +91,19 @@ public class AccountActivity extends Activity {
         b.setText(text); b.setAllCaps(false);
         b.setOnClickListener(v -> click.run());
         b.setTextColor(0xffedf5ff);
-        b.setTextSize(16);
+        b.setTextSize(15);
+        b.setMinHeight(dp(48));
+        b.setMinimumHeight(dp(48));
         b.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         color(b,0xff1b3047);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1,dp(52));
-        lp.bottomMargin = dp(12);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1,LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(10);
         box.addView(b,lp);
         return b;
     }
     private void color(Button b,int background) {
         android.graphics.drawable.GradientDrawable surface = new android.graphics.drawable.GradientDrawable();
-        surface.setCornerRadius(dp(26)); surface.setColor(background);
+        surface.setCornerRadius(dp(24)); surface.setColor(background);
         b.setBackground(new android.graphics.drawable.RippleDrawable(
             android.content.res.ColorStateList.valueOf(0x30777777),surface,null));
         b.setTextColor(background==0xff1b3047 ? 0xffedf5ff : 0xff0d1626);
@@ -132,7 +134,7 @@ public class AccountActivity extends Activity {
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(76),dp(76));
         params.gravity = Gravity.CENTER_HORIZONTAL; params.topMargin = dp(12);
         box.addView(icon,params);
-        label("Mirë se erdhe në Mendja",24);
+        label("Mirë se erdhe në Mendja",32);
         color(button("Vazhdo si vizitor",this::home),0xff66e8a6);
         if (config != null && config.has("url")) {
             color(button("Vazhdo me Google",() -> oauth("google")),0xffffffff);

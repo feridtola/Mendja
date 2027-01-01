@@ -158,6 +158,8 @@ private struct LoginSession: Codable {
     @Published var message = ""
     @Published var visiting = false
     private var signupVerifier: String?
+    private var googleVerifier: String?
+    @Published private(set) var googleStatus = ""
     private static let callback = "com.feridtola.mendja://auth/callback"
     private var browser: ASWebAuthenticationSession?
     private let store: [String:Any]
@@ -188,6 +190,7 @@ private struct LoginSession: Codable {
     }
 
     func visit() {
+        googleStatus = ""
         signupVerifier = nil
         message = ""
         visiting = true
@@ -243,6 +246,7 @@ private struct LoginSession: Codable {
     }
 
     func email(_ address: String, password: String, register: Bool) async throws {
+        googleStatus = ""
         var fields = ["email":address,"password":password]
         var path = "/auth/v1/token?grant_type=password"
         if register {
@@ -261,7 +265,12 @@ private struct LoginSession: Codable {
         try persist(JSONDecoder().decode(LoginSession.self,from:data))
     }
 
-    func confirmEmail(_ url: URL) {
+    func handleReturn(_ url: URL) {
+        if googleVerifier != nil {
+            guard url.scheme == "com.feridtola.mendja", url.host == "auth", url.path == "/callback" else { return }
+            finishGoogle(url)
+            return
+        }
         guard session == nil, !busy, url.scheme == "com.feridtola.mendja",
               url.host == "auth", url.path == "/callback" else { return }
         guard let verifier = signupVerifier,
@@ -294,6 +303,40 @@ private struct LoginSession: Codable {
         UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first ?? UIWindow()
     }
 
+    private func finishGoogle(_ url: URL?) {
+        guard let verifier = googleVerifier else { return }
+        googleVerifier = nil
+        browser?.cancel()
+        browser = nil
+        busy = false
+        googleStatus = "Hyrja me Google nuk u përfundua. Provo përsëri."
+        guard let url, url.scheme == "com.feridtola.mendja", url.host == "auth",
+              url.path == "/callback", let parts = URLComponents(url:url,resolvingAgainstBaseURL:false) else { return }
+        var fragment = URLComponents()
+        fragment.percentEncodedQuery = parts.percentEncodedFragment?.replacingOccurrences(of:"?",with:"%3F")
+        let items = (parts.queryItems ?? []) + (fragment.queryItems ?? [])
+        if items.contains(where: { $0.name == "error" || $0.name == "error_code" || $0.name == "error_description" }) {
+            googleStatus = "Hyrja me Google nuk është e disponueshme tani. Provo me email ose vazhdo si vizitor."
+            #if DEBUG
+            print("[Mendja Auth] OAuth callback error. Check Supabase Auth logs.")
+            #endif
+            return
+        }
+        guard let code = parts.queryItems?.first(where:{$0.name == "code"})?.value, !code.isEmpty else { return }
+        googleStatus = "Po përfundon hyrja me Google…"
+        run {
+            do {
+                try await self.exchange(code,verifier)
+                self.googleStatus = ""
+            } catch {
+                self.googleStatus = "Sesioni me Google nuk u hap. Provo përsëri."
+                #if DEBUG
+                print("[Mendja Auth] Google session exchange or storage failed.")
+                #endif
+            }
+        }
+    }
+
     func oauth(_ provider: String) {
         guard !busy,let base = config["url"] else { return }
         let verifier = UUID().uuidString + UUID().uuidString
@@ -305,21 +348,16 @@ private struct LoginSession: Codable {
         signupVerifier = nil
         message = ""
         busy = true
+        googleVerifier = verifier
+        googleStatus = "Po pritet përgjigjja nga Google…"
         browser = ASWebAuthenticationSession(url:parts.url!,callbackURLScheme:scheme) { [weak self] url,_ in
             Task { @MainActor in
-                guard let self else { return }
-                self.browser = nil
-                self.busy = false
-                guard let url else { self.message = "Hyrja me Google nuk u përfundua."; return }
-                guard url.scheme == scheme,url.host == "auth",url.path == "/callback",
-                      let code = URLComponents(url:url,resolvingAgainstBaseURL:false)?.queryItems?.first(where:{$0.name == "code"})?.value else {
-                    self.message = "Hyrja nuk u përfundua."; return
-                }
-                self.run { try await self.exchange(code,verifier) }
+                guard let self, self.googleVerifier == verifier else { return }
+                self.finishGoogle(url)
             }
         }
         browser?.presentationContextProvider = self
-        if browser?.start() != true { busy = false; browser = nil; message = "Shfletuesi nuk u hap." }
+        if browser?.start() != true { finishGoogle(nil); googleStatus = "Shfletuesi nuk u hap." }
     }
 }
 
@@ -334,7 +372,7 @@ struct AppEntry: View {
                 Welcome()
             }
         }
-        .onOpenURL { account.confirmEmail($0) }
+        .onOpenURL { account.handleReturn($0) }
         .onChange(of:account.session?.user.id) { _,_ in player.stop() }
     }
 }
@@ -350,9 +388,9 @@ private struct Welcome: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing:18) {
+            VStack(spacing:14) {
                 VStack(alignment:.leading,spacing:4) {
-                    Text("Mirë se erdhe në").font(.headline)
+                    Text("Mirë se erdhe në").font(.title.bold())
                     Text("Mendja").font(.largeTitle.bold())
                 }.foregroundStyle(.white).padding(20)
                     .frame(maxWidth:.infinity,minHeight:145,alignment:.leading)
@@ -364,18 +402,22 @@ private struct Welcome: View {
                     account.visit()
                 } label: {
                     Label("Vazhdo si vizitor",systemImage:"person")
-                        .frame(maxWidth:.infinity,minHeight:52)
+                        .frame(maxWidth:.infinity,minHeight:44)
                         .background(Color(red:0.40,green:0.91,blue:0.65),in:Capsule())
-                        .foregroundStyle(navy).font(.headline)
+                        .foregroundStyle(navy).font(.subheadline.bold())
                 }
                 if account.enabled {
                     Button { account.oauth("google") } label: {
-                        Text("Vazhdo me Google").font(.headline).frame(maxWidth:.infinity,minHeight:50)
+                        Text("Vazhdo me Google").font(.subheadline.bold()).frame(maxWidth:.infinity,minHeight:44)
                             .foregroundStyle(navy).background(.white,in:Capsule())
                     }
+                    if !account.googleStatus.isEmpty {
+                        Text(account.googleStatus).font(.subheadline).foregroundStyle(accent)
+                            .multilineTextAlignment(.center).accessibilityLabel(account.googleStatus)
+                    }
                     Text("Vazhdo me Apple · Së shpejti")
-                        .font(.headline).foregroundStyle(muted)
-                        .frame(maxWidth:.infinity,minHeight:50)
+                        .font(.subheadline.bold()).foregroundStyle(muted)
+                        .frame(maxWidth:.infinity,minHeight:44)
                         .background(panelColor,in:Capsule())
                         .accessibilityAddTraits(.isButton).disabled(true)
                     Button {
@@ -383,8 +425,8 @@ private struct Welcome: View {
                         if !emailExpanded { password = ""; account.message = "" }
                     } label: {
                         Label("Vazhdo me Email",systemImage:"envelope")
-                            .font(.headline).foregroundStyle(.white)
-                            .frame(maxWidth:.infinity,minHeight:50)
+                            .font(.subheadline.bold()).foregroundStyle(.white)
+                            .frame(maxWidth:.infinity,minHeight:44)
                             .background(panelColor,in:Capsule())
                             .overlay(alignment:.trailing) {
                                 Image(systemName:emailExpanded ? "chevron.up" : "chevron.down")
@@ -413,8 +455,8 @@ private struct Welcome: View {
                                 register = false
                             }
                         } label: {
-                            Text(register ? "Krijo llogarinë" : "Hyr me email").font(.headline)
-                                .frame(maxWidth:.infinity,minHeight:50).foregroundStyle(navy).background(accent,in:Capsule())
+                            Text(register ? "Krijo llogarinë" : "Hyr me email").font(.subheadline.bold())
+                                .frame(maxWidth:.infinity,minHeight:44).foregroundStyle(navy).background(accent,in:Capsule())
                         }.disabled(!email.contains("@") || password.isEmpty || (register && password.count < 8))
                     }
                     if account.busy { ProgressView() }
