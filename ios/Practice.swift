@@ -342,6 +342,7 @@ struct AppEntry: View {
 private struct Welcome: View {
     @ObservedObject private var account = Account.shared
     @EnvironmentObject private var lib: Library
+    @ViewState private var emailExpanded = false
     @ViewState private var register = false
     @ViewState private var address = ""
     @ViewState private var password = ""
@@ -350,14 +351,6 @@ private struct Welcome: View {
     var body: some View {
         ScrollView {
             VStack(spacing:18) {
-                Button {
-                    account.visit()
-                } label: {
-                    Label("Vazhdo si vizitor",systemImage:"person")
-                        .frame(maxWidth:.infinity,minHeight:52)
-                        .background(Color(red:0.40,green:0.91,blue:0.65),in:Capsule())
-                        .foregroundStyle(navy).font(.headline)
-                }
                 VStack(alignment:.leading,spacing:4) {
                     Text("Mirë se erdhe në").font(.headline)
                     Text("Mendja").font(.largeTitle.bold())
@@ -367,35 +360,63 @@ private struct Welcome: View {
                         Image(uiImage:lib.images["hero"] ?? UIImage()).resizable().scaledToFill()
                             .overlay(LinearGradient(colors:[navy.opacity(0.85),.clear],startPoint:.leading,endPoint:.trailing))
                     }.clipShape(RoundedRectangle(cornerRadius:24))
+                Button {
+                    account.visit()
+                } label: {
+                    Label("Vazhdo si vizitor",systemImage:"person")
+                        .frame(maxWidth:.infinity,minHeight:52)
+                        .background(Color(red:0.40,green:0.91,blue:0.65),in:Capsule())
+                        .foregroundStyle(navy).font(.headline)
+                }
                 if account.enabled {
                     Button { account.oauth("google") } label: {
                         Text("Vazhdo me Google").font(.headline).frame(maxWidth:.infinity,minHeight:50)
                             .foregroundStyle(navy).background(.white,in:Capsule())
                     }
-                    Picker("Llogaria",selection:$register) {
-                        Text("Hyr").tag(false)
-                        Text("Regjistrohu").tag(true)
-                    }.pickerStyle(.segmented)
-                        .onChange(of:register) { _,_ in password = "" }
-                    VStack(spacing:0) {
-                        TextField("Email",text:$address).keyboardType(.emailAddress).textContentType(.emailAddress)
-                            .textInputAutocapitalization(.never).autocorrectionDisabled().padding()
-                        Divider()
-                        SecureField("Fjalëkalimi",text:$password)
-                            .textContentType(register ? .newPassword : .password).padding()
-                    }.background(panelColor,in:RoundedRectangle(cornerRadius:16))
-                    if register { Text("Përdor të paktën 8 karaktere.").font(.footnote).foregroundStyle(muted) }
+                    Text("Vazhdo me Apple · Së shpejti")
+                        .font(.headline).foregroundStyle(muted)
+                        .frame(maxWidth:.infinity,minHeight:50)
+                        .background(panelColor,in:Capsule())
+                        .accessibilityAddTraits(.isButton).disabled(true)
                     Button {
-                        let signup = register, input = password, mail = email
-                        account.run {
-                            try await account.email(mail,password:input,register:signup)
-                            password = ""
-                            register = false
-                        }
+                        withAnimation(.easeInOut(duration:0.2)) { emailExpanded.toggle() }
+                        if !emailExpanded { password = ""; account.message = "" }
                     } label: {
-                        Text(register ? "Krijo llogarinë" : "Hyr me email").font(.headline)
-                            .frame(maxWidth:.infinity,minHeight:50).foregroundStyle(navy).background(accent,in:Capsule())
-                    }.disabled(!email.contains("@") || password.isEmpty || (register && password.count < 8))
+                        Label("Vazhdo me Email",systemImage:"envelope")
+                            .font(.headline).foregroundStyle(.white)
+                            .frame(maxWidth:.infinity,minHeight:50)
+                            .background(panelColor,in:Capsule())
+                            .overlay(alignment:.trailing) {
+                                Image(systemName:emailExpanded ? "chevron.up" : "chevron.down")
+                                    .foregroundStyle(accent).padding(.trailing,18)
+                            }
+                    }.accessibilityValue(emailExpanded ? "Hapur" : "Mbyllur")
+                    if emailExpanded {
+                        Picker("Llogaria",selection:$register) {
+                            Text("Hyr").tag(false)
+                            Text("Regjistrohu").tag(true)
+                        }.pickerStyle(.segmented)
+                            .onChange(of:register) { _,_ in password = "" }
+                        VStack(spacing:0) {
+                            TextField("Email",text:$address).keyboardType(.emailAddress).textContentType(.emailAddress)
+                                .textInputAutocapitalization(.never).autocorrectionDisabled().padding()
+                            Divider()
+                            SecureField("Fjalëkalimi",text:$password)
+                                .textContentType(register ? .newPassword : .password).padding()
+                        }.background(panelColor,in:RoundedRectangle(cornerRadius:16))
+                        if register { Text("Përdor të paktën 8 karaktere.").font(.footnote).foregroundStyle(muted) }
+                        Button {
+                            let signup = register, input = password, mail = email
+                            account.run {
+                                try await account.email(mail,password:input,register:signup)
+                                password = ""
+                                register = false
+                            }
+                        } label: {
+                            Text(register ? "Krijo llogarinë" : "Hyr me email").font(.headline)
+                                .frame(maxWidth:.infinity,minHeight:50).foregroundStyle(navy).background(accent,in:Capsule())
+                        }.disabled(!email.contains("@") || password.isEmpty || (register && password.count < 8))
+                    }
                     if account.busy { ProgressView() }
                     if !account.message.isEmpty { Text(account.message).foregroundStyle(accent) }
                 } else { Text("Hyrja online nuk është konfiguruar ende.") }

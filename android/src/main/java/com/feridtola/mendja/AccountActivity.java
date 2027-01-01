@@ -25,7 +25,7 @@ public class AccountActivity extends Activity {
     private JSONObject config, session;
     private LinearLayout box;
     private String address = "", verifier, notice = "";
-    private boolean registering;
+    private boolean registering, emailExpanded;
     private boolean busy;
 
     @Override public void onCreate(Bundle state) {
@@ -50,6 +50,7 @@ public class AccountActivity extends Activity {
         boolean profile = getIntent().getBooleanExtra("profile",false);
         if (session != null && !profile) { home(); return; }
         if (state != null) {
+            emailExpanded = state.getBoolean("emailExpanded");
             notice = state.getString("notice","");
             verifier = state.getString("pkce");
             address = state.getString("email",""); registering = state.getBoolean("register");
@@ -59,6 +60,7 @@ public class AccountActivity extends Activity {
     }
     @Override protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
+        out.putBoolean("emailExpanded",emailExpanded);
         out.putString("notice",notice);
         out.putString("pkce",verifier);
         out.putString("email",address); out.putBoolean("register",registering);
@@ -119,7 +121,6 @@ public class AccountActivity extends Activity {
             button("Kthehu",this::finish);
             return;
         }
-        color(button("Vazhdo si vizitor",this::home),0xff66e8a6);
         ImageView icon = new ImageView(this);
         icon.setImageResource(R.drawable.mendja);
         icon.setClipToOutline(true);
@@ -132,37 +133,55 @@ public class AccountActivity extends Activity {
         params.gravity = Gravity.CENTER_HORIZONTAL; params.topMargin = dp(12);
         box.addView(icon,params);
         label("Mirë se erdhe në Mendja",24);
+        color(button("Vazhdo si vizitor",this::home),0xff66e8a6);
         if (config != null && config.has("url")) {
             color(button("Vazhdo me Google",() -> oauth("google")),0xffffffff);
-            if (!notice.isEmpty()) label(notice,15);
-            EditText mail = new EditText(this);
-            mail.setSingleLine(); mail.setHint("Email"); mail.setText(address);
-            mail.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
-            box.addView(mail);
-            EditText pass = new EditText(this);
-            pass.setSingleLine(); pass.setHint("Fjalëkalimi");
-            pass.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-            pass.setSaveEnabled(false);
-            box.addView(pass);
-            if (registering) label("Përdor të paktën 8 karaktere.",14);
-            color(button(registering ? "Krijo llogarinë" : "Hyr me email",() -> {
-                address = mail.getText().toString().trim();
-                String password = pass.getText().toString();
-                if (!android.util.Patterns.EMAIL_ADDRESS.matcher(address).matches()) {
-                    mail.setError("Kontrollo emailin."); return;
-                }
-                if (password.isEmpty() || (registering && password.length()<8)) {
-                    pass.setError("Kontrollo fjalëkalimin."); return;
-                }
+            Button apple = button("Vazhdo me Apple · Së shpejti",() -> {});
+            apple.setEnabled(false);
+            apple.setTextColor(0xffb5c7d9);
+            Button toggle = button("Vazhdo me Email" + (emailExpanded ? "   ⌃" : "   ⌄"),() -> {
+                emailExpanded = !emailExpanded;
                 notice = "";
-                run(() -> email(password));
-            }),0xff94dfd6);
-            button(registering ? "Ke llogari? Hyr" : "Nuk ke llogari? Regjistrohu",() -> {
-                address = mail.getText().toString().trim();
-                registering = !registering; notice = ""; render();
+                render();
             });
+            toggle.setContentDescription("Vazhdo me Email, " + (emailExpanded ? "hapur" : "mbyllur"));
+            if (!notice.isEmpty()) label(notice,15);
+            if (emailExpanded) emailForm();
         } else label("Hyrja online nuk është konfiguruar ende.",16);
         label("Ditari dhe të preferuarat mbeten në këtë pajisje.",15);
+    }
+    private void emailForm() {
+        EditText mail = new EditText(this);
+        mail.setSingleLine(); mail.setHint("Email"); mail.setText(address);
+        mail.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        mail.addTextChangedListener(new android.text.TextWatcher() {
+            public void beforeTextChanged(CharSequence s,int start,int count,int after) {}
+            public void onTextChanged(CharSequence s,int start,int before,int count) { address = s.toString(); }
+            public void afterTextChanged(android.text.Editable s) {}
+        });
+        box.addView(mail);
+        EditText pass = new EditText(this);
+        pass.setSingleLine(); pass.setHint("Fjalëkalimi");
+        pass.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        pass.setSaveEnabled(false);
+        box.addView(pass);
+        if (registering) label("Përdor të paktën 8 karaktere.",14);
+        color(button(registering ? "Krijo llogarinë" : "Hyr me email",() -> {
+            address = mail.getText().toString().trim();
+            String password = pass.getText().toString();
+            if (!android.util.Patterns.EMAIL_ADDRESS.matcher(address).matches()) {
+                mail.setError("Kontrollo emailin."); return;
+            }
+            if (password.isEmpty() || (registering && password.length()<8)) {
+                pass.setError("Kontrollo fjalëkalimin."); return;
+            }
+            notice = "";
+            run(() -> email(password));
+        }),0xff94dfd6);
+        button(registering ? "Ke llogari? Hyr" : "Nuk ke llogari? Regjistrohu",() -> {
+            address = mail.getText().toString().trim();
+            registering = !registering; notice = ""; render();
+        });
     }
     private void email(String password) throws Exception {
         JSONObject fields = new JSONObject().put("email",address).put("password",password);
