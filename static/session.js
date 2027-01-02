@@ -181,9 +181,21 @@ function mountControls(s){
  <button data-action="closeaudio" aria-label="Mbyll">${icon('close')}</button></div>
  <div><span id="played"></span><input id="seek" type="range" min="0" max="${s.total}" step="any" aria-label="Pozicioni i audios"><span>${stamp(s.total)}</span></div></section>`);
  const slider=el('seek');
- slider.oninput=()=>{slider.dataset.drag='1';el('played').textContent=stamp(slider.value)};
- slider.onchange=()=>{delete slider.dataset.drag;seekSession(Number(slider.value))};
- slider.onpointercancel=()=>{delete slider.dataset.drag;refreshControls(s)};
+ let pending;
+ function commit(){
+  clearTimeout(pending);
+  if(session!==s||slider!==el('seek')||!slider.dataset.drag)return;
+  delete slider.dataset.drag;
+  seekSession(Number(slider.value));
+ }
+ slider.oninput=()=>{
+  slider.dataset.drag='1';
+  el('played').textContent=stamp(slider.value);
+  clearTimeout(pending);
+  pending=setTimeout(commit,100);
+ };
+ slider.onchange=slider.onpointerup=slider.onblur=commit;
+ slider.onpointercancel=commit;
  refreshControls(s);
  runLabel(s.playing?'Pauzë':'Luaj',s.playing?'pause':'play');
 }
@@ -203,7 +215,7 @@ function startBuffer(s){
 }
 function seekSession(value){
  const s=session;
- if(!s?.buffer||s.loading)return;
+ if(!s?.buffer||s.loading||!Number.isFinite(value))return;
  if(s.source){s.source.onended=null;s.source.stop();s.source=null}
  s.elapsed=Math.min(s.total,Math.max(0,value));
  if(s.elapsed>=s.total){

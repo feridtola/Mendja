@@ -147,10 +147,29 @@ function shell(content,section,title){
 const moodIcons=['rain','sad','neutral','smile','grin'];
 const moodNames=['Shumë keq','Keq','Në mes','Mirë','Shumë mirë'];
 // A saved mood belongs to the history. Only a fresh click opens the picker.
+function listeningShelf(now=new Date()){
+ const day=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
+ const first=['meditimi','pohime','frymemarrja','gjumi','udhezuara'];
+ const topics=new Set([...first,...categories.map(c=>c.id)]);
+ const cards=[];
+ for(const topic of topics){
+  const tracks=series.filter(m=>m.topic===topic&&m.textOnly===false);
+  if(!tracks.length)continue;
+  const m=tracks[day%tracks.length], tile=topicEmblems[topic];
+  const art=tile>=12?'background-image:url(/static/body-mind.png);background-size:200% 100%;background-position:'+(tile-12)*100+'% center':
+   'background-position:'+(tile%4)*100/3+'% '+Math.floor(tile/4)*50+'%';
+  cards.push(`<button class="day-card listen-card" data-action="start" data-url="/meditimi/${esc(m.id)}">
+   <span class="listen-art" style="${art}" aria-hidden="true"></span>
+   <small>${esc(m.tag)}</small>
+   <span><strong>${esc(m.title)}</strong><span class="listen-time">${icon('play')} Luaj · ${durationLabel(m)}</span></span>
+  </button>`);
+ }
+ return cards.length?`<section class="listening"><h2>Çfarë do të dëgjosh sot?</h2><div class="day-strip">${cards.join('')}</div></section>`:'';
+}
 function home(activeMood=null){
 const d=new Date();
 const recent=state.moods.slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(-7);const hist=recent.length>1?'<div class="history">'+recent.map(x=>'<div class="history-item"><span>'+icon(moodIcons[x.value])+'</span>'+esc(fmtDate(x.date).split(' ').slice(0,2).join(' '))+'</div>').join('')+'</div>':'<p class="muted">Regjistro humorin disa ditë dhe do të shohësh këtu si lëviz.</p>';
-shell(dashboard(d)+'<section id="gjendja" class="card mood"><div class="between"><h2>Si ndihesh tani?</h2><span class="muted tiny">Një prekje mjafton</span></div><div class="mood-grid">'+moodNames.map((x,i)=>'<button class="mood-button '+(activeMood===i?'selected':'')+'" data-action="mood:'+i+'" aria-pressed="'+(activeMood===i)+'">'+moodFace(i,activeMood===i)+esc(x)+'</button>').join('')+'</div></section>'+(activeMood!==null?'<section class="suggestion">'+feelingPicker()+'</section>':'')+inspirationShelf()+topicPreview()+'<div class="mood-log">'+hist+'</div>'+notice(true,true),'/','Kujdes për mendjen tënde');updatePicks()}
+shell(dashboard(d)+'<section id="gjendja" class="card mood"><div class="between"><h2>Si ndihesh tani?</h2><span class="muted tiny">Një prekje mjafton</span></div><div class="mood-grid">'+moodNames.map((x,i)=>'<button class="mood-button '+(activeMood===i?'selected':'')+'" data-action="mood:'+i+'" aria-pressed="'+(activeMood===i)+'">'+moodFace(i,activeMood===i)+esc(x)+'</button>').join('')+'</div></section>'+(activeMood!==null?'<section class="suggestion">'+feelingPicker()+'</section>':'')+listeningShelf()+inspirationShelf()+topicPreview()+'<div class="mood-log">'+hist+'</div>'+notice(true,true),'/','Kujdes për mendjen tënde');updatePicks()}
 function category(c){
  if(!topicTracks(c).length){
   const header='<div class="subhead"><a class="circle" data-return href="/kategorite" aria-label="Kthehu">'+icon('back')+'</a><h1>'+esc(c.title)+'</h1></div>';

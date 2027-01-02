@@ -59,15 +59,31 @@ struct Track: Codable, Identifiable {
         guard let seconds = queue.currentItem?.duration.seconds, seconds.isFinite, seconds > 0 else { return 0 }
         return seconds
     }
+    private var seekTask: Task<Void,Never>?
+    private var pendingPosition: Double?
     var position: Double {
+        if let pendingPosition { return pendingPosition }
         let seconds = queue.currentTime().seconds
         return seconds.isFinite ? min(duration, max(0, seconds)) : 0
     }
 
     func seek(to seconds: Double) {
         guard duration > 0, seconds.isFinite else { return }
-        let target = CMTime(seconds: min(duration, max(0, seconds)), preferredTimescale: 600)
-        queue.seek(to: target, toleranceBefore: .zero, toleranceAfter: .zero)
+        let target = min(duration, max(0, seconds))
+        pendingPosition = target
+        seekTask?.cancel()
+        queue.currentItem?.cancelPendingSeeks()
+        seekTask = Task { [weak self] in
+            // Coalesce rapid slider changes and keep the latest requested position.
+            try? await Task.sleep(for:.milliseconds(45))
+            guard !Task.isCancelled, let self else { return }
+            let time = CMTime(seconds:target, preferredTimescale:600)
+            let done = await self.queue.seek(to:time,toleranceBefore:.zero,toleranceAfter:.zero)
+            guard !Task.isCancelled else { return }
+            self.pendingPosition = nil
+            if done && self.playing { self.queue.play() }
+            self.update()
+        }
     }
 
     func setForeground(_ active: Bool) {
@@ -194,11 +210,20 @@ struct Track: Codable, Identifiable {
     }
     private func update() {
         guard let track else { return }
-        MPNowPlayingInfoCenter.default().nowPlayingInfo = [
+        var info: [String:Any] = [
             MPMediaItemPropertyTitle: track.title, MPMediaItemPropertyArtist: "Mendja",
             MPNowPlayingInfoPropertyPlaybackRate: playing ? 1.0 : 0.0]
+        if duration > 0 {
+            info[MPMediaItemPropertyPlaybackDuration] = duration
+            info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = position
+        }
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = info
     }
     private func clearQueue() {
+        seekTask?.cancel()
+        seekTask = nil
+        pendingPosition = nil
+        queue.currentItem?.cancelPendingSeeks()
         clock?.cancel()
         nature?.stop()
         nature = nil

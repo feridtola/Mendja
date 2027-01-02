@@ -584,6 +584,7 @@ struct Today: View {
                     }
                 }.panel()
                 if let mood { FeelingPanel(mood:mood).id(mood) }
+                ListeningShelf()
                 DailyShelf()
                 Button { tab = 3 } label: { Label("Kategoritë",systemImage:"safari").panel() }
                 Safety(onHome:true)
@@ -786,6 +787,8 @@ struct TrackRow: View {
 }
 struct Detail: View {
     let item: Track
+    var autoplay = false
+    @ViewState private var didAutoplay = false
     @EnvironmentObject var lib: Library
     @EnvironmentObject var player: Player
     var body: some View {
@@ -799,7 +802,16 @@ struct Detail: View {
                 Text(item.parts.joined(separator:"\n\n")).lineSpacing(6)
                     .fixedSize(horizontal:false,vertical:true)
             }.padding(.horizontal,16).padding(.top,16).padding(.bottom,24)
-        }.background(navy).navigationTitle(item.tag).navigationBarTitleDisplayMode(.inline).toolbar {
+        }.background(navy).navigationTitle(item.tag).navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            guard autoplay, !didAutoplay else { return }
+            didAutoplay = true
+            if player.track?.id == item.id {
+                if !player.playing { player.resume() }
+            } else if let voice = item.audio[lib.personal.voice] == nil ? item.audio.keys.sorted().first : lib.personal.voice {
+                player.start(item,voice:voice)
+            }
+        }.toolbar {
             let liked = lib.personal.hearts.contains(item.id)
             Button(liked ? "Hiq nga të preferuarat":"Ruaj",systemImage:liked ? "heart.fill":"heart") {
                 if liked { lib.personal.hearts.remove(item.id) } else { lib.personal.hearts.insert(item.id) }
@@ -923,7 +935,6 @@ private struct NatureTile: View {
 private struct MiniPlayer: View {
     @EnvironmentObject private var player: Player
     let track: Track
-    @ViewState private var preview: Double?
 
     private func time(_ seconds: Double) -> String {
         String(format:"%d:%02d", Int(seconds)/60, Int(seconds)%60)
@@ -962,16 +973,11 @@ private struct MiniPlayer: View {
             } else {
                 TimelineView(.periodic(from:.now, by:0.25)) { _ in
                     let length = player.duration
-                    let current = preview ?? player.position
                     HStack {
-                        Text(time(current))
-                        Slider(value:Binding(get:{ current },set:{ preview = $0 }),
-                               in:0...max(1,length), onEditingChanged:{ editing in
-                            if !editing, let value = preview {
-                                player.seek(to:value)
-                                preview = nil
-                            }
-                        }).disabled(length == 0).accessibilityLabel("Pozicioni i audios")
+                        Text(time(player.position))
+                        Slider(value:Binding(get:{ player.position },set:{ player.seek(to:$0) }),
+                               in:0...max(1,length))
+                            .disabled(length == 0).accessibilityLabel("Pozicioni i audios")
                         Text(time(length))
                     }.font(.caption.monospacedDigit())
                 }
@@ -984,6 +990,62 @@ private struct DailyReading: Identifiable {
     let id: Int
     let date: Date
     let item: [String]
+}
+
+private struct ListeningShelf: View {
+    @EnvironmentObject private var lib: Library
+
+    private func recommendations(_ date: Date) -> [Track] {
+        let calendar = Calendar.current
+        let dateParts = calendar.dateComponents([.year,.month,.day],from:date)
+        var utc = Calendar(identifier:.gregorian)
+        utc.timeZone = TimeZone(secondsFromGMT:0)!
+        let day = Int((utc.date(from:dateParts) ?? date).timeIntervalSince1970 / 86400)
+        let first = ["meditimi","pohime","frymemarrja","gjumi","udhezuara"]
+        let topics = first + lib.topics.map(\.topic).filter { !first.contains($0) }
+        let groups = Dictionary(grouping:lib.all.filter { !$0.audio.isEmpty },by: \.topic)
+        return topics.compactMap { topic in
+            guard let tracks = groups[topic] else { return nil }
+            return tracks[abs(day) % tracks.count]
+        }
+    }
+
+    var body: some View {
+        TimelineView(.everyMinute) { tick in
+            let picks = recommendations(tick.date)
+            if !picks.isEmpty {
+                VStack(alignment:.leading,spacing:10) {
+                    Text("Çfarë do të dëgjosh sot?").font(.title2.bold())
+                    ScrollView(.horizontal,showsIndicators:false) {
+                        LazyHStack(spacing:12) {
+                            ForEach(picks) { item in
+                                NavigationLink {
+                                    Detail(item:item,autoplay:true)
+                                } label: {
+                                    VStack(alignment:.leading,spacing:10) {
+                                        Text(item.tag).font(.caption.bold()).padding(8)
+                                            .background(.white,in:Capsule()).foregroundStyle(navy)
+                                        Spacer(minLength:80)
+                                        Text(item.title).font(.title3.bold()).foregroundStyle(.white)
+                                            .multilineTextAlignment(.leading).fixedSize(horizontal:false,vertical:true)
+                                        Label("Luaj · ≈ " + String(format:"%d:%02d",item.seconds/60,item.seconds%60),systemImage:"play.fill")
+                                            .font(.subheadline.bold()).foregroundStyle(accent)
+                                    }.padding().frame(width:258,alignment:.leading).frame(minHeight:258)
+                                        .background(LinearGradient(colors:[.clear,.clear,navy.opacity(0.86),navy],startPoint:.top,endPoint:.bottom))
+                                        .background {
+                                            GeometryReader { g in
+                                                Image(uiImage:lib.images[item.topic] ?? UIImage()).resizable().scaledToFill()
+                                                    .frame(width:g.size.width,height:g.size.height)
+                                            }
+                                        }.clipShape(RoundedRectangle(cornerRadius:22))
+                                }.buttonStyle(.plain)
+                            }
+                        }.scrollTargetLayout()
+                    }.scrollTargetBehavior(.viewAligned)
+                }
+            }
+        }
+    }
 }
 
 struct DailyShelf: View {
