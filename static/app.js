@@ -139,9 +139,10 @@ function bottomMenu(section){
  ).join('')}</div></nav>`;
 }
 function shell(content,section,title){
- const header=content.startsWith('<div class="subhead"')?'':'<header class="header"><div class="header-inner"><a class="brand" href="/"><img class="logo" src="/static/breeze.svg" width="44" height="44" alt="">Mendja</a><a class="iconbtn" href="/profili" aria-label="Profili">'+icon('profile')+'</a></div></header>';
+ const isHome=content.startsWith('<section class="lake"');
+ const header=isHome||content.startsWith('<div class="subhead"')?'':'<header class="header"><div class="header-inner"><a class="brand" href="/"><img class="logo" src="/static/breeze.svg" width="44" height="44" alt="">Mendja</a><a class="iconbtn" href="/profili" aria-label="Profili">'+icon('profile')+'</a></div></header>';
  document.title=title+' — Mendja';
- app.innerHTML=header+'<main class="workspace">'+content+'</main>'+bottomMenu(section);
+ app.innerHTML=header+'<main class="workspace'+(isHome?' home':'')+'">'+content+'</main>'+bottomMenu(section);
  if(session?.buffer)mountControls(session);
 }
 const moodIcons=['rain','sad','neutral','smile','grin'];

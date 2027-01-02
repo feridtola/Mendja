@@ -38,7 +38,7 @@ struct Personal: Codable {
                 }
             }
         }
-        images["hero"] = UIImage(contentsOfFile: content.appendingPathComponent("hero.png").path)
+        images["hero"] = UIImage(contentsOfFile: content.appendingPathComponent("mendja-lake.jpg").path)
         if FileManager.default.fileExists(atPath:file.path) {
             do { personal = try JSONDecoder().decode(Personal.self, from: Data(contentsOf:file)) }
             catch { readable = false; message = "Të dhënat nuk u hapën. Zhblloko telefonin dhe rihap aplikacionin." }
@@ -587,39 +587,91 @@ struct Today: View {
     @ViewState private var mood: Int?
     let names = ["Shumë keq","Keq","Në mes","Mirë","Shumë mirë"]
     var body: some View {
-        ScrollView {
-            VStack(alignment:.leading,spacing:22) {
-                TimelineView(.everyMinute) { clock in
-                    let calendar = Calendar.current
-                    if let item = lib.dailyTrack(clock.date) {
-                        VStack(alignment:.leading,spacing:16) {
-                            Text(clock.date.formatted(.dateTime.locale(Locale(identifier:"sq")).weekday(.wide).day().month(.wide))).font(.caption.bold()).textCase(.uppercase)
-                            Text(calendar.component(.hour,from:clock.date) < 12 ? "Mirëmëngjes!" : (calendar.component(.hour,from:clock.date) < 18 ? "Mirëdita!" : "Mirëmbrëma!")).font(.largeTitle.bold())
-                            Text(item.quote).font(.headline)
-                            Text(item.tag).font(.caption.bold()).foregroundStyle(.mint)
-                            NavigationLink { Detail(item:item) } label: { Label(item.title,systemImage:"arrow.right.circle.fill") }.buttonStyle(.borderedProminent)
-                        }.padding(22).frame(maxWidth:.infinity,minHeight:330,alignment:.bottomLeading)
-                            .background { Image(uiImage:lib.images["hero"] ?? UIImage()).resizable().scaledToFill().overlay(LinearGradient(colors:[.black.opacity(0.23),navy.opacity(0.93)],startPoint:.top,endPoint:.bottom)) }.clipShape(RoundedRectangle(cornerRadius:28))
-                    } else { Text("Përmbajtja mungon.") }
-                }
-                VStack(alignment:.leading,spacing:16) {
-                    Text("Si ndihesh tani?").font(.title3.bold())
-                    HStack(alignment:.top,spacing:3) {
-                        ForEach(0..<5,id:\.self) { i in
-                            Button { mood = mood == i ? nil : i } label: {
-                                VStack { MoodFace(index:i,selected:mood == i); Text(names[i]).font(.caption2) }.frame(maxWidth:.infinity,minHeight:55)
-                            }.foregroundStyle(mood == i ? Color.mint : Color.white).accessibilityAddTraits(mood == i ? .isSelected : [])
-                        }
+        GeometryReader { screen in
+            ScrollView {
+                VStack(alignment:.leading,spacing:0) {
+                    TimelineView(.everyMinute) { clock in
+                        if let item = lib.dailyTrack(clock.date) {
+                            LakeGreeting(item:item,date:clock.date,width:screen.size.width,inset:screen.safeAreaInsets.top)
+                        } else { Text("Përmbajtja mungon.").padding(.top,screen.safeAreaInsets.top) }
                     }
-                }.panel()
-                if let mood { FeelingPanel(mood:mood).id(mood) }
-                ListeningShelf(openPick:openPick)
-                DailyShelf()
-                Safety(onHome:true)
-            }.padding()
-        }.background(navy).navigationTitle("Mendja").navigationBarTitleDisplayMode(.inline)
+                    VStack(alignment:.leading,spacing:22) {
+                        VStack(alignment:.leading,spacing:16) {
+                            Text("Si ndihesh tani?").font(.title3.bold())
+                            HStack(alignment:.top,spacing:3) {
+                                ForEach(0..<5,id:\.self) { i in
+                                    Button { mood = mood == i ? nil : i } label: {
+                                        VStack { MoodFace(index:i,selected:mood == i); Text(names[i]).font(.caption2) }.frame(maxWidth:.infinity,minHeight:55)
+                                    }.foregroundStyle(mood == i ? Color.mint : Color.white).accessibilityAddTraits(mood == i ? .isSelected : [])
+                                }
+                            }
+                        }.panel()
+                        if let mood { FeelingPanel(mood:mood).id(mood) }
+                        ListeningShelf(openPick:openPick)
+                        DailyShelf()
+                        Safety(onHome:true)
+                    }.padding(.horizontal).padding(.bottom)
+                }
+            }.ignoresSafeArea(edges:.top)
+        }.background(navy).navigationTitle("Mendja").toolbar(.hidden,for:.navigationBar)
     }
 }
+private struct LakeGreeting: View {
+    @EnvironmentObject private var lib: Library
+    let item: Track
+    let date: Date
+    let width: CGFloat
+    let inset: CGFloat
+
+    private var greeting: String {
+        let hour = Calendar.current.component(.hour,from:date)
+        return hour < 12 ? "Mirëmëngjes!" : (hour < 18 ? "Mirëdita!" : "Mirëmbrëma!")
+    }
+
+    var body: some View {
+        let size = min(width,560)
+        let artHeight = max(390,size * 1.14)
+        VStack(alignment:.leading,spacing:0) {
+            VStack(alignment:.leading,spacing:0) {
+                HStack(spacing:8) {
+                    HStack(spacing:1) {
+                        ForEach(0..<2,id:\.self) { side in
+                            Ellipse().fill(LinearGradient(colors:[.mint,accent],startPoint:.top,endPoint:.bottom))
+                                .frame(width:9,height:18).rotationEffect(.degrees(side == 0 ? -45 : 45))
+                                .frame(width:14)
+                        }
+                    }.accessibilityHidden(true)
+                    Text("Mendja")
+                }.font(.title3.bold())
+                Text(date.formatted(.dateTime.locale(Locale(identifier:"sq")).weekday(.wide).day().month(.wide)))
+                    .font(.subheadline.bold()).textCase(.uppercase).padding(.top,30)
+                Text(greeting).font(.system(size:min(46,size * 0.105),weight:.bold))
+                    .lineLimit(1).minimumScaleFactor(0.65)
+                    .frame(width:size * 0.64,alignment:.leading).padding(.top,6)
+            }.padding(.top,inset+10).frame(minHeight:artHeight * 0.62,alignment:.topLeading)
+            Text(item.quote).font(.headline).lineSpacing(2)
+                .frame(maxWidth:size * 0.76,alignment:.leading).fixedSize(horizontal:false,vertical:true)
+            Text(item.tag).font(.subheadline.bold()).foregroundStyle(accent).padding(.top,14)
+            NavigationLink { Detail(item:item,autoplay:!item.audio.isEmpty) } label: {
+                Label(item.title,systemImage:item.audio.isEmpty ? "book.fill" : "play.fill")
+                    .font(.headline).multilineTextAlignment(.leading).fixedSize(horizontal:false,vertical:true)
+                    .padding(.horizontal,18).padding(.vertical,9).frame(minHeight:44)
+                    .foregroundStyle(navy).background(accent,in:Capsule())
+            }.buttonStyle(.plain).padding(.top,7)
+        }.foregroundStyle(.white).padding(.horizontal,24).padding(.bottom,24)
+            .frame(width:width,alignment:.leading).frame(minHeight:artHeight,alignment:.topLeading)
+            .background(alignment:.topTrailing) {
+                Image(uiImage:lib.images["hero"] ?? UIImage()).resizable().scaledToFill()
+                    .frame(width:min(width,artHeight),height:artHeight,alignment:.trailing).clipped()
+                    .overlay(LinearGradient(stops:[
+                        .init(color:.clear,location:0.52),.init(color:navy.opacity(0.55),location:0.72),
+                        .init(color:navy,location:1)
+                    ],startPoint:.top,endPoint:.bottom))
+            }
+
+    }
+}
+
 private struct SOSHelp: View {
     @ViewState private var showNotice = false
     @ViewState private var presented = false

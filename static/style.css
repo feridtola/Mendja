@@ -136,18 +136,20 @@ h1,h2,.brand,.song strong,.evening strong,.login h1{font-family:Poppins,Inter,sy
  main.workspace{padding-top:22px}
  .topic-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
-.lake{display:flex;flex-direction:column;align-items:flex-start;min-height:440px;padding:42px 32px 26px;border-radius:32px;color:#fff;background:linear-gradient(90deg,#01122796,transparent 65%),url('/static/hero.png') center 38%/cover,#051933}
-.lake .eyebrow{color:#e2ebfb;margin:0 0 12px}
-.lake h1{font-size:clamp(36px,4vw,47px);line-height:1.08;letter-spacing:-.045em;max-width:60%;overflow-wrap:anywhere;color:white;margin:0;text-wrap:balance}
-.lake p{font-size:17px;line-height:1.5;color:#f1f6fc;max-width:54%;margin:16px 0 32px;text-shadow:0 1px 5px #081628}
-.daily-link{display:flex;align-items:center;gap:12px;width:100%;margin-top:auto;padding:0 14px 0 20px;border-radius:18px;background:linear-gradient(110deg,#ffe4b2,#ffc382);color:#111b32}
-.daily-link a{flex:1;min-width:0;padding:13px 0;color:inherit;overflow-wrap:anywhere}
-.daily-link small{display:block;color:#783e22;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
-.daily-link strong{display:block;font:600 19px/1.26 Poppins,Inter,sans-serif;margin-top:3px}
-.daily-link .roundplay{width:46px;height:46px;background:#111b32;color:#ffda99}
-.daily-link .icon{fill:currentColor;width:18px;height:18px}
-.daily-link a:hover strong{text-decoration:underline}
-.daily-link .roundplay:hover{background:#32415b}
+main.workspace.home{padding-top:0;--edge:clamp(14px,4.6vw,28px);padding-inline:var(--edge)}
+.lake{--size:min(100vw,560px);--art:max(390px,calc(var(--size)*1.14));margin:0 calc(-1 * var(--edge));padding:0 6% 24px;color:white;min-height:var(--art);background:linear-gradient(to bottom,transparent 52%,#07142688 72%,var(--bg)) top/100% var(--art) no-repeat,url('/static/mendja-lake.jpg') right top/var(--art) var(--art) no-repeat,#071426}
+.lake-head{min-height:calc(var(--art)*.62);padding-top:calc(18px + env(safe-area-inset-top))}
+.lake-brand{display:flex;align-items:center;gap:8px;font-size:21px;font-weight:700}
+.lake-brand svg{width:30px;height:24px}
+.lake .eyebrow{color:white;margin:clamp(28px,9vw,54px) 0 6px;font-size:14px}
+.lake h1{font-size:clamp(28px,9.3vw,48px);line-height:1.1;letter-spacing:-.04em;color:white;margin:0;font-weight:700}
+.lake p{font-size:clamp(16px,4.4vw,20px);line-height:1.32;font-weight:600;max-width:min(83%,430px);margin:0 0 14px;text-shadow:0 1px 5px #081628}
+.lake small{display:block;color:#86efdc;font-size:14px;text-transform:uppercase;font-weight:700;margin-bottom:7px}
+.daily-link{display:inline-flex;align-items:center;gap:10px;max-width:100%;padding:10px 18px;min-height:44px;border-radius:28px;background:#94dfd6;color:#081628;font-size:17px;font-weight:700;text-align:left;line-height:1.25}
+.daily-link .icon{flex:none;width:18px;height:18px}
+.daily-link:hover{background:#b4ffed;color:#081628}
+@media(min-width:640px){.lake{background-image:linear-gradient(90deg,#071426 24%,transparent 60%),url('/static/mendja-lake.jpg')}}
+
 .mood,.suggestion{background:#142135;border:1px solid var(--border);border-radius:24px;padding:28px;margin:0 0 12px}
 .mood h2{font-size:20px;margin:0}
 .mood-button{min-height:70px;font-size:11px;justify-content:center}
@@ -209,17 +211,6 @@ h1,h2,.brand,.song strong,.evening strong,.login h1{font-family:Poppins,Inter,sy
 .workspace .topic-grid a:hover,.workspace .topic-grid a:focus-visible{border-color:var(--accent)}
 .topic-grid a span{text-shadow:0 1px 5px #081226;line-height:1.2;text-wrap:balance}
 @media(max-width:620px){
- .lake{min-height:clamp(348px,93vw,450px);padding:26px 14px 14px;border-radius:24px;
- background:linear-gradient(90deg,#0215318c,transparent 67%),url('/static/hero.png') 74% 48%/cover,#051933}
- .lake h1,.lake .eyebrow,.lake p{margin-left:6px}
- .lake h1{font-size:clamp(24px,6.7vw,34px);max-width:65%}
- .lake .eyebrow{font-size:10px}
- .lake p{font-size:14px;max-width:54%;margin-top:12px;margin-bottom:20px}
- .daily-link{padding:0 10px 0 14px;gap:6px;border-radius:15px}
- .daily-link a{padding:10px 0}
- .daily-link small{font-size:10px}
- .daily-link strong{font-size:15px}
- .daily-link .roundplay{width:44px;height:44px}
  .preview h2,.mood h2{font-size:18px}
  .workspace .topic-grid a{font-size:clamp(10px,3.05vw,15px)}
  .nav{border-radius:20px 20px 0 0}

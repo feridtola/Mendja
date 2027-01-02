@@ -47,14 +47,18 @@ function dashboard(d,pick){
  const weekday=['E diel','E hënë','E martë','E mërkurë','E enjte','E premte','E shtunë'][d.getDay()];
  const {category,track,line}=pick||{line:dailyPick(d).line};
  scheduleDaily(d);
+ const playable=track?.textOnly===false;
  return `<section class="lake" data-day="${localDay(d)}">
-  <div class="eyebrow">${weekday}, ${sqDate(d)}</div>
-  <h1>${greeting}, ${esc(user.name)}.</h1>
+  <div class="lake-head">
+   <div class="lake-brand"><svg viewBox="0 0 32 22" fill="#94efcf" aria-hidden="true"><path d="M15 20Q0 19 0 3Q16 3 15 20M17 20Q32 19 32 3Q16 3 17 20"/></svg>Mendja</div>
+   <div class="eyebrow">${weekday}, ${sqDate(d)}</div>
+   <h1>${greeting}!</h1>
+  </div>
   <p>${esc(line)}</p>
-  ${track?`<div class="daily-link">
-   <a href="/meditimi/${track.id}"><small>${esc(category.title)}</small><strong>${esc(track.title)}</strong></a>
-   ${icon('book')}
-  </div>`:`<div class="daily-link"><a href="/kategorite"><strong>Shfleto kategoritë ${arrow()}</strong></a></div>`}
+  ${track?`<small>${esc(category.title)}</small>${playable?
+   `<button class="daily-link" data-action="start" data-url="/meditimi/${esc(track.id)}">${icon('play')}${esc(track.title)}</button>`:
+   `<a class="daily-link" href="/meditimi/${esc(track.id)}">${icon('book')}${esc(track.title)}</a>`}`:
+   '<a class="daily-link" href="/kategorite">Shfleto kategoritë</a>'}
  </section>`;
 }
 const topicEmblems={

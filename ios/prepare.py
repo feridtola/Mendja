@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory(dir=here, prefix='.build') as temp:
     stage = Path(temp) / 'Content'
     stage.mkdir()
     (stage / "mobile.json").write_text(json.dumps(settings(root)))
-    for name in ['qetesi.mp3', 'hero.png', 'tiles.png', 'body-mind.png']:
+    for name in ['qetesi.mp3', 'mendja-lake.jpg', 'tiles.png', 'body-mind.png']:
         shutil.copyfile(source / name, stage / name)
     nature = json.loads((source/'nature.js').read_text().split('const natureData = ',1)[1].split('};',1)[0]+'}')
     (stage/'nature.json').write_text(json.dumps(nature))
