@@ -67,12 +67,14 @@ function emblem(i){
  ${behind}<path d="${shape}" fill="url(#${gid})"/>${front}
  <g transform="translate(${dx} ${dy})">${expression(mood)}</g></svg>`;
 }
-function moodFace(i){
- const gid='bud'+(++mascotSerial);
- return `<svg class="mood-face" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
- <defs><radialGradient id="${gid}" cx=".34" cy=".25" r=".8"><stop stop-color="#f2f6b9"/><stop offset=".62" stop-color="#abe3b4"/><stop offset="1" stop-color="#63afa3"/></radialGradient></defs>
- <path d="M50 38Q50 11 22 7Q22 28 50 27Q56 5 80 6Q80 28 50 27" fill="url(#${gid})" stroke="#a9deb1" stroke-width="2"/>
- <path d="M7 68C7 43 29 28 50 28S93 43 93 68S70 95 50 95S7 93 7 68" fill="url(#${gid})"/>
- <g transform="translate(-7 1) scale(1.14)">${expression(['sad','worried','neutral','happy','joy'][i])}</g>
- ${i===0?'<path fill="#5ca9e8" d="M26 63Q16 80 26 80T26 63"/>':''}</svg>`;
+function moodFace(i,selected=false){
+ const color=['#c79eff','#8cabff','#73ccff','#8ff5d6','#ffe67a'][i];
+ const eyes=i===1||i===2
+  ? '<circle cx="35" cy="40.5" r="4.5"/><circle cx="65" cy="40.5" r="4.5"/>'
+  : `<path fill="none" stroke="currentColor" stroke-width="5" d="M29 41q6 ${i===0?10:-12} 12 0M59 41q6 ${i===0?10:-12} 12 0"/>`;
+ const mouth=['M34 66Q50 42 66 66','M34 65Q50 46 66 65','M34 61H66','M34 58Q50 80 66 58','M34 56Q50 87 66 56Z'][i];
+ return `<svg class="mood-face" viewBox="0 0 100 100" aria-hidden="true" color="#0d1626" fill="currentColor" stroke-linecap="round">
+ ${selected?'<circle cx="50" cy="50" r="48" stroke="#94dfd6" stroke-width="4" fill="none"/>':''}
+ <circle cx="50" cy="50" r="40" fill="${color}"/>${eyes}
+ <path d="${mouth}" ${i===4?'':'fill="none" stroke="currentColor" stroke-width="5"'}/></svg>`;
 }

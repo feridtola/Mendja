@@ -472,12 +472,54 @@ struct SuggestionCard: View {
     }
 }
 
+private struct MoodFace: View {
+    let index: Int
+    let selected: Bool
+    private static let colors: [Color] = [
+        Color(red:0.78, green:0.62, blue:1),
+        Color(red:0.55, green:0.67, blue:1),
+        Color(red:0.45, green:0.80, blue:1),
+        Color(red:0.56, green:0.96, blue:0.84),
+        Color(red:1, green:0.9, blue:0.48)
+    ]
+
+    var body: some View {
+        Canvas { context, size in
+            context.scaleBy(x:size.width/100, y:size.height/100)
+            let ink = GraphicsContext.Shading.color(navy)
+            let stroke = StrokeStyle(lineWidth:5, lineCap:.round)
+            if selected {
+                context.stroke(Path(ellipseIn:CGRect(x:2,y:2,width:96,height:96)),
+                               with:.color(accent),lineWidth:4)
+            }
+            context.fill(Path(ellipseIn:CGRect(x:10,y:10,width:80,height:80)),
+                         with:.color(Self.colors[index]))
+            for x: CGFloat in [35,65] {
+                if index == 1 || index == 2 {
+                    context.fill(Path(ellipseIn:CGRect(x:x-4.5,y:36,width:9,height:9)),with:ink)
+                } else {
+                    var eye = Path()
+                    eye.move(to:CGPoint(x:x-6,y:41))
+                    eye.addQuadCurve(to:CGPoint(x:x+6,y:41),control:CGPoint(x:x,y:index == 0 ? 51 : 29))
+                    context.stroke(eye,with:ink,style:stroke)
+                }
+            }
+            var mouth = Path()
+            let heights: [CGFloat] = [66,65,61,58,56]
+            let curves: [CGFloat] = [42,46,61,80,87]
+            mouth.move(to:CGPoint(x:34,y:heights[index]))
+            mouth.addQuadCurve(to:CGPoint(x:66,y:heights[index]),control:CGPoint(x:50,y:curves[index]))
+            if index == 4 { context.fill(mouth,with:ink) }
+            else { context.stroke(mouth,with:ink,style:stroke) }
+        }.frame(width:38,height:38).accessibilityHidden(true)
+    }
+}
+
 struct Today: View {
     @Binding var tab: Int
     @EnvironmentObject var lib: Library
     @ViewState private var mood: Int?
     let names = ["Shumë keq","Keq","Në mes","Mirë","Shumë mirë"]
-    let icons = ["cloud.rain","cloud","cloud.sun","sun.min","sun.max"]
     var body: some View {
         ScrollView {
             VStack(alignment:.leading,spacing:22) {
@@ -499,7 +541,7 @@ struct Today: View {
                     HStack(alignment:.top,spacing:3) {
                         ForEach(0..<5,id:\.self) { i in
                             Button { mood = mood == i ? nil : i } label: {
-                                VStack { Image(systemName:icons[i]).font(.title2); Text(names[i]).font(.caption2) }.frame(maxWidth:.infinity,minHeight:55)
+                                VStack { MoodFace(index:i,selected:mood == i); Text(names[i]).font(.caption2) }.frame(maxWidth:.infinity,minHeight:55)
                             }.foregroundStyle(mood == i ? Color.mint : Color.white).accessibilityAddTraits(mood == i ? .isSelected : [])
                         }
                     }
