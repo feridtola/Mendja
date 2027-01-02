@@ -158,7 +158,7 @@ function listeningShelf(now=new Date()){
   const m=tracks[day%tracks.length], tile=topicEmblems[topic];
   const art=tile>=12?'background-image:url(/static/body-mind.png);background-size:200% 100%;background-position:'+(tile-12)*100+'% center':
    'background-position:'+(tile%4)*100/3+'% '+Math.floor(tile/4)*50+'%';
-  cards.push(`<button class="day-card listen-card" data-action="start" data-url="/meditimi/${esc(m.id)}">
+  cards.push(`<button class="day-card listen-card" data-action="start" data-category="${esc(m.topic)}" data-url="/meditimi/${esc(m.id)}">
    <span class="listen-art" style="${art}" aria-hidden="true"></span>
    <small>${esc(m.tag)}</small>
    <span><strong>${esc(m.title)}</strong><span class="listen-time">${icon('play')} Luaj · ${durationLabel(m)}</span></span>
@@ -213,6 +213,8 @@ if(action==='closeaudio'){
 }
 if(action==='start'){
  const alreadyPlaying=session?.playing&&b.dataset.url==='/meditimi/'+session.m.id;
+ // Keep the full topic list behind the player without rendering it before playback.
+ if(b.dataset.category)history.pushState({from:location.pathname},'','/kategorite/'+encodeURIComponent(b.dataset.category));
  navigate(b.dataset.url);if(alreadyPlaying)return;
  document.querySelector('[data-action="run"],[data-action="listen"]')?.click();return
 }else if(action==='search'){

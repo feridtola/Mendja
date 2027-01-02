@@ -260,7 +260,7 @@ struct Root: View {
         // Give every navigation stack a viewport ending above the menu.
         VStack(spacing:0) {
             TabView(selection:$tab) {
-                NavigationStack { Today(tab:selection) }.id(homeID).toolbar(.hidden,for:.tabBar).tag(0)
+                HomeStack(tab:selection).id(homeID).toolbar(.hidden,for:.tabBar).tag(0)
                 NavigationStack { Tracks(title:"Favoritet",rows:lib.all.filter{lib.personal.hearts.contains($0.id)}) }.toolbar(.hidden,for:.tabBar).tag(1)
                 NavigationStack { Tracks(title:"SOS",rows:lib.all.filter{$0.topic == "panika"},urgent:true) }.id(sosID).toolbar(.hidden,for:.tabBar).tag(2)
                 NavigationStack { CollectionView(title:"Kategoritë") }.id(categoriesID).toolbar(.hidden,for:.tabBar).tag(3)
@@ -552,8 +552,39 @@ private struct MoodFace: View {
     }
 }
 
+private enum ListeningRoute: Hashable {
+    case category(String)
+    case audio(String)
+}
+
+private struct HomeStack: View {
+    @Binding var tab: Int
+    @EnvironmentObject private var lib: Library
+    @ViewState private var path: [ListeningRoute] = []
+
+    var body: some View {
+        NavigationStack(path:$path) {
+            Today(tab:$tab) { item in
+                path = [.category(item.topic), .audio(item.id)]
+            }
+            .navigationDestination(for:ListeningRoute.self) { route in
+                switch route {
+                case .category(let topic):
+                    let rows = lib.all.filter { $0.topic == topic }
+                    Tracks(title:rows.first?.tag.capitalized ?? "Kategoritë",rows:rows)
+                case .audio(let id):
+                    if let item = lib.all.first(where:{ $0.id == id }) {
+                        Detail(item:item,autoplay:true)
+                    }
+                }
+            }
+        }
+    }
+}
+
 struct Today: View {
     @Binding var tab: Int
+    let openPick: (Track) -> Void
     @EnvironmentObject var lib: Library
     @ViewState private var mood: Int?
     let names = ["Shumë keq","Keq","Në mes","Mirë","Shumë mirë"]
@@ -584,7 +615,7 @@ struct Today: View {
                     }
                 }.panel()
                 if let mood { FeelingPanel(mood:mood).id(mood) }
-                ListeningShelf()
+                ListeningShelf(openPick:openPick)
                 DailyShelf()
                 Button { tab = 3 } label: { Label("Kategoritë",systemImage:"safari").panel() }
                 Safety(onHome:true)
@@ -993,6 +1024,7 @@ private struct DailyReading: Identifiable {
 }
 
 private struct ListeningShelf: View {
+    let openPick: (Track) -> Void
     @EnvironmentObject private var lib: Library
 
     private func recommendations(_ date: Date) -> [Track] {
@@ -1019,8 +1051,8 @@ private struct ListeningShelf: View {
                     ScrollView(.horizontal,showsIndicators:false) {
                         LazyHStack(spacing:12) {
                             ForEach(picks) { item in
-                                NavigationLink {
-                                    Detail(item:item,autoplay:true)
+                                Button {
+                                    openPick(item)
                                 } label: {
                                     VStack(alignment:.leading,spacing:10) {
                                         Text(item.tag).font(.caption.bold()).padding(8)
