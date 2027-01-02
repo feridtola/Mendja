@@ -83,7 +83,7 @@ function menu(title,items,tab){
   const pack=list||topicTracks(find(categories,id));
   return track(pack[0],name,url,pack.length);
  });
- shell(subhead(title,'/')+(tab==='/sos'?panicNotice():'')+'<div class="playlist">'+rows.join('')+'</div>'+(tab==='/sos'?notice():''),tab,title)
+ shell(subhead(title,'/')+(tab==='/sos'?sosHelp():'')+'<div class="playlist">'+rows.join('')+'</div>'+(tab==='/sos'?notice():''),tab,title)
 }
 function favoriteKey(m){
  const kind=m.times?'frymemarrja':meditations.includes(m)?'meditimi':'fjalime';
@@ -115,11 +115,52 @@ function favoritesPage(){
  const empty='<div class="empty-favorites"><p>Prek zemrën pranë një teksti ose ushtrimi për ta ruajtur këtu.</p>'+linkbtn('Shfleto kategoritë','/kategorite','','arrow')+'</div>';
  shell((items.length?subhead('Favoritet','/')+playlist(items):'<h1>Favoritet</h1>'+empty),'/favoritet','Favoritet');
 }
+function sosHelp(){
+ return `<section class="sos-help">
+ <a class="emergency" href="tel:112">Urgjenca · 112</a>
+ <p>Në Kosovë, në Shqipëri dhe në BE telefono 112 në rast urgjence.</p>
+ <a class="find-care" href="/sos/psikolog"><span><strong>Gjej një psikolog</strong><small>Kërko sipas qytetit në Google Maps</small></span>${arrow()}</a>
+ </section>`;
+}
+function psychologistSearch(){
+ shell(back('/sos','SOS')+`<h1>Gjej një psikolog</h1>
+ <section class="care-search">
+ <h2>Për mbështetje jashtë urgjencave</h2>
+ <label for="care-city">Qyteti</label>
+ <input id="care-city" maxlength="100" placeholder="P.sh. Prishtinë ose Tiranë" autocomplete="address-level2">
+ <p>Kur hap Google Maps, Google merr emrin e qytetit dhe fjalën “Psikolog”. Mendja nuk kërkon vendndodhjen tënde.</p>
+ <a class="button" id="care-map" aria-disabled="true" rel="noreferrer">Hap Google Maps ${arrow()}</a>
+ <p>Mendja nuk i verifikon rezultatet. Kontrollo kualifikimet dhe licencën e psikologut para se të caktosh një takim.</p>
+ </section>`+notice(),'/sos','Gjej një psikolog');
+ const city=el('care-city'),link=el('care-map');
+ function update(){
+  const name=city.value.trim();
+  link.setAttribute('aria-disabled',String(!name));
+  if(!name){link.removeAttribute('href');return}
+  const url=new URL('https://www.google.com/maps/search/');
+  url.searchParams.set('api','1');
+  url.searchParams.set('query','Psikolog '+name);
+  link.href=url.href;
+ }
+ city.oninput=update;
+ city.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing && link.hasAttribute('href'))link.click()};
+ update();
+}
 function sos(){
  menu('Mbështetje tani',[
  ['Po ndiej panik','/kategorite/panika'],['Dua të qetësohem','/frymemarrja/ritmi'],['Mendimet nuk më ndalen','/meditimi/mendimet'],
  ['Ndihem pa rrugëdalje','/fjalime/ti-nuk-je-vetem'],['Kam frikë të provoj','/fjalime/kur-dita-eshte-e-rende'],
- ['Ndiej tension në trup','/meditimi/skanimi-trupit'],['Po zemërohem','/meditimi/pauza']],'/sos')
+ ['Ndiej tension në trup','/meditimi/skanimi-trupit'],['Po zemërohem','/meditimi/pauza']],'/sos');
+ if(history.state?.sosRead)return;
+ modal.innerHTML=`<dialog class="sos-notice" aria-labelledby="sos-heading" aria-describedby="sos-description">
+ <h2 id="sos-heading">SOS · 112</h2>
+ <p id="sos-description">Nëse ti ose dikush tjetër është në rrezik të menjëhershëm, kërko ndihmë tani. Në Kosovë, në Shqipëri dhe në BE telefono <strong>112</strong>. Në vende të tjera telefono numrin lokal të urgjencës.</p>
+ <button autofocus>OK</button></dialog>`;
+ const dialog=modal.querySelector('dialog');
+ const acknowledge=()=>history.replaceState({...history.state,sosRead:true},'');
+ dialog.querySelector('button').onclick=()=>{acknowledge();dialog.close()};
+ dialog.oncancel=acknowledge;
+ dialog.showModal();
 }
 function profile(){
  shell('<div class="menuhead"><h1>'+esc(user.name)+'</h1>'+icon('profile')+'</div><div class="options"><a href="/ditari">Ditari im · '+state.notes.length+arrow()+'</a><a href="/kategorite">Temat e mia'+arrow()+'</a><a href="/#gjendja">Si ndihem sot?'+arrow()+'</a></div><section class="card profile-summary"><h2>Statistikat</h2><p>Ditë me humor të regjistruar · '+new Set(state.moods.map(x=>x.date)).size+'</p><p>Shënime në ditar · '+state.notes.length+'</p><p>Favoritet · '+(state.favorites||[]).length+'</p><h2>Muzika</h2><div class="actions">'+voiceSwitch()+'</div></section><div class="actions">'+(window.mendjaDevice?btn('Llogaria · Hyr ose menaxho','account','profile'):btn('Dil nga llogaria','logout','logout'))+'</div>','/profili','Profili')

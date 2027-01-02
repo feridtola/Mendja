@@ -245,10 +245,12 @@ struct Root: View {
     @EnvironmentObject var lib: Library
     @EnvironmentObject var player: Player
     @ViewState private var tab = 0
+    @ViewState private var sosID = UUID()
     @ViewState private var categoriesID = UUID()
     private var selection: Binding<Int> {
         Binding(get: { tab }, set: { destination in
             if destination == 0 { homeID = UUID() }
+            if destination == 2 { sosID = UUID() }
             if destination == 3 { categoriesID = UUID() }
             tab = destination
         })
@@ -260,7 +262,7 @@ struct Root: View {
             TabView(selection:$tab) {
                 NavigationStack { Today(tab:selection) }.id(homeID).toolbar(.hidden,for:.tabBar).tag(0)
                 NavigationStack { Tracks(title:"Favoritet",rows:lib.all.filter{lib.personal.hearts.contains($0.id)}) }.toolbar(.hidden,for:.tabBar).tag(1)
-                NavigationStack { Tracks(title:"SOS",rows:lib.all.filter{$0.topic == "panika"},urgent:true) }.toolbar(.hidden,for:.tabBar).tag(2)
+                NavigationStack { Tracks(title:"SOS",rows:lib.all.filter{$0.topic == "panika"},urgent:true) }.id(sosID).toolbar(.hidden,for:.tabBar).tag(2)
                 NavigationStack { CollectionView(title:"Kategoritë") }.id(categoriesID).toolbar(.hidden,for:.tabBar).tag(3)
                 NavigationStack { Profile() }.toolbar(.hidden,for:.tabBar).tag(4)
             }
@@ -554,6 +556,80 @@ struct Today: View {
         }.background(navy).navigationTitle("Mendja").navigationBarTitleDisplayMode(.inline)
     }
 }
+private struct SOSHelp: View {
+    @ViewState private var showNotice = false
+    @ViewState private var presented = false
+
+    var body: some View {
+        VStack(alignment:.leading,spacing:14) {
+            Link(destination:URL(string:"tel:112")!) {
+                Label("Urgjenca · 112",systemImage:"phone.fill")
+                    .font(.title3.bold()).foregroundStyle(navy)
+                    .frame(maxWidth:.infinity,minHeight:50)
+                    .background(Color(red:1,green:0.68,blue:0.54),in:RoundedRectangle(cornerRadius:16))
+            }
+            Safety()
+            NavigationLink { PsychologistSearch() } label: {
+                HStack(spacing:12) {
+                    Image(systemName:"map.fill").foregroundStyle(accent)
+                    VStack(alignment:.leading,spacing:4) {
+                        Text("Gjej një psikolog").font(.headline)
+                        Text("Kërko sipas qytetit në Google Maps").font(.subheadline).foregroundStyle(muted)
+                    }
+                    Spacer()
+                    Image(systemName:"chevron.right").foregroundStyle(accent)
+                }.panel()
+            }.buttonStyle(.plain)
+        }
+        .onAppear {
+            if !presented { presented = true; showNotice = true }
+        }
+        .alert("SOS · 112",isPresented:$showNotice) {
+            Button("OK",role:.cancel) {}
+        } message: {
+            Text("Nëse ti ose dikush tjetër është në rrezik të menjëhershëm, kërko ndihmë tani. Në Kosovë, në Shqipëri dhe në BE telefono 112. Në vende të tjera telefono numrin lokal të urgjencës.")
+        }
+    }
+}
+
+private struct PsychologistSearch: View {
+    @Environment(\.openURL) private var openURL
+    @ViewState private var city = ""
+    @ViewState private var failed = false
+    private var query: String { city.trimmingCharacters(in:.whitespacesAndNewlines) }
+
+    private func search() {
+        guard !query.isEmpty, query.count <= 100 else { return }
+        var url = URLComponents(string:"https://www.google.com/maps/search/")
+        url?.queryItems = [URLQueryItem(name:"api",value:"1"),URLQueryItem(name:"query",value:"Psikolog " + query)]
+        guard let destination = url?.url else { failed = true; return }
+        openURL(destination) { accepted in failed = !accepted }
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment:.leading,spacing:16) {
+                Text("Për mbështetje jashtë urgjencave").font(.headline)
+                Text("Qyteti").font(.subheadline.bold())
+                TextField("P.sh. Prishtinë ose Tiranë",text:$city)
+                    .textContentType(.addressCity).autocorrectionDisabled()
+                    .padding().background(panelColor,in:RoundedRectangle(cornerRadius:14))
+                    .accessibilityLabel("Qyteti").submitLabel(.search).onSubmit { search() }
+                if query.count > 100 { Text("Shkruaj deri në 100 karaktere.").font(.footnote) }
+                Text("Kur hap Google Maps, Google merr emrin e qytetit dhe fjalën “Psikolog”. Mendja nuk kërkon vendndodhjen tënde.").font(.footnote).foregroundStyle(muted)
+                Button(action:search) {
+                    Label("Hap Google Maps",systemImage:"arrow.up.right.square")
+                        .font(.headline).frame(maxWidth:.infinity,minHeight:48)
+                }.buttonStyle(.borderedProminent).tint(accent).foregroundStyle(navy)
+                    .disabled(query.isEmpty || query.count > 100)
+                if failed { Text("Google Maps nuk u hap. Kërko “Psikolog” dhe emrin e qytetit në shfletues.") }
+                Text("Mendja nuk i verifikon rezultatet. Kontrollo kualifikimet dhe licencën e psikologut para se të caktosh një takim.").font(.subheadline).foregroundStyle(muted)
+                Safety()
+            }.padding()
+        }.background(navy).navigationTitle("Gjej një psikolog").navigationBarTitleDisplayMode(.inline)
+    }
+}
+
 struct Safety: View {
     var body: some View {
         VStack(alignment:.leading,spacing:8) {
@@ -603,7 +679,7 @@ struct Tracks: View {
             if rows.first?.topic == "frymemarrja" && title != "Favoritet" {
                 NavigationLink { Quiet() } label: { Label("Qetësi · Ushtrime të frymëmarrjes",systemImage:"wind").panel() }
             }
-            if urgent { Safety() }
+            if urgent { SOSHelp() }
             if rows.contains(where:{ !$0.audio.isEmpty }) { Toggle("Vetëm me audio",isOn:$audioOnly) }
             let matches = rows.filter{ (!audioOnly || !$0.audio.isEmpty) && (search.isEmpty || $0.title.localizedStandardContains(search)) }
             if matches.isEmpty { Text("Nuk ka materiale këtu.") }

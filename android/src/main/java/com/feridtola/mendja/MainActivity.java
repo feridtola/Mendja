@@ -46,6 +46,20 @@ public class MainActivity extends Activity {
                 Uri u = r.getUrl();
                 if (r.isForMainFrame() && "mendja-local://account".equals(u.toString()))
                     startActivity(new Intent(MainActivity.this,AccountActivity.class).putExtra("profile",true));
+                if (r.isForMainFrame() && r.hasGesture() && "https".equals(u.getScheme())
+                        && "www.google.com".equals(u.getAuthority()) && "/maps/search/".equals(u.getPath())
+                        && "1".equals(u.getQueryParameter("api"))) {
+                    String query = u.getQueryParameter("query");
+                    if (query != null && query.startsWith("Psikolog ") && query.length() <= 109) {
+                        Uri maps = Uri.parse("https://www.google.com/maps/search/").buildUpon()
+                            .appendQueryParameter("api","1").appendQueryParameter("query",query).build();
+                        try { startActivity(new Intent(Intent.ACTION_VIEW,maps)); }
+                        catch (android.content.ActivityNotFoundException e) {
+                            android.widget.Toast.makeText(MainActivity.this,"Google Maps nuk u hap.",android.widget.Toast.LENGTH_LONG).show();
+                        }
+                    }
+                    return true;
+                }
                 if (r.hasGesture() && "tel".equals(u.getScheme())) {
                     try { startActivity(new Intent(Intent.ACTION_DIAL,u)); }
                     catch (android.content.ActivityNotFoundException ignored) {}
