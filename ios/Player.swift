@@ -53,6 +53,20 @@ struct Track: Codable, Identifiable {
     var inNatureList = false { didSet { syncMusic() } }
     private var foreground = false
     private var music: AVAudioPlayer?
+    private var musicRestart: Task<Void,Never>?
+
+    private func restartMusicForTrack() {
+        musicRestart?.cancel()
+        music?.pause()
+        music?.currentTime = 0
+        musicRestart = Task { [weak self] in
+            try? await Task.sleep(for:.milliseconds(500))
+            guard !Task.isCancelled, let self else { return }
+            self.musicRestart = nil
+            if self.playing { self.syncMusic() }
+        }
+    }
+
     private let queue = AVQueuePlayer()
 
     var duration: Double {
@@ -94,7 +108,7 @@ struct Track: Codable, Identifiable {
     private func syncMusic() {
         let session = AVAudioSession.sharedInstance()
         let browsing = !inNatureList && track == nil && foreground && !session.isOtherAudioPlaying
-        guard nature == nil && musicEnabled && (playing || browsing) else {
+        guard musicRestart == nil && nature == nil && musicEnabled && (playing || browsing) else {
             music?.pause()
             return
         }
@@ -151,6 +165,7 @@ struct Track: Codable, Identifiable {
         error = false
         guard let paths = item.audio[voice], !paths.isEmpty else { error = true; return }
         clearQueue()
+        restartMusicForTrack()
         track = item
         for path in paths {
             let part = AVPlayerItem(url: content.appendingPathComponent(path))
@@ -220,6 +235,8 @@ struct Track: Codable, Identifiable {
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
     }
     private func clearQueue() {
+        musicRestart?.cancel()
+        musicRestart = nil
         seekTask?.cancel()
         seekTask = nil
         pendingPosition = nil

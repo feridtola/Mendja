@@ -11,7 +11,15 @@ function unlock(){
  return ctx.resume();
 }
 // Android owns one native loop across both activities. The browser streams the same file.
-function accompaniment(on,paused=false){
+let musicRestart;
+function accompaniment(on,paused=false,restart=false){
+ clearTimeout(musicRestart);
+ if(on&&restart){
+  if(window.MendjaMusic)window.MendjaMusic.mix('rewind',music);
+  else if(background){background.pause();background.currentTime=0}
+  if(music)musicRestart=setTimeout(()=>accompaniment(true),500);
+  return;
+ }
  if(location.pathname.replace(/\/$/,'')==='/kategorite/tingujt'){on=false;paused=true}
  if(window.MendjaMusic){
   window.MendjaMusic.mix(on?'voice':paused?'pause':'browse',music);
@@ -248,6 +256,8 @@ async function runSession(){
   if(s.source){s.source.onended=null;s.source.stop();s.source=null}
   return;
  }
+ const newPlayback=!s.buffer||s.finished;
+ if(newPlayback&&!s.m.times)accompaniment(false,true);
  if(s.finished){s.elapsed=0;s.finished=false;s.logged=false}
  const button=document.querySelector('[data-action="run"]');
  s.loading=true;button.disabled=true;
@@ -265,7 +275,7 @@ async function runSession(){
    if(el('guide-status'))el('guide-status').textContent='';
   }
   s.started=ctx.currentTime-s.elapsed;
-  s.playing=true;runLabel('Pauzë','pause');accompaniment(true);tick(s);animateBall(s);
+  s.playing=true;runLabel('Pauzë','pause');accompaniment(true,false,newPlayback&&!s.m.times);tick(s);animateBall(s);
  }catch(e){
   if(session!==s)return;
   s.playing=false;accompaniment(false);
@@ -277,6 +287,6 @@ async function runSession(){
  }
 }
 function restartSession(){
- if(session.buffer){seekSession(0);return}
+ if(session.buffer){seekSession(0);if(session.playing)accompaniment(true,false,true);return}
  const m=session.m;clearInterval(timer);disposeSession();showSession(m);
 }

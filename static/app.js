@@ -111,10 +111,11 @@ async function playVoice(kind,item,text,b){
    rememberDuration(selectedSpeech,a.duration);
    el('speech-duration').textContent=durationLabel(selectedSpeech);
    if(a.paused)statusVoice('Gati · '+durationLabel(selectedSpeech)+'. Shtyp ▶.')};
-  a.onplaying=()=>{if(epoch!==audioEpoch)return;accompaniment(true);setPlay(b,'pause','Pauzë');statusVoice('Po luhet')};
+  let restartMusic=true;
+  a.onplaying=()=>{if(epoch!==audioEpoch)return;accompaniment(true,false,restartMusic);restartMusic=false;setPlay(b,'pause','Pauzë');statusVoice('Po luhet')};
   a.onpause=()=>{if(epoch===audioEpoch)accompaniment(false,true);if(epoch!==audioEpoch)return;setPlay(b,'play','Luaj');statusVoice('Në pauzë. Shtyp ▶ për të vazhduar.')};
   a.onwaiting=()=>{if(epoch===audioEpoch)accompaniment(false,true);if(epoch===audioEpoch)statusVoice('Po ngarkohet audioja…')};
-  a.onended=()=>{if(epoch===audioEpoch)accompaniment(false);if(epoch!==audioEpoch)return;setPlay(b,'play','Luaj');statusVoice('Audioja përfundoi.')};
+  a.onended=()=>{restartMusic=true;if(epoch===audioEpoch)accompaniment(false);if(epoch!==audioEpoch)return;setPlay(b,'play','Luaj');statusVoice('Audioja përfundoi.')};
   a.onerror=()=>{if(epoch===audioEpoch)accompaniment(false);if(epoch!==audioEpoch)return;statusVoice('Gabim i player-it ('+(a.error?.code||'e panjohur')+'). Provo Hap MP3.',true);setPlay(b,'play','Luaj')};
   a.src=url;a.load();
   // Safari / mobile may block autoplay after an asynchronous API call.

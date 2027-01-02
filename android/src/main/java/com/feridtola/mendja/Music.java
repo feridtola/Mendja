@@ -54,9 +54,11 @@ final class Music {
     @JavascriptInterface public void mix(String state, boolean enabled) {
         main.post(() -> {
             if (owner.isDestroyed()) return;
-            mode = state;
+            boolean rewind = "rewind".equals(state);
+            mode = rewind ? "pause" : state;
             owner.getSharedPreferences("audio",Context.MODE_PRIVATE).edit().putBoolean("music",enabled).apply();
             update();
+            if (rewind && visible == owner && loop != null) loop.seekTo(0);
         });
     }
 
