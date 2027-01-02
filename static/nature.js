@@ -3,21 +3,119 @@ const natureData = {
  "freePreview":true,
  "sounds":["Kënga e zogjve","Zjarri i kampit","Valët e detit","Bubullima të largëta","Shi në dritare","Gurgullima e përroit","Fëshfërima e gjetheve"],
  "days":[
-  ["Vetëm hapi i parë","Zgjidh diçka që e ke shtyrë prej ditësh.","Cili është veprimi më i vogël që mund të bësh?","Mbase mjafton të hapësh një faqe të bardhë.","Shkruaj rreshtin e parë. Për sot, kjo është një nisje."],
-  ["Hapësirë për pushim","Vëre ku mbështeten këmbët e tua.","Lëri shpatullat të ulen pak, nëse të vjen rehat.","Dëgjo çfarë ndodh mes dy tingujve.","Mund të kthehesh te dita jote me ritmin tënd."],
-  ["Si valët në breg","Sill ndër mend një mendim që kthehet shpesh.","Jepi një emër të shkurtër, si një valë që afrohet.","Ndiq me vëmendje zhurmën e ujit.","Lejoje mendimin të kalojë pa i kërkuar përgjigje tani."],
-  ["Kur planet ndryshojnë","Kujto një plan që sot mori drejtim tjetër.","Pranoje zhgënjimin që mund të ndjesh.","Cila pjesë e planit ka ende rëndësi për ty?","Zgjidh një rrugë të vogël për t’iu afruar."],
-  ["Një fjalë e mirë për veten","Kujto një çast kur u tregove i ashpër me veten.","Çfarë do t’i thoshe një miku në vendin tënd?","Përsërite me ngadalë atë fjali për veten.","Merre këtë fjalë të mirë me vete sot."],
-  ["Kthehu tek e tashmja","Lëre vështrimin të ndalet te një ngjyrë pranë teje.","Dallo një tingull që vjen nga larg.","Ndjeje peshën e duarve në prehër.","Zgjidh një gjë të vetme së cilës do t’i kushtosh vëmendje."],
-  ["Çfarë dua të mbaj?","Kujto një çast të vogël të bukur nga kjo javë.","Kush ishte aty? Çfarë dëgjoje?","Vër re hollësinë që të sjell një buzëqeshje.","Shkruaje me një fjali që ta gjesh përsëri."],
-  ["Një fillim i butë","Mendo për orën e parë të ditës.","Çfarë do ta bënte pak më të lehtë mëngjesin?","Zgjidh një gjest që varet nga ti.","Lëri vend atij gjesti në mëngjesin e ardhshëm."],
-  ["Ngrohtësia e një kujtimi","Kujto një vend ku je ndier mirë.","Si binte drita në atë vend?","Kujto një zë ose një aromë të njohur.","Ruaje këtë hollësi teksa kthehesh këtu."],
-  ["Të thuash mjaft","Vëre sa gjëra po përpiqesh të bësh sot.","Cila prej tyre mund të presë?","Thuaje ngadalë. Këtë mund ta lë për nesër.","Përdore kohën e liruar për diçka që të çlodh."],
-  ["Edhe kjo ditë ka vend","Vëre si po ndihesh, pa e gjykuar.","Mund të zgjedhësh një fjalë për këtë ndjenjë.","Çfarë do të të ndihmonte në këto çaste?","Nëse të duhet shoqëri, shkruaji dikujt që i beson."],
-  ["Dritë pas shiut","Shiko përreth dhe gjej një pikë drite.","Ndiq me sy mënyrën si bie mbi sendet pranë teje.","Kujto një gjë të thjeshtë që të dha kënaqësi sot.","Jepi këtij kujtimi edhe pak kohë."],
-  ["Një falënderim i vogël","Kujto dikë që të ka dëgjuar me kujdes.","Çfarë bëri që të ndiheshe i kuptuar?","Gjej dy fjalë për t’i shprehur mirënjohjen.","Nëse dëshiron, dërgoja sot ato fjalë."],
-  ["Lëre ditën të mbyllet","Kujto një gjë që përfundove sot.","Vëre edhe atë që mbeti përgjysmë.","Përfytyro sikur e vendos mbi një raft deri nesër.","Tani mund t’i japësh vetes kohë për pushim."]
- ]
+  [
+    "Pika tjetër",
+    "Në një ndeshje mund të humbasësh shumë pikë dhe prapë të fitosh.",
+    "Ndoshta sot po mendon ende për një gabim të djeshëm.",
+    "Lëre atë pikë aty ku ra.",
+    "Ku do ta drejtosh vëmendjen tani?",
+    "Roger Federer"
+  ],
+  [
+    "Ende po mësoj",
+    "Kur të vjen të thuash “s’mundem”, shto një fjalë të vogël.",
+    "“Ende.”",
+    "Kujto diçka që dikur të dukej e vështirë e sot e bën pa u menduar.",
+    "Edhe kësaj here mund t’i japësh vetes kohë.",
+    "Carol Dweck"
+  ],
+  [
+    "Si do t’i flisje një miku?",
+    "Mendo për dikë që e do shumë.",
+    "Sikur të kishte kaluar ditën tënde, çfarë do t’i thoshe sonte?",
+    "Ndoshta do t’i thoshe “E di sa je munduar”.",
+    "Thuaja edhe vetes, me po atë ngrohtësi.",
+    "Kristin Neff"
+  ],
+  [
+    "Një faqe e re",
+    "Kur një plan prishet, merr pak kohë për të parë çfarë të ka mbetur.",
+    "Ndoshta ke ende një ide që të zgjon kureshtjen.",
+    "Merre një fletë dhe shkruaje, edhe nëse të duket e paplotë.",
+    "Prej asaj fjalie mund të nisë diçka e re.",
+    "J. K. Rowling"
+  ],
+  [
+    "Puna që s’e sheh askush",
+    "Dikush të sheh sot dhe thotë “Sa lehtë e bën!”",
+    "Ti i di të gjitha herët kur të është dashur ta provosh nga e para.",
+    "Kujto një nga ato ditë kur vazhdove edhe pse s’të doli.",
+    "Edhe ajo ditë të ka sjellë deri këtu.",
+    "Roger Federer"
+  ],
+  [
+    "Një rrugë tjetër",
+    "Ke kohë që po përpiqesh dhe ende je në të njëjtin vend?",
+    "Sot provo ta ndryshosh pak mënyrën.",
+    "Kërko një shembull ose puno bashkë me dikë për dhjetë minuta.",
+    "Edhe të kërkosh ndihmë është pjesë e të mësuarit.",
+    "Carol Dweck"
+  ],
+  [
+    "Kur dita rëndon",
+    "Ndoshta sot ke mbajtur shumë gjëra përbrenda.",
+    "Mund ta pranosh me zë të ulët “Sot e pata të vështirë”.",
+    "Edhe njerëzit që admiron kanë ditë si kjo.",
+    "Çfarë do ta bënte pak më të lehtë orën që vjen?",
+    "Kristin Neff"
+  ],
+  [
+    "Ajo që ka rëndësi",
+    "Ndonjëherë një zhgënjim të tregon se për çfarë të merr malli.",
+    "Çfarë do të vazhdoje të bëje edhe sikur askush të mos të duartrokiste?",
+    "Mbase përgjigjja të erdhi menjëherë.",
+    "Gjeji pak vend sot, qoftë edhe për pesë minuta.",
+    "J. K. Rowling"
+  ],
+  [
+    "Përtej rezultatit",
+    "Si do ta përshkruaje veten pa përmendur punën apo arritjet e tua?",
+    "Mbase je njeriu që di të dëgjojë me durim.",
+    "Mbase je ai që i bën të tjerët të qeshin në ditë të vështira.",
+    "Këto cilësi i ke edhe kur humbet një ndeshje.",
+    "Roger Federer"
+  ],
+  [
+    "Një gabim i dobishëm",
+    "Zgjidh një gabim të vogël që të ka mbetur në mendje.",
+    "Në cilin çast u ngatërrove?",
+    "Tani e di ku ia vlen të ndalesh herën tjetër.",
+    "Provoje edhe një herë, vetëm atë pjesë.",
+    "Carol Dweck"
+  ],
+  [
+    "Leje për të pushuar",
+    "Sikur një mik të të thoshte se është lodhur, a do t’i kërkoje të bënte edhe më shumë?",
+    "Ndoshta do t’i afroje një karrige.",
+    "Afroje edhe për vete.",
+    "Mund të pushosh edhe kur ke ende punë për të bërë.",
+    "Kristin Neff"
+  ],
+  [
+    "Dikush pranë teje",
+    "Kujto dikë që të ka qëndruar pranë kur gjërat shkuan keq.",
+    "Çfarë bëri që të ndihmoi aq shumë?",
+    "Ndoshta thjesht u ul pranë teje dhe të dëgjoi.",
+    "Nëse sot ke nevojë për të, mund t’i shkruash “A flasim pak?”",
+    "J. K. Rowling"
+  ],
+  [
+    "Guximi për të provuar",
+    "Kur je përballë një sfide, është e natyrshme të dyshosh.",
+    "Kujto si je përgatitur deri këtu.",
+    "Zgjidh një gjë që e ke në dorë dhe kushtoji vëmendjen tënde.",
+    "Mund ta bësh provën edhe kur të dridhet zëri.",
+    "Roger Federer"
+  ],
+  [
+    "Shiko sa ke ecur",
+    "Kthehu për një çast te përpjekja jote e parë.",
+    "Çfarë di sot që atëherë nuk e dije?",
+    "Ndoshta tani e dallon më shpejt kur ke nevojë për ndihmë.",
+    "Edhe ky është përparim. Jepi vetes meritën që të takon.",
+    "Carol Dweck"
+  ]
+]
 };
 
 let natureSession=null;
@@ -32,7 +130,7 @@ function inspirationShelf(now=new Date()){
   const weekday=date.toLocaleDateString('sq',{weekday:'long',day:'numeric',month:'short'});
   return `<button class="day-card" data-daily="${i}"><span class="nature-art" style="${natureArt((i+7)%9)}"></span>
    <small>${esc(weekday)}</small><span class="nature-control">${icon('play')}</span>
-   <strong>${esc(natureData.days[i][0])}${active?'':icon('lock')}</strong></button>`;
+   <span><strong>${esc(natureData.days[i][0])}${active?'':icon('lock')}</strong>${active?`<span class="thought">${esc(natureData.days[i][1])}</span>`:''}<span class="credit">Frymëzuar nga ${esc(natureData.days[i][5])}</span></span></button>`;
  }).join('');
  return `<section id="inspiration"><div class="between"><h2>Frymëzim ditor</h2>${natureData.freePreview?'':'<b>PLUS</b>'}</div><div class="day-strip">${cards}</div><div id="nature-player" hidden></div></section>`;
 }

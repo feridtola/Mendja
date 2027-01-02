@@ -245,46 +245,33 @@ struct Root: View {
     @EnvironmentObject var lib: Library
     @EnvironmentObject var player: Player
     @ViewState private var tab = 0
+    @ViewState private var categoriesID = UUID()
+    private var selection: Binding<Int> {
+        Binding(get: { tab }, set: { destination in
+            if destination == 0 { homeID = UUID() }
+            if destination == 3 { categoriesID = UUID() }
+            tab = destination
+        })
+    }
     @ViewState private var homeID = UUID()
     var body: some View {
         // Give every navigation stack a viewport ending above the menu.
         VStack(spacing:0) {
             TabView(selection:$tab) {
-                NavigationStack { Today(tab:$tab) }.id(homeID).toolbar(.hidden,for:.tabBar).tag(0)
+                NavigationStack { Today(tab:selection) }.id(homeID).toolbar(.hidden,for:.tabBar).tag(0)
                 NavigationStack { Tracks(title:"Favoritet",rows:lib.all.filter{lib.personal.hearts.contains($0.id)}) }.toolbar(.hidden,for:.tabBar).tag(1)
                 NavigationStack { Tracks(title:"SOS",rows:lib.all.filter{$0.topic == "panika"},urgent:true) }.toolbar(.hidden,for:.tabBar).tag(2)
-                NavigationStack { CollectionView(title:"Kategoritë") }.toolbar(.hidden,for:.tabBar).tag(3)
+                NavigationStack { CollectionView(title:"Kategoritë") }.id(categoriesID).toolbar(.hidden,for:.tabBar).tag(3)
                 NavigationStack { Profile() }.toolbar(.hidden,for:.tabBar).tag(4)
             }
             .frame(maxWidth:.infinity,maxHeight:.infinity)
             .clipped()
 
-            MenuBar(tab:Binding(get:{ tab },set:{ destination in
-                if destination == 0 { homeID = UUID() }
-                tab = destination
-            }))
-            .fixedSize(horizontal:false,vertical:true)
-        }
-        .safeAreaInset(edge:.top,spacing:0) {
             if let t = player.track {
-                HStack {
-                    VStack(alignment:.leading) {
-                        Text(t.title).font(.subheadline).lineLimit(2)
-                        if t.topic == "nature" {
-                            let left = max(0,t.seconds-player.elapsed)
-                            Text(String(format:"%d:%02d",left/60,left%60)).font(.caption.monospacedDigit()).foregroundStyle(accent)
-                            if !t.parts.isEmpty {
-                                Text(t.parts[min(t.parts.count-1,player.elapsed/15)]).fixedSize(horizontal:false,vertical:true)
-                            }
-                        }
-                    }
-                    Spacer()
-                    Button(player.playing ? "Ndalo" : "Vazhdo",systemImage:player.playing ? "pause.fill":"play.fill") {
-                        if player.playing { player.pause() } else { player.resume() }
-                    }.labelStyle(.iconOnly).frame(minWidth:44,minHeight:44)
-                    Button("Mbyll",systemImage:"xmark") { player.stop() }.labelStyle(.iconOnly).frame(minWidth:44,minHeight:44)
-                }.padding(.horizontal).background(navy)
+                MiniPlayer(track:t).id(t.id)
             }
+            MenuBar(tab:selection)
+                .fixedSize(horizontal:false,vertical:true)
         }
         .alert("Mendja",isPresented:Binding(get:{player.error || !lib.message.isEmpty},set:{_ in player.error = false; lib.message = ""})) {
             Button("Mbyll") {}
@@ -741,6 +728,66 @@ private struct NatureTile: View {
         Image(uiImage:Self.tiles[index]).resizable().aspectRatio(1,contentMode:.fit)
     }
 }
+private struct MiniPlayer: View {
+    @EnvironmentObject private var player: Player
+    let track: Track
+    @ViewState private var preview: Double?
+
+    private func time(_ seconds: Double) -> String {
+        String(format:"%d:%02d", Int(seconds)/60, Int(seconds)%60)
+    }
+
+    var body: some View {
+        VStack(spacing:0) {
+            Divider()
+            HStack(spacing:0) {
+                Text(track.title).font(.subheadline.bold()).lineLimit(2)
+                    .frame(maxWidth:.infinity,alignment:.leading)
+                if track.topic != "nature" {
+                    Button("15 sekonda prapa",systemImage:"gobackward.15") {
+                        player.seek(to:player.position - 15)
+                    }.frame(width:44,height:44)
+                }
+                Button(player.playing ? "Ndalo" : "Vazhdo",systemImage:player.playing ? "pause.fill":"play.fill") {
+                    if player.playing { player.pause() } else { player.resume() }
+                }.frame(width:44,height:44)
+                if track.topic != "nature" {
+                    Button("15 sekonda përpara",systemImage:"goforward.15") {
+                        player.seek(to:player.position + 15)
+                    }.frame(width:44,height:44)
+                }
+                Button("Mbyll",systemImage:"xmark") { player.stop() }.frame(width:44,height:44)
+            }.labelStyle(.iconOnly).buttonStyle(.borderless)
+            if track.topic == "nature" {
+                HStack {
+                    if !track.parts.isEmpty {
+                        Text(track.parts[min(track.parts.count-1,player.elapsed/15)])
+                            .fixedSize(horizontal:false,vertical:true)
+                    }
+                    Spacer()
+                    Text(time(Double(max(0,track.seconds-player.elapsed)))).monospacedDigit().foregroundStyle(accent)
+                }.padding(.bottom,8)
+            } else {
+                TimelineView(.periodic(from:.now, by:0.25)) { _ in
+                    let length = player.duration
+                    let current = preview ?? player.position
+                    HStack {
+                        Text(time(current))
+                        Slider(value:Binding(get:{ current },set:{ preview = $0 }),
+                               in:0...max(1,length), onEditingChanged:{ editing in
+                            if !editing, let value = preview {
+                                player.seek(to:value)
+                                preview = nil
+                            }
+                        }).disabled(length == 0).accessibilityLabel("Pozicioni i audios")
+                        Text(time(length))
+                    }.font(.caption.monospacedDigit())
+                }
+            }
+        }.padding(.horizontal,12).padding(.bottom,4).background(navy).tint(accent)
+    }
+}
+
 struct DailyShelf: View {
     @EnvironmentObject var player:Player
     @EnvironmentObject var plus:PlusStore
@@ -771,7 +818,7 @@ struct DailyShelf: View {
         if days.indices.contains(i) {
             let item = days[i]
             Button {
-                if unlocked { player.playNature(i%7,title:item[0],lines:Array(item.dropFirst()),minutes:1) }
+                if unlocked { player.playNature(i%7,title:item[0],lines:Array(item.dropFirst().prefix(4)),minutes:1) }
                 else { offer = true }
             } label: {
                 VStack(alignment:.leading) {
@@ -784,6 +831,13 @@ struct DailyShelf: View {
                         Text(item[0]).font(.title3.bold()).multilineTextAlignment(.leading).fixedSize(horizontal:false,vertical:true)
                         Spacer()
                         if !unlocked { Image(systemName:"lock.fill").foregroundStyle(.yellow) }
+                    }
+                    if unlocked && item.count > 1 {
+                        Text(item[1]).font(.subheadline).multilineTextAlignment(.leading)
+                            .fixedSize(horizontal:false,vertical:true)
+                    }
+                    if item.count > 5 {
+                        Text("Frymëzuar nga " + item[5]).font(.caption).foregroundStyle(accent)
                     }
                 }.padding().frame(width:258).frame(minHeight:290)
                 .background(LinearGradient(colors:[.clear,navy.opacity(0.15),navy],startPoint:.top,endPoint:.bottom))

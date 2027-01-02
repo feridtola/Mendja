@@ -289,3 +289,13 @@ h1,h2,.brand,.song strong,.evening strong,.login h1{font-family:Poppins,Inter,sy
 #nature-player button{background:transparent;color:#96e6da;padding:6px;min-width:40px;min-height:44px}
 #nature-player strong{flex:1}
 #nature-time{font-variant-numeric:tabular-nums}
+.has-mini .workspace{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
+#mini{max-width:640px;margin:auto;padding:5px 12px;color:white}
+#mini>div{display:flex;align-items:center;gap:4px;font-size:12px;font-variant-numeric:tabular-nums}
+#mini strong{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+#mini button{display:grid;place-items:center;min-width:44px;width:44px;height:44px;padding:0;background:transparent;color:#96e6da;font-size:14px}
+#mini .roundplay{border-radius:50%;background:#96e6da;color:#122134}
+#seek{flex:1;width:0;min-width:0;cursor:pointer;height:34px;padding:0;margin:0 6px;accent-color:#96e6da}
+.day-card .credit{font-size:13px;font-weight:500;color:#b5eee7}
+.day-card .thought{display:block;margin:6px 0;line-height:1.4;font-size:14px}
+.day-card:before{background:linear-gradient(transparent 8%,#101931ab 40%,#101931fa)}

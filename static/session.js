@@ -34,6 +34,8 @@ function switchMusic(b){
  accompaniment(!!playing,!!session?.elapsed||!!remoteAudio);
 }
 function disposeSession(){
+ el('mini')?.remove();
+ document.body.classList.remove('has-mini');
  if(session){
   stopBall(session);
   session.controller.abort();
@@ -82,7 +84,7 @@ function paintBall(s,time){
  }
 }
 function animateBall(s){
- if(session!==s||!s.playing||!s.guided)return;
+ if(session!==s||!s.playing||!s.guided||!el('breath-ball'))return;
  paintBall(s,Math.min(s.total,Math.max(0,ctx.currentTime-s.started)));
  s.frame=requestAnimationFrame(()=>animateBall(s));
 }
@@ -118,10 +120,15 @@ function showSession(m){
  const panic=m.topic==='panika';
  shell(back(panic?'/kategorite/panika':link,m.parts?find(categories,m.topic).title:panic?'Panika':breathing?'Frymëmarrja':'Meditimet')+(panic||m.topic==='simptomat'?panicNotice():'')+'<section class="player"><h1>'+esc(m.title)+'</h1><p class="desc">'+(breathing?'Ndiq ritmin vetëm nëse të vjen rehat. Mund të ndalosh kur të duash.':m.desc)+'</p>'+orb+'<div class="orb-inner"><strong id="count"></strong><span id="unit"></span></div></div><div class="progress"><div id="progress"></div></div><p class="player-label" id="step"></p>'+guide+'<div class="actions">'+favoriteButton(m)+(breathing?playControl('run')+musicButton():voiceSwitch()+playControl('run'))+btn('Nga fillimi','restart','reset')+'</div><p id="guide-status" role="status" class="muted"></p></section>'+transcript+(m.parts?'<p class="muted">Mund të ndalosh në çdo çast. Mos e përdor gjatë drejtimit të automjetit.</p>'+notice():''),link,m.title);
  if(panic||['pohime','udhezuara','simptomat','sistemi-nervor'].includes(m.topic))document.querySelector('.transcript').open=true;
+ if(session?.m.id===m.id && session.buffer){
+  draw(session);animateBall(session);return;
+ }
  const s=session={m,total,rhythm,guided:!!rhythm,elapsed:0,playing:false,loading:false,finished:false,controller:new AbortController()};
  draw(s);timer=setInterval(()=>tick(s),150);
 }
 function draw(s){
+ if(s.buffer)refreshControls(s);
+ if(!el('count'))return;
  if(!s.total){
   if(s.guided)paintBall(s,0);
   el('count').textContent=s.loading?'…':durationLabel(s.m);
@@ -156,11 +163,61 @@ async function loadPart(s,item){
  if(!audio.ok)throw Error(audio.status===404?missingMp3:'Audio HTTP '+audio.status);
  return ctx.decodeAudioData(await audio.arrayBuffer());
 }
-function runLabel(label,ic){setPlay(document.querySelector('[data-action="run"]'),ic,label)}
+function runLabel(label,ic){
+ document.querySelectorAll('[data-action="run"]').forEach(b=>setPlay(b,ic,label));
+}
+function stamp(seconds){
+ const t=Math.floor(seconds);
+ return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+}
+function mountControls(s){
+ if(el('mini'))return;
+ document.body.classList.add('has-mini');
+ document.querySelector('.nav').insertAdjacentHTML('afterbegin',`<section id="mini" aria-label="Luajtësi">
+ <div><strong>${esc(s.m.title)}</strong>
+ <button data-action="skip:-15" aria-label="15 sekonda prapa">↶ 15</button>
+ ${playControl('run')}
+ <button data-action="skip:15" aria-label="15 sekonda përpara">15 ↷</button>
+ <button data-action="closeaudio" aria-label="Mbyll">${icon('close')}</button></div>
+ <div><span id="played"></span><input id="seek" type="range" min="0" max="${s.total}" step="any" aria-label="Pozicioni i audios"><span>${stamp(s.total)}</span></div></section>`);
+ const slider=el('seek');
+ slider.oninput=()=>{slider.dataset.drag='1';el('played').textContent=stamp(slider.value)};
+ slider.onchange=()=>{delete slider.dataset.drag;seekSession(Number(slider.value))};
+ slider.onpointercancel=()=>{delete slider.dataset.drag;refreshControls(s)};
+ refreshControls(s);
+ runLabel(s.playing?'Pauzë':'Luaj',s.playing?'pause':'play');
+}
+function refreshControls(s){
+ const slider=el('seek');
+ if(!slider||slider.dataset.drag)return;
+ slider.value=s.elapsed;
+ el('played').textContent=stamp(s.elapsed);
+ slider.setAttribute('aria-valuetext',stamp(s.elapsed));
+}
+function startBuffer(s){
+ const src=ctx.createBufferSource();
+ src.buffer=s.buffer;src.connect(ctx.destination);
+ src.onended=()=>{if(s.source===src)finish(s)};
+ s.started=ctx.currentTime-s.elapsed;
+ src.start(0,s.elapsed);s.source=src;
+}
+function seekSession(value){
+ const s=session;
+ if(!s?.buffer||s.loading)return;
+ if(s.source){s.source.onended=null;s.source.stop();s.source=null}
+ s.elapsed=Math.min(s.total,Math.max(0,value));
+ if(s.elapsed>=s.total){
+  s.finished=true;s.playing=false;stopBall(s);accompaniment(false);runLabel('Përsërit','play');
+ }else{
+  s.finished=false;
+  if(s.playing)startBuffer(s);
+ }
+ draw(s);
+}
 function finish(s){
  if(session!==s)return;
  stopBall(s);s.finished=true;s.playing=false;s.elapsed=s.total;s.source=null;recordListen(s);
- accompaniment(false);runLabel('Përsërit','play');el('guide-status').textContent='';draw(s);
+ accompaniment(false);runLabel('Përsërit','play');if(el('guide-status'))el('guide-status').textContent='';draw(s);
 }
 function tick(s){
  if(session!==s||!s.playing)return;
@@ -176,13 +233,14 @@ async function runSession(){
   tick(s);if(s.finished)return;
   stopBall(s);s.playing=false;runLabel('Vazhdo','play');draw(s);
   accompaniment(false,true);
-  await ctx.suspend();return;
+  if(s.source){s.source.onended=null;s.source.stop();s.source=null}
+  return;
  }
  if(s.finished){s.elapsed=0;s.finished=false;s.logged=false}
  const button=document.querySelector('[data-action="run"]');
  s.loading=true;button.disabled=true;
  try{
-  el('guide-status').textContent='';
+  if(el('guide-status'))el('guide-status').textContent='';
   if(!s.m.times&&!s.buffer){runLabel('Po ngarkohet…','loading');draw(s)}
   await unlock();if(session!==s)return;
   if(!s.m.times){
@@ -190,20 +248,16 @@ async function runSession(){
    if(session!==s)return;
    s.total=s.buffer.duration;
    rememberDuration(s.m,s.total);
-   if(!s.source){
-    const src=ctx.createBufferSource();
-    src.buffer=s.buffer;src.connect(ctx.destination);
-    src.onended=()=>{if(s.source===src)finish(s)};
-    src.start();s.source=src;
-   }
-   el('guide-status').textContent='Shqiponja';
+   mountControls(s);
+   if(!s.source)startBuffer(s);
+   if(el('guide-status'))el('guide-status').textContent='Shqiponja';
   }
   s.started=ctx.currentTime-s.elapsed;
   s.playing=true;runLabel('Pauzë','pause');accompaniment(true);tick(s);animateBall(s);
  }catch(e){
   if(session!==s)return;
   s.playing=false;accompaniment(false);
-  el('guide-status').textContent='Nuk u nis audioja. '+e.message;
+  if(el('guide-status'))el('guide-status').textContent='Nuk u nis audioja. '+e.message;
   runLabel('Provo përsëri','play');
  }finally{
   s.loading=false;button.disabled=false;
@@ -211,5 +265,6 @@ async function runSession(){
  }
 }
 function restartSession(){
+ if(session.buffer){seekSession(0);return}
  const m=session.m;clearInterval(timer);disposeSession();showSession(m);
 }

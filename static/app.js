@@ -111,7 +111,13 @@ async function playVoice(kind,item,text,b){
  }catch(error){if(epoch!==audioEpoch)return;audioActive=false;resetVoiceButtons();statusVoice('Lidhja me serverin dështoi. '+(error.message||''),true)}
  finally{if(epoch===audioEpoch)cancel.hidden=true}
 }
-function cleanup(){endNature();disposeSession();if(timer){clearInterval(timer);timer=null}stopAudio()}
+function cleanup(){
+ const path=location.pathname;
+ if(user && session?.buffer && (/^\/kategorite(?:\/[^/]+)?\/?$/.test(path) && !path.includes('/tingujt') || path==='/meditimi/'+session.m.id)){
+  stopBall(session);
+  return;
+ }
+ endNature();disposeSession();if(timer){clearInterval(timer);timer=null}stopAudio()}
 function bottomMenu(section){
  const fromFavorites=history.state?.from==='/favoritet'&&/^\/(meditimi|frymemarrja|fjalime)\//.test(location.pathname);
  const parent=fromFavorites?'favoritet':section.split('/')[1];
@@ -124,6 +130,7 @@ function shell(content,section,title){
  const header=content.startsWith('<div class="subhead"')?'':'<header class="header"><div class="header-inner"><a class="brand" href="/"><img class="logo" src="/static/breeze.svg" width="44" height="44" alt="">Mendja</a><a class="iconbtn" href="/profili" aria-label="Profili">'+icon('profile')+'</a></div></header>';
  document.title=title+' — Mendja';
  app.innerHTML=header+'<main class="workspace">'+content+'</main>'+bottomMenu(section);
+ if(session?.buffer)mountControls(session);
 }
 const moodIcons=['rain','sad','neutral','smile','grin'];
 const moodNames=['Shumë keq','Keq','Në mes','Mirë','Shumë mirë'];
@@ -165,8 +172,17 @@ if(action==='feeling'){
 }
 if(action==='favorite'){await toggleFavorite(b);return}
 if(action==='guide'){toggleGuide(b);return}
+if(action==='skip'){seekSession(session.elapsed+Number(param));return}
+if(action==='closeaudio'){
+ const onTrack=!!el('count');
+ const m=session.m;
+ clearInterval(timer);disposeSession();
+ if(onTrack)showSession(m);
+ return;
+}
 if(action==='start'){
- navigate(b.dataset.url);
+ const alreadyPlaying=session?.playing&&b.dataset.url==='/meditimi/'+session.m.id;
+ navigate(b.dataset.url);if(alreadyPlaying)return;
  document.querySelector('[data-action="run"],[data-action="listen"]')?.click();return
 }else if(action==='search'){
  const input=document.getElementById('filter');input.hidden=!input.hidden;

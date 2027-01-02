@@ -55,6 +55,21 @@ struct Track: Codable, Identifiable {
     private var music: AVAudioPlayer?
     private let queue = AVQueuePlayer()
 
+    var duration: Double {
+        guard let seconds = queue.currentItem?.duration.seconds, seconds.isFinite, seconds > 0 else { return 0 }
+        return seconds
+    }
+    var position: Double {
+        let seconds = queue.currentTime().seconds
+        return seconds.isFinite ? min(duration, max(0, seconds)) : 0
+    }
+
+    func seek(to seconds: Double) {
+        guard duration > 0, seconds.isFinite else { return }
+        let target = CMTime(seconds: min(duration, max(0, seconds)), preferredTimescale: 600)
+        queue.seek(to: target, toleranceBefore: .zero, toleranceAfter: .zero)
+    }
+
     func setForeground(_ active: Bool) {
         foreground = active
         syncMusic()
