@@ -260,7 +260,7 @@ struct Root: View {
         // Give every navigation stack a viewport ending above the menu.
         VStack(spacing:0) {
             TabView(selection:$tab) {
-                HomeStack(tab:selection).id(homeID).toolbar(.hidden,for:.tabBar).tag(0)
+                HomeStack().id(homeID).toolbar(.hidden,for:.tabBar).tag(0)
                 NavigationStack { Tracks(title:"Favoritet",rows:lib.all.filter{lib.personal.hearts.contains($0.id)}) }.toolbar(.hidden,for:.tabBar).tag(1)
                 NavigationStack { Tracks(title:"SOS",rows:lib.all.filter{$0.topic == "panika"},urgent:true) }.id(sosID).toolbar(.hidden,for:.tabBar).tag(2)
                 NavigationStack { CollectionView(title:"Kategoritë") }.id(categoriesID).toolbar(.hidden,for:.tabBar).tag(3)
@@ -558,13 +558,12 @@ private enum ListeningRoute: Hashable {
 }
 
 private struct HomeStack: View {
-    @Binding var tab: Int
     @EnvironmentObject private var lib: Library
     @ViewState private var path: [ListeningRoute] = []
 
     var body: some View {
         NavigationStack(path:$path) {
-            Today(tab:$tab) { item in
+            Today { item in
                 path = [.category(item.topic), .audio(item.id)]
             }
             .navigationDestination(for:ListeningRoute.self) { route in
@@ -583,7 +582,6 @@ private struct HomeStack: View {
 }
 
 struct Today: View {
-    @Binding var tab: Int
     let openPick: (Track) -> Void
     @EnvironmentObject var lib: Library
     @ViewState private var mood: Int?
@@ -617,7 +615,6 @@ struct Today: View {
                 if let mood { FeelingPanel(mood:mood).id(mood) }
                 ListeningShelf(openPick:openPick)
                 DailyShelf()
-                Button { tab = 3 } label: { Label("Kategoritë",systemImage:"safari").panel() }
                 Safety(onHome:true)
             }.padding()
         }.background(navy).navigationTitle("Mendja").navigationBarTitleDisplayMode(.inline)
