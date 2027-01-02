@@ -83,7 +83,7 @@ function menu(title,items,tab){
   const pack=list||topicTracks(find(categories,id));
   return track(pack[0],name,url,pack.length);
  });
- shell(subhead(title,'/')+(tab==='/sos'?sosHelp():'')+'<div class="playlist">'+rows.join('')+'</div>'+(tab==='/sos'?notice():''),tab,title)
+ shell(subhead(title,'/')+(tab==='/sos'?notice():'')+'<div class="playlist">'+rows.join('')+'</div>',tab,title)
 }
 function favoriteKey(m){
  const kind=m.times?'frymemarrja':meditations.includes(m)?'meditimi':'fjalime';
@@ -115,13 +115,6 @@ function favoritesPage(){
  const empty='<div class="empty-favorites"><p>Prek zemrën pranë një teksti ose ushtrimi për ta ruajtur këtu.</p>'+linkbtn('Shfleto kategoritë','/kategorite','','arrow')+'</div>';
  shell((items.length?subhead('Favoritet','/')+playlist(items):'<h1>Favoritet</h1>'+empty),'/favoritet','Favoritet');
 }
-function sosHelp(){
- return `<section class="sos-help">
- <a class="emergency" href="tel:112">Urgjenca · 112</a>
- <p>Në Kosovë, në Shqipëri dhe në BE telefono 112 në rast urgjence.</p>
- <a class="find-care" href="/sos/psikolog"><span><strong>Gjej një psikolog</strong><small>Kërko sipas qytetit në Google Maps</small></span>${arrow()}</a>
- </section>`;
-}
 function psychologistSearch(){
  shell(back('/sos','SOS')+`<h1>Gjej një psikolog</h1>
  <section class="care-search">
@@ -131,7 +124,7 @@ function psychologistSearch(){
  <p>Kur hap Google Maps, Google merr emrin e qytetit dhe fjalën “Psikolog”. Mendja nuk kërkon vendndodhjen tënde.</p>
  <a class="button" id="care-map" aria-disabled="true" rel="noreferrer">Hap Google Maps ${arrow()}</a>
  <p>Mendja nuk i verifikon rezultatet. Kontrollo kualifikimet dhe licencën e psikologut para se të caktosh një takim.</p>
- </section>`+notice(),'/sos','Gjej një psikolog');
+ </section>`+notice(false),'/sos','Gjej një psikolog');
  const city=el('care-city'),link=el('care-map');
  function update(){
   const name=city.value.trim();

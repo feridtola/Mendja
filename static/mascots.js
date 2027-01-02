@@ -68,13 +68,24 @@ function emblem(i){
  <g transform="translate(${dx} ${dy})">${expression(mood)}</g></svg>`;
 }
 function moodFace(i,selected=false){
- const color=['#c79eff','#8cabff','#73ccff','#8ff5d6','#ffe67a'][i];
- const eyes=i===1||i===2
-  ? '<circle cx="35" cy="40.5" r="4.5"/><circle cx="65" cy="40.5" r="4.5"/>'
-  : `<path fill="none" stroke="currentColor" stroke-width="5" d="M29 41q6 ${i===0?10:-12} 12 0M59 41q6 ${i===0?10:-12} 12 0"/>`;
- const mouth=['M34 66Q50 42 66 66','M34 65Q50 46 66 65','M34 61H66','M34 58Q50 80 66 58','M34 56Q50 87 66 56Z'][i];
- return `<svg class="mood-face" viewBox="0 0 100 100" aria-hidden="true" color="#0d1626" fill="currentColor" stroke-linecap="round">
- ${selected?'<circle cx="50" cy="50" r="48" stroke="#94dfd6" stroke-width="4" fill="none"/>':''}
- <circle cx="50" cy="50" r="40" fill="${color}"/>${eyes}
- <path d="${mouth}" ${i===4?'':'fill="none" stroke="currentColor" stroke-width="5"'}/></svg>`;
+ const id='mendja-mood-'+i;
+ const eyes=[
+  'M27 50L39 56L27 62M73 50L61 56L73 62',
+  'M26 54Q32 63 39 55M61 55Q68 63 74 54',
+  'M33 53V58M67 53V58',
+  'M25 54Q32 63 40 54M60 54Q68 63 75 54',
+  'M26 57Q33 44 40 57M60 57Q67 44 74 57'
+ ][i];
+ const mouth=['M39 76C39 60 61 60 61 76Q50 72 39 76Z','M41 73Q50 63 59 73','M42 69H58','M42 66Q50 76 58 66','M38 65H62C62 83 38 83 38 65Z'][i];
+ return `<svg class="mood-face" viewBox="0 0 100 100" aria-hidden="true" fill="#051d39" stroke-linecap="round" stroke-linejoin="round">
+ <defs>
+ <radialGradient id="${id}-body" cx="30%" cy="20%" r="83%"><stop stop-color="#fff494"/><stop offset=".31" stop-color="#93ffd0"/><stop offset=".72" stop-color="#14e0bc"/><stop offset="1" stop-color="#008d94"/></radialGradient>
+ <linearGradient id="${id}-leaf" x2="30%" y2="100%"><stop stop-color="#fff578"/><stop offset=".45" stop-color="#b2ec28"/><stop offset="1" stop-color="#40b735"/></linearGradient>
+ </defs>
+ ${selected?'<g fill="none" stroke="#27fcef"><ellipse cx="50" cy="90" rx="45" ry="8" stroke-width="3"/><ellipse cx="50" cy="89" rx="35" ry="5" stroke-width="2"/></g>':''}
+ <path fill="url(#${id}-body)" d="M50 19C45 31 16 35 16 61C16 103 84 103 84 61C84 35 55 31 50 19Z"/>
+ <path fill="url(#${id}-leaf)" d="M50 25C47 17 25 27 20 2C38 0 47 5 50 17C53 5 62 0 80 2C75 27 53 17 50 25Z"/>
+ <path fill="none" stroke="#051d39" stroke-width="${i===2?6:4.5}" d="${eyes}"/>
+ <path d="${mouth}" ${i===0||i===4?'':'fill="none" stroke="#051d39" stroke-width="4.5"'}/>
+ ${i===0?'<path fill="#dcffff" d="M69 64C54 82 84 82 69 64Z"/>':''}</svg>`;
 }

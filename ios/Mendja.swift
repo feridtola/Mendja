@@ -477,42 +477,77 @@ struct SuggestionCard: View {
 private struct MoodFace: View {
     let index: Int
     let selected: Bool
-    private static let colors: [Color] = [
-        Color(red:0.78, green:0.62, blue:1),
-        Color(red:0.55, green:0.67, blue:1),
-        Color(red:0.45, green:0.80, blue:1),
-        Color(red:0.56, green:0.96, blue:0.84),
-        Color(red:1, green:0.9, blue:0.48)
-    ]
-
     var body: some View {
         Canvas { context, size in
             context.scaleBy(x:size.width/100, y:size.height/100)
-            let ink = GraphicsContext.Shading.color(navy)
-            let stroke = StrokeStyle(lineWidth:5, lineCap:.round)
+            let ink = GraphicsContext.Shading.color(Color(red:0.02,green:0.11,blue:0.22))
+            let stroke = StrokeStyle(lineWidth:index == 2 ? 6 : 4.5,lineCap:.round,lineJoin:.round)
             if selected {
-                context.stroke(Path(ellipseIn:CGRect(x:2,y:2,width:96,height:96)),
-                               with:.color(accent),lineWidth:4)
+                let water = GraphicsContext.Shading.color(Color(red:0.15,green:0.99,blue:0.94))
+                context.stroke(Path(ellipseIn:CGRect(x:5,y:82,width:90,height:16)),with:water,lineWidth:3)
+                context.stroke(Path(ellipseIn:CGRect(x:15,y:84,width:70,height:10)),with:water,lineWidth:2)
             }
-            context.fill(Path(ellipseIn:CGRect(x:10,y:10,width:80,height:80)),
-                         with:.color(Self.colors[index]))
-            for x: CGFloat in [35,65] {
-                if index == 1 || index == 2 {
-                    context.fill(Path(ellipseIn:CGRect(x:x-4.5,y:36,width:9,height:9)),with:ink)
-                } else {
-                    var eye = Path()
-                    eye.move(to:CGPoint(x:x-6,y:41))
-                    eye.addQuadCurve(to:CGPoint(x:x+6,y:41),control:CGPoint(x:x,y:index == 0 ? 51 : 29))
-                    context.stroke(eye,with:ink,style:stroke)
+            var drop = Path()
+            drop.move(to:CGPoint(x:50,y:19))
+            drop.addCurve(to:CGPoint(x:16,y:61),control1:CGPoint(x:45,y:31),control2:CGPoint(x:16,y:35))
+            drop.addCurve(to:CGPoint(x:84,y:61),control1:CGPoint(x:16,y:103),control2:CGPoint(x:84,y:103))
+            drop.addCurve(to:CGPoint(x:50,y:19),control1:CGPoint(x:84,y:35),control2:CGPoint(x:55,y:31))
+            context.fill(drop,with:.radialGradient(Gradient(colors:[
+                Color(red:1,green:0.96,blue:0.58), Color(red:0.58,green:1,blue:0.82),
+                Color(red:0.08,green:0.88,blue:0.74), Color(red:0,green:0.55,blue:0.58)
+            ]),center:CGPoint(x:36,y:34),startRadius:0,endRadius:60))
+            var leaves = Path()
+            leaves.move(to:CGPoint(x:50,y:25))
+            leaves.addCurve(to:CGPoint(x:20,y:2),control1:CGPoint(x:47,y:17),control2:CGPoint(x:25,y:27))
+            leaves.addCurve(to:CGPoint(x:50,y:17),control1:CGPoint(x:38,y:0),control2:CGPoint(x:47,y:5))
+            leaves.addCurve(to:CGPoint(x:80,y:2),control1:CGPoint(x:53,y:5),control2:CGPoint(x:62,y:0))
+            leaves.addCurve(to:CGPoint(x:50,y:25),control1:CGPoint(x:75,y:27),control2:CGPoint(x:53,y:17))
+            context.fill(leaves,with:.linearGradient(Gradient(colors:[
+                Color(red:1,green:0.96,blue:0.47), Color(red:0.70,green:0.93,blue:0.16),
+                Color(red:0.25,green:0.72,blue:0.21)
+            ]),startPoint:CGPoint(x:46,y:1),endPoint:CGPoint(x:50,y:24)))
+            var eyes = Path()
+            for side: CGFloat in [-1,1] {
+                func point(_ x: CGFloat,_ y: CGFloat) -> CGPoint { CGPoint(x:50+side*x,y:y) }
+                switch index {
+                case 0:
+                    eyes.move(to:point(23,50))
+                    eyes.addLine(to:point(11,56))
+                    eyes.addLine(to:point(23,62))
+                case 2:
+                    eyes.move(to:point(17,53))
+                    eyes.addLine(to:point(17,58))
+                case 4:
+                    eyes.move(to:point(24,57))
+                    eyes.addQuadCurve(to:point(10,57),control:point(17,44))
+                default:
+                    eyes.move(to:point(25,54))
+                    eyes.addQuadCurve(to:point(10,index == 1 ? 55 : 54),control:point(18,63))
                 }
             }
+            context.stroke(eyes,with:ink,style:stroke)
             var mouth = Path()
-            let heights: [CGFloat] = [66,65,61,58,56]
-            let curves: [CGFloat] = [42,46,61,80,87]
-            mouth.move(to:CGPoint(x:34,y:heights[index]))
-            mouth.addQuadCurve(to:CGPoint(x:66,y:heights[index]),control:CGPoint(x:50,y:curves[index]))
-            if index == 4 { context.fill(mouth,with:ink) }
-            else { context.stroke(mouth,with:ink,style:stroke) }
+            if index == 0 || index == 4 {
+                let sad = index == 0
+                let y: CGFloat = sad ? 76 : 65
+                let curve: CGFloat = sad ? 60 : 83
+                mouth.move(to:CGPoint(x:39,y:y))
+                mouth.addCurve(to:CGPoint(x:61,y:y),control1:CGPoint(x:39,y:curve),control2:CGPoint(x:61,y:curve))
+                mouth.addQuadCurve(to:CGPoint(x:39,y:y),control:CGPoint(x:50,y:sad ? 72 : 65))
+                context.fill(mouth,with:ink)
+                if sad {
+                    var tear = Path()
+                    tear.move(to:CGPoint(x:69,y:64))
+                    tear.addCurve(to:CGPoint(x:69,y:64),control1:CGPoint(x:54,y:82),control2:CGPoint(x:84,y:82))
+                    context.fill(tear,with:.color(.white))
+                }
+            } else {
+                let y: CGFloat = index == 1 ? 73 : (index == 2 ? 69 : 66)
+                let curve: CGFloat = index == 1 ? 63 : (index == 2 ? 69 : 76)
+                mouth.move(to:CGPoint(x:42,y:y))
+                mouth.addQuadCurve(to:CGPoint(x:58,y:y),control:CGPoint(x:50,y:curve))
+                context.stroke(mouth,with:ink,style:stroke)
+            }
         }.frame(width:38,height:38).accessibilityHidden(true)
     }
 }
@@ -561,26 +596,7 @@ private struct SOSHelp: View {
     @ViewState private var presented = false
 
     var body: some View {
-        VStack(alignment:.leading,spacing:14) {
-            Link(destination:URL(string:"tel:112")!) {
-                Label("Urgjenca · 112",systemImage:"phone.fill")
-                    .font(.title3.bold()).foregroundStyle(navy)
-                    .frame(maxWidth:.infinity,minHeight:50)
-                    .background(Color(red:1,green:0.68,blue:0.54),in:RoundedRectangle(cornerRadius:16))
-            }
-            Safety()
-            NavigationLink { PsychologistSearch() } label: {
-                HStack(spacing:12) {
-                    Image(systemName:"map.fill").foregroundStyle(accent)
-                    VStack(alignment:.leading,spacing:4) {
-                        Text("Gjej një psikolog").font(.headline)
-                        Text("Kërko sipas qytetit në Google Maps").font(.subheadline).foregroundStyle(muted)
-                    }
-                    Spacer()
-                    Image(systemName:"chevron.right").foregroundStyle(accent)
-                }.panel()
-            }.buttonStyle(.plain)
-        }
+        Safety()
         .onAppear {
             if !presented { presented = true; showNotice = true }
         }
@@ -624,20 +640,53 @@ private struct PsychologistSearch: View {
                     .disabled(query.isEmpty || query.count > 100)
                 if failed { Text("Google Maps nuk u hap. Kërko “Psikolog” dhe emrin e qytetit në shfletues.") }
                 Text("Mendja nuk i verifikon rezultatet. Kontrollo kualifikimet dhe licencën e psikologut para se të caktosh një takim.").font(.subheadline).foregroundStyle(muted)
-                Safety()
+                Safety(showSearch:false)
             }.padding()
         }.background(navy).navigationTitle("Gjej një psikolog").navigationBarTitleDisplayMode(.inline)
     }
 }
 
 struct Safety: View {
+    var showSearch = true
+    @ViewState private var expanded = false
+
     var body: some View {
-        VStack(alignment:.leading,spacing:8) {
-            Text("Në rast urgjence, telefono 112 në Kosovë, në Shqipëri dhe në BE.").font(.subheadline.bold())
-            Text("Ambulanca në Kosovë · 194 nga celulari ose 94 nga telefoni fiks.")
-            Text("Ambulanca në Shqipëri · 127")
-            Text("Mendja nuk zëvendëson kujdesin mjekësor. Nëse je në rrezik ose ke simptoma të reja e të rënda, kërko menjëherë ndihmë urgjente.").foregroundStyle(.secondary)
-        }.font(.footnote).panel()
+        VStack(alignment:.leading,spacing:4) {
+            HStack {
+                Text("Në rast urgjence").font(.subheadline.bold())
+                Spacer()
+                Button { expanded.toggle() } label: {
+                    Label(expanded ? "Mbyll" : "Më shumë",systemImage:expanded ? "chevron.up" : "info.circle")
+                        .font(.footnote).foregroundStyle(accent).frame(minHeight:36)
+                }
+            }
+            ViewThatFits(in:.horizontal) {
+                HStack(spacing:8) { actions }.fixedSize(horizontal:true,vertical:false)
+                VStack(spacing:6) { actions }
+            }
+            if expanded {
+                Text("Në Kosovë, në Shqipëri dhe në BE telefono 112 në rast urgjence.")
+                Text("Ambulanca në Kosovë · 194 nga celulari ose 94 nga telefoni fiks.")
+                Text("Ambulanca në Shqipëri · 127")
+                Text("Mendja nuk zëvendëson kujdesin mjekësor. Nëse je në rrezik ose ke simptoma të reja e të rënda, kërko menjëherë ndihmë urgjente.").foregroundStyle(.secondary)
+            }
+        }.font(.footnote).padding(.horizontal,12).padding(.bottom,10).padding(.top,3)
+            .background(.white.opacity(0.065),in:RoundedRectangle(cornerRadius:16))
+    }
+
+    @ViewBuilder private var actions: some View {
+        Link(destination:URL(string:"tel:112")!) {
+            Label("112",systemImage:"phone.fill").font(.headline)
+                .padding(.horizontal,16).frame(minHeight:44)
+                .foregroundStyle(navy).background(Color(red:1,green:0.68,blue:0.54),in:Capsule())
+        }.accessibilityLabel("Telefono 112")
+        if showSearch {
+            NavigationLink { PsychologistSearch() } label: {
+                Label("Gjej një psikolog",systemImage:"map.fill").font(.subheadline.bold())
+                    .padding(.horizontal,12).frame(minHeight:44)
+                    .foregroundStyle(accent).background(accent.opacity(0.12),in:Capsule())
+            }.buttonStyle(.plain)
+        }
     }
 }
 struct CollectionView: View {
