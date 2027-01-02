@@ -4,7 +4,7 @@ const breaths=[
  {id:'ritmi',title:'Ritëm i barabartë',times:[4,0,4],cycles:12},
  {id:'mbremje',title:'Frymëmarrja në shtrat',times:[3,0,5],cycles:15}
 ];
-let ctx,background,session=null;
+let ctx,background,backgroundGain,session=null;
 const el=id=>document.getElementById(id);
 function unlock(){
  if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
@@ -21,10 +21,10 @@ function accompaniment(on,paused=false){
  if(!background){
   background=new Audio('/static/qetesi.mp3?v=2');
   background.loop=true;
-  const gain=ctx.createGain();
-  gain.gain.value=.14;
+  const gain=backgroundGain=ctx.createGain();
   ctx.createMediaElementSource(background).connect(gain).connect(ctx.destination);
  }
+ backgroundGain.gain.value=(session?.buffer||remoteAudio) ? .05 : .14;
  background.play().catch(()=>{if(!background.paused)return;toast('Muzika nuk u nis.')});
 }
 function switchMusic(b){
@@ -250,7 +250,7 @@ async function runSession(){
    rememberDuration(s.m,s.total);
    mountControls(s);
    if(!s.source)startBuffer(s);
-   if(el('guide-status'))el('guide-status').textContent='Shqiponja';
+   if(el('guide-status'))el('guide-status').textContent='';
   }
   s.started=ctx.currentTime-s.elapsed;
   s.playing=true;runLabel('Pauzë','pause');accompaniment(true);tick(s);animateBall(s);

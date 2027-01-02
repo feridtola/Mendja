@@ -70,7 +70,7 @@ function topicPreview(){
  return '<section class="preview"><div class="between"><h2>Kategoritë</h2><a href="/kategorite">Të gjitha</a></div>'+topicGrid()+'</section>';
 }
 function panicNotice(){
- return '<p class="panic-help">Për dhimbje të forta në gjoks, vështirësi të rënda në frymëmarrje ose urgjencë mjekësore, telefono <a href="tel:112">112</a> menjëherë.</p>'
+ return '<p class="panic-help">Për dhimbje të forta në gjoks, vështirësi të rënda në frymëmarrje ose urgjencë mjekësore, në Kosovë, në Shqipëri dhe në BE telefono <a href="tel:112">112</a> menjëherë.</p>'
 }
 function topicTracks(c){
  return series.filter(m=>m.topic===c?.id)

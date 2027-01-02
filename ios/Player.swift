@@ -98,7 +98,7 @@ struct Track: Codable, Identifiable {
                 music.volume = 0
                 music.play()
             }
-            music.setVolume(playing ? 0.12 : 0.16,fadeDuration:playing ? 0.45 : 1.6)
+            music.setVolume(playing ? 0.05 : 0.16,fadeDuration:playing ? 0.45 : 1.6)
         } catch {
             music?.pause()
             print("[Mendja] Background music unavailable")
@@ -169,7 +169,7 @@ struct Track: Codable, Identifiable {
         guard track != nil, !playing else { return }
         do {
             let session = AVAudioSession.sharedInstance()
-            music?.volume = min(music?.volume ?? 0,0.14)
+            music?.volume = min(music?.volume ?? 0,0.05)
             try session.setCategory(.playback, mode: .default)
             try session.setActive(true)
             if let sound = nature {

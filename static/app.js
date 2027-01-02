@@ -36,7 +36,7 @@ const fmtDate=d=>sqDate(new Date(d+'T12:00:00'))+' '+d.slice(0,4);
 const arrow=()=>icon('arrow');
 const back=(href,label)=>'<a data-return class="back" href="'+href+'">'+icon('back')+esc(history.state?.from?'Kthehu':label)+'</a>';
 const heading=(ey,title,desc)=>'<section class="page-head"><div class="eyebrow">'+esc(ey)+'</div><h1>'+esc(title)+'</h1><p>'+esc(desc)+'</p></section>';
-const notice=()=>'<aside class="notice">'+icon('info')+'<div><strong>Mendja nuk zëvendëson ndihmën profesionale.</strong><p>Nëse ndjen se je në rrezik për veten ose për dikë tjetër, thirr <a href="tel:112"><strong>112</strong></a> ose kërko ndihmë te personi më i afërt. Të kërkosh ndihmë është hapi më i guximshëm.</p></div></aside>';
+const notice=()=>'<aside class="notice">'+icon('info')+'<div><strong>Mendja nuk zëvendëson ndihmën profesionale.</strong><p>Nëse je në rrezik ose dikush tjetër është në rrezik, në Kosovë, në Shqipëri dhe në BE telefono <a href="tel:112"><strong>112</strong></a> menjëherë.</p><p>Ambulanca në Kosovë · <a href="tel:194">194</a> nga celulari ose <a href="tel:94">94</a> nga telefoni fiks.<br>Ambulanca në Shqipëri · <a href="tel:127">127</a>.</p></div></aside>';
 const btn=(label,action,ic='',style='')=>'<button type="button" class="button '+style+'" data-action="'+action+'">'+(ic?icon(ic):'')+esc(label)+'</button>';
 const linkbtn=(label,href,style='',ic='')=>'<a class="button '+style+'" href="'+href+'">'+esc(label)+(ic?icon(ic):'')+'</a>';
 function toast(t){clearTimeout(toastTimer);document.getElementById('toast').innerHTML='<div class="toast">'+esc(t)+'</div>';toastTimer=setTimeout(()=>document.getElementById('toast').innerHTML='',3500)}
@@ -99,7 +99,7 @@ async function playVoice(kind,item,text,b){
    rememberDuration(selectedSpeech,a.duration);
    el('speech-duration').textContent=durationLabel(selectedSpeech);
    if(a.paused)statusVoice('Gati · '+durationLabel(selectedSpeech)+'. Shtyp ▶.')};
-  a.onplaying=()=>{if(epoch!==audioEpoch)return;accompaniment(true);setPlay(b,'pause','Pauzë');statusVoice('Po luhet · Shqiponja')};
+  a.onplaying=()=>{if(epoch!==audioEpoch)return;accompaniment(true);setPlay(b,'pause','Pauzë');statusVoice('Po luhet')};
   a.onpause=()=>{if(epoch===audioEpoch)accompaniment(false,true);if(epoch!==audioEpoch)return;setPlay(b,'play','Luaj');statusVoice('Në pauzë. Shtyp ▶ për të vazhduar.')};
   a.onwaiting=()=>{if(epoch===audioEpoch)accompaniment(false,true);if(epoch===audioEpoch)statusVoice('Po ngarkohet audioja…')};
   a.onended=()=>{if(epoch===audioEpoch)accompaniment(false);if(epoch!==audioEpoch)return;setPlay(b,'play','Luaj');statusVoice('Audioja përfundoi.')};
@@ -155,7 +155,7 @@ function category(c){
   (old?practiceDetails(old):'')+notice(),'/kategorite',c.title)
 }
 function practiceDetails(c){return '<p class="category-intro">'+esc(c.intro)+'</p><div class="eyebrow">SI SHFAQET</div><div class="chips">'+c.symptoms.map(t=>'<span class="chip">'+esc(t)+'</span>').join('')+'</div><div class="eyebrow">PROVO NJË USHTRIM</div>'+c.practices.map(([t,d,...steps],i)=>'<section class="card practice"><span class="num">'+String(i+1).padStart(2,'0')+'</span><div><h3>'+esc(t)+'</h3><p>'+esc(d)+'</p><ol>'+steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></div></section>').join('')}
-function voiceSwitch(){return '<span class="pill">Shqiponja</span>'+musicButton()}
+function voiceSwitch(){return musicButton()}
 function musicButton(){return '<button class="pill" data-action="music" aria-pressed="'+music+'">'+icon('volume')+' Muzika</button>'}
 let selectedSpeech=null;
 function speech(s){selectedSpeech=s;shell(back('/kategorite','Temat')+'<div class="eyebrow">'+s.tag+' · <span id="speech-duration">'+durationLabel(s)+'</span></div><h1>'+s.title+'</h1><div class="actions speech-controls">'+favoriteButton(s)+btn(state.read.includes(s.id)?'Lexuar':'Shëno si lexuar','markread',state.read.includes(s.id)?'check':'square')+voiceSwitch()+'</div>'+'<article class="reading">'+s.body.split('\n\n').map(p=>'<p>'+esc(p)+'</p>').join('')+'</article>','/kategorite',s.title)}

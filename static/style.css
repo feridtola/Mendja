@@ -299,3 +299,22 @@ h1,h2,.brand,.song strong,.evening strong,.login h1{font-family:Poppins,Inter,sy
 .day-card .credit{font-size:13px;font-weight:500;color:#b5eee7}
 .day-card .thought{display:block;margin:6px 0;line-height:1.4;font-size:14px}
 .day-card:before{background:linear-gradient(transparent 8%,#101931ab 40%,#101931fa)}
+.pick-list{display:grid;gap:12px;margin-top:14px}
+.pick{display:flex;align-items:center;gap:12px;padding:16px;border-radius:18px;border:1px solid #ffffff24;background:linear-gradient(115deg,#20334a,#0d1626)}
+.pick:first-child{background:linear-gradient(115deg,#2e4582,#105259)}
+.pick a{flex:1;min-width:0;color:white}
+.pick .eyebrow,.daily-reading footer,.daily-reading small{color:#96e6da}
+.pick h3{margin:7px 0;font-weight:650}
+.pick-meta,.read-daily{display:flex;align-items:center;gap:7px;font-size:13px}
+.pick .roundplay,.read-daily{background:#96e6da;color:#0d1626}
+.pick .roundplay{width:48px;height:48px;flex:none}
+.pick .roundplay .icon{width:21px;height:21px}
+.read-daily{padding:9px 14px;border-radius:30px;font-weight:700;margin:18px 0}
+.daily-reading{background:#101d2e;color:white;border:1px solid #ffffff26;border-radius:24px;width:min(92vw,480px);max-height:86vh;padding:0 20px 24px;overscroll-behavior:contain}
+.daily-reading::backdrop{background:#050a16cc}
+.daily-reading header{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#101d2e;z-index:1;padding:6px 0}
+.daily-reading button{width:44px;height:44px;background:transparent;color:#96e6da}
+.daily-image{position:relative;overflow:hidden;height:160px;border-radius:16px;margin-bottom:16px}
+.daily-image span{position:absolute;width:100%;aspect-ratio:1;top:50%;left:0;transform:translateY(-50%)}
+.daily-reading p{font-size:18px;line-height:1.55;color:#f2f6ff}
+.daily-reading h2{margin-top:8px}

@@ -129,15 +129,15 @@ function inspirationShelf(now=new Date()){
   const i=Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000%natureData.days.length;
   const weekday=date.toLocaleDateString('sq',{weekday:'long',day:'numeric',month:'short'});
   return `<button class="day-card" data-daily="${i}"><span class="nature-art" style="${natureArt((i+7)%9)}"></span>
-   <small>${esc(weekday)}</small><span class="nature-control">${icon('play')}</span>
+   <small>${esc(weekday)}</small><span class="read-daily">${icon(active?'book':'lock')} ${active?'Lexo':'Plus'}</span>
    <span><strong>${esc(natureData.days[i][0])}${active?'':icon('lock')}</strong>${active?`<span class="thought">${esc(natureData.days[i][1])}</span>`:''}<span class="credit">Frymëzuar nga ${esc(natureData.days[i][5])}</span></span></button>`;
  }).join('');
- return `<section id="inspiration"><div class="between"><h2>Frymëzim ditor</h2>${natureData.freePreview?'':'<b>PLUS</b>'}</div><div class="day-strip">${cards}</div><div id="nature-player" hidden></div></section>`;
+ return `<section id="inspiration"><div class="between"><h2>Frymëzim ditor</h2>${natureData.freePreview?'':'<b>PLUS</b>'}</div><div class="day-strip">${cards}</div></section>`;
 }
 window.refreshDaily=()=>{
  const shelf=el('inspiration');
  if(!shelf||natureData.freePreview)return;
- if(natureSession?.daily)endNature();
+
  shelf.outerHTML=inspirationShelf();
 };
 function naturePage(){
@@ -164,7 +164,7 @@ function drawNature(s){
  const elapsed=s.offset+(s.source?ctx.currentTime-s.start:0);
  const left=Math.max(0,Math.ceil(s.duration-elapsed));
  el('nature-time').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
- if(s.daily)el('nature-line').textContent=s.daily[Math.min(4,1+Math.floor(elapsed/15))];
+
 }
 async function toggleNature(s){
  if(s.loading)return;
@@ -201,15 +201,14 @@ async function toggleNature(s){
  if(s.row)s.row.querySelector('.nature-control').innerHTML=button.innerHTML;
  drawNature(s);
 }
-function startNature(index,daily,row){
+function startNature(index,row){
  endNature();
  accompaniment(false,true);
- const s=natureSession={index,daily,row,duration:daily?60:Number(el('nature-minutes').value)*60,offset:0};
+ const s=natureSession={index,row,duration:Number(el('nature-minutes').value)*60,offset:0};
  const bar=el('nature-player');
  bar.hidden=false;
- bar.innerHTML=`<div><strong>${esc(daily?daily[0]:natureData.sounds[index])}</strong>
- <span id="nature-time"></span><button id="nature-toggle" disabled>…</button><button id="nature-stop" aria-label="Mbyll">${icon('close')}</button></div>
- ${daily?'<p id="nature-line" aria-live="polite"></p>':''}`;
+ bar.innerHTML=`<div><strong>${esc(natureData.sounds[index])}</strong>
+ <span id="nature-time"></span><button id="nature-toggle" disabled>…</button><button id="nature-stop" aria-label="Mbyll">${icon('close')}</button></div>`;
  el('nature-toggle').onclick=()=>toggleNature(s);
  el('nature-stop').onclick=endNature;
  toggleNature(s);
@@ -219,13 +218,25 @@ document.addEventListener('click',event=>{
  const row=event.target.closest('[data-sound]');
  if(row){
   if(natureSession?.row===row)toggleNature(natureSession);
-  else startNature(Number(row.dataset.sound),null,row);
+  else startNature(Number(row.dataset.sound),row);
  }
  const card=event.target.closest('[data-daily]');
  if(!card)return;
  if(natureData.freePreview||window.MendjaPlus?.active()){
   const i=Number(card.dataset.daily);
-  startNature(i%7,natureData.days[i],null);
+  const item=natureData.days[i];
+  const dialog=document.createElement('dialog');
+  dialog.className='daily-reading';
+  dialog.setAttribute('aria-labelledby','daily-title');
+  dialog.innerHTML=`<header><strong>Frymëzim ditor</strong><button aria-label="Mbyll" autofocus>${icon('close')}</button></header>
+   <div class="daily-image"><span class="nature-art" style="${natureArt((i+7)%9)}"></span></div>
+   <small>${esc(card.querySelector('small').textContent)}</small><h2 id="daily-title">${esc(item[0])}</h2>
+   ${item.slice(1,5).map(line=>'<p>'+esc(line)+'</p>').join('')}
+   <footer>Frymëzuar nga ${esc(item[5])}</footer>`;
+  dialog.querySelector('button').onclick=()=>dialog.close();
+  dialog.onclose=()=>{dialog.remove();card.focus({preventScroll:true})};
+  document.body.append(dialog);
+  dialog.showModal();
  }else if(window.MendjaPlus)window.MendjaPlus.showPlans();
  else toast('Frymëzimi ditor është pjesë e Mendja Plus në aplikacionin celular.');
 });

@@ -77,7 +77,7 @@ final class Music {
             if (loop == null) return;
             loop.setLooping(true);
         }
-        float target = narration ? 0.12f : 0.16f;
+        float target = narration ? 0.05f : 0.16f;
         gain = Math.min(gain,target);
         loop.setVolume(gain,gain);
         if (!loop.isPlaying()) loop.start();

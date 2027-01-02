@@ -47,8 +47,7 @@ Python 3 und der lokale audio_cache werden beim Build verwendet. Alternativ MEND
 ## Mendja Plus
 
 Mit `freePreview: true` in `static/nature.js` sind alle 14 Karten auf „Sot“ für Gäste und angemeldete Nutzer kostenlos. Für den späteren Abo-Betrieb auf false setzen und die mobilen Pakete neu bauen. Dann zeigt „Sot“ heute und die nächsten sechs Tage. Die 14 albanischen Impulse
-wiederholen sich nach zwei Wochen. Vier Texte erscheinen im Abstand von
-15 Sekunden mit Naturklang. Die sieben Klänge unter „Tingujt e natyrës“
+wiederholen sich nach zwei Wochen. Ein Tipp öffnet den vollständigen Text mit Bild und Quellenhinweis. Dabei startet kein Naturklang. Die sieben Klänge unter „Tingujt e natyrës“
 bleiben kostenlos. Die App wiederholt lokale 60-Sekunden-Dateien für die
 gewählte Dauer. Im Abo-Betrieb zeigt die Webversion nur die Vorschau der Plus-Karten.
 

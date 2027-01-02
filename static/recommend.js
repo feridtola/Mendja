@@ -40,9 +40,10 @@ function recommendations(d,mood,feeling,ids,dailyId){
  const rising=previous.length>=2&&mood-avg>=1;
  const favorites=new Set(state.favorites||[]);
  const preferred=new Set(series.filter(m=>favorites.has('/meditimi/'+m.id)).map(m=>m.topic));
+ const recorded=new Set(series.filter(m=>m.textOnly===false && ids.has(m.id)).map(m=>m.topic));
  const ranked=[];
  for(const m of series){
-  if(!ids.has(m.id))continue;
+  if(!ids.has(m.id)||(recorded.has(m.topic)&&m.textOnly!==false))continue;
   const t=m.topic,match=specific.indexOf(t);
   // Only surface symptom and panic material when explicitly requested.
   if((t==='panika'||t==='simptomat')&&match<0)continue;
@@ -94,7 +95,13 @@ async function updatePicks(){
  if(!target||!today)return;
  const picks=recommendations(d,today.value,feeling,ids,daily.track?.id);
  const help=feeling==='panic'?'<a class="support" href="/sos">SOS · Mbështetje tani '+arrow()+'</a>':feeling==='body'?panicNotice():'';
- const cards=picks.map(m=>`<a class="card" href="/meditimi/${m.id}"><div class="eyebrow">${esc(m.tag)}</div><h3>${esc(m.title)}</h3><p>${durationLabel(m)} ${arrow()}</p></a>`).join('');
+ const cards=picks.map(m=>{
+  const audio=m.textOnly===false,url='/meditimi/'+m.id;
+  return `<div class="pick">
+   <a href="${url}"><span class="eyebrow">${esc(m.tag)}</span><h3>${esc(m.title)}</h3>
+   <span class="pick-meta">${audio?icon('headphones')+' Audio · '+durationLabel(m):icon('book')+' Lexo tekstin'}</span></a>
+   ${audio?`<button class="roundplay" data-action="start" data-url="${url}" aria-label="Luaj ${esc(m.title)}">${icon('play')}</button>`:''}</div>`;
+ }).join('');
  const empty='Nuk ka sugjerime për momentin.';
- target.innerHTML=help+(cards?'<div class="eyebrow">Sugjerime për ty</div><div class="grid">'+cards+'</div>':'<p class="muted">'+empty+'</p>'+linkbtn('Profili','/profili','','arrow'));
+ target.innerHTML=help+(cards?'<div class="eyebrow">Sugjerime për ty</div><div class="pick-list">'+cards+'</div>':'<p class="muted">'+empty+'</p>'+linkbtn('Profili','/profili','','arrow'));
 }

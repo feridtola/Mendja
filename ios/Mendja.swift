@@ -416,30 +416,59 @@ struct FeelingPanel: View {
                     hearts:lib.personal.hearts,date:clock.date,daily:lib.dailyTrack(clock.date)?.id)
                 VStack(spacing:10) {
                     ForEach(picks) { item in
-                        NavigationLink { Detail(item:item) } label: {
-                            SuggestionCard(item:item,featured:item.id == picks.first?.id)
-                        }.buttonStyle(.plain)
+                        SuggestionCard(item:item,featured:item.id == picks.first?.id)
                     }
                 }
             }
         }.panel()
     }
 }
+private struct TrackControl: View {
+    @EnvironmentObject private var player: Player
+    @EnvironmentObject private var lib: Library
+    let item: Track
+    var compact = true
+
+    var body: some View {
+        if let voice = item.audio[lib.personal.voice] == nil ? item.audio.keys.sorted().first : lib.personal.voice {
+            let current = player.track?.id == item.id
+            let playing = current && player.playing
+            let action = playing ? "Pauzë" : current ? "Vazhdo" : "Luaj"
+            Button {
+                if playing { player.pause() }
+                else if current { player.resume() }
+                else { player.start(item,voice:voice) }
+            } label: {
+                HStack(spacing:8) {
+                    Image(systemName:playing ? "pause.fill" : "play.fill")
+                    if !compact { Text(action) }
+                }.font(.headline).foregroundStyle(navy)
+                    .frame(minWidth:48,maxWidth:compact ? 48 : .infinity,minHeight:48)
+                    .background(accent,in:Capsule())
+            }.buttonStyle(.plain).accessibilityLabel(action + " · " + item.title)
+        }
+    }
+}
+
 struct SuggestionCard: View {
     let item: Track
     let featured: Bool
     var body: some View {
-        VStack(alignment:.leading,spacing:10) {
-            Text(item.tag).font(.caption2.bold()).tracking(1.3)
-            Text(item.title).font(.headline).fixedSize(horizontal:false,vertical:true)
-            HStack {
-                Text(item.audio.isEmpty ? "Tekst" : String(format:"≈ %d:%02d",item.seconds/60,item.seconds%60))
-                Spacer()
-                Image(systemName:"arrow.right")
-            }.font(.subheadline)
-        }.padding().foregroundStyle(.white)
-            .background(LinearGradient(colors:featured ? [Color(red:0.25,green:0.35,blue:0.72),Color(red:0.06,green:0.46,blue:0.48)] : [panelColor,panelColor],startPoint:.leading,endPoint:.trailing),in:RoundedRectangle(cornerRadius:16))
-            .overlay(RoundedRectangle(cornerRadius:16).stroke(muted.opacity(0.22)))
+        HStack(spacing:12) {
+            NavigationLink { Detail(item:item) } label: {
+                VStack(alignment:.leading,spacing:7) {
+                    Text(item.tag).font(.caption2.bold()).tracking(1.3).foregroundStyle(accent)
+                    Text(item.title).font(.headline).fixedSize(horizontal:false,vertical:true)
+                    let duration = String(format:"≈ %d:%02d",item.seconds/60,item.seconds%60)
+                    Label(item.audio.isEmpty ? "Lexo tekstin" : "Audio · " + duration,
+                          systemImage:item.audio.isEmpty ? "book" : "headphones")
+                        .font(.subheadline).foregroundStyle(.white.opacity(0.86))
+                }.frame(maxWidth:.infinity,alignment:.leading).contentShape(Rectangle())
+            }.buttonStyle(.plain)
+            TrackControl(item:item)
+        }.padding(16).foregroundStyle(.white)
+            .background(LinearGradient(colors:featured ? [Color(red:0.18,green:0.27,blue:0.51),Color(red:0.06,green:0.32,blue:0.35)] : [panelColor,navy],startPoint:.leading,endPoint:.trailing),in:RoundedRectangle(cornerRadius:18))
+            .overlay(RoundedRectangle(cornerRadius:18).stroke(muted.opacity(0.22)).allowsHitTesting(false))
     }
 }
 
@@ -485,7 +514,12 @@ struct Today: View {
 }
 struct Safety: View {
     var body: some View {
-        Text("Mendja nuk zëvendëson kujdesin mjekësor. Nëse je në rrezik ose ke simptoma të reja e të rënda, kërko menjëherë ndihmë urgjente. Në BE telefono 112.").font(.footnote).foregroundStyle(.secondary).panel()
+        VStack(alignment:.leading,spacing:8) {
+            Text("Në rast urgjence, telefono 112 në Kosovë, në Shqipëri dhe në BE.").font(.subheadline.bold())
+            Text("Ambulanca në Kosovë · 194 nga celulari ose 94 nga telefoni fiks.")
+            Text("Ambulanca në Shqipëri · 127")
+            Text("Mendja nuk zëvendëson kujdesin mjekësor. Nëse je në rrezik ose ke simptoma të reja e të rënda, kërko menjëherë ndihmë urgjente.").foregroundStyle(.secondary)
+        }.font(.footnote).panel()
     }
 }
 struct CollectionView: View {
@@ -574,18 +608,7 @@ struct TrackRow: View {
                     Image(systemName:liked ? "heart.fill":"heart").foregroundStyle(liked ? Color.pink : muted)
                         .frame(width:44,height:44).contentShape(Rectangle())
                 }.accessibilityLabel((liked ? "Hiq nga të preferuarat ":"Ruaj ")+t.title)
-                if let voice {
-                    let current = player.track?.id == t.id
-                    let playing = current && player.playing
-                    Button {
-                        if playing { player.pause() }
-                        else if current { player.resume() }
-                        else { player.start(t,voice:voice) }
-                    } label: {
-                        Image(systemName:playing ? "pause.fill":"play.fill")
-                            .foregroundStyle(navy).frame(width:44,height:44).background(accent,in:Circle())
-                    }.accessibilityLabel((playing ? "Ndalo ":"Luaj ")+t.title)
-                }
+                TrackControl(item:t)
             }
         }.padding(10).overlay(alignment:.bottom) { Divider() }
     }
@@ -598,9 +621,7 @@ struct Detail: View {
         ScrollView {
             VStack(alignment:.leading,spacing:20) {
                 Text(item.title).font(.title.bold())
-                ForEach(item.audio.keys.sorted(),id:\.self) { voice in
-                    Button { player.start(item,voice:voice) } label: { Label(voice,systemImage:"play.fill") }.buttonStyle(.borderedProminent)
-                }
+                TrackControl(item:item,compact:false)
                 MusicToggle()
                 if item.audio.isEmpty { Label("Tekst · ≈ "+String(format:"%d:%02d",item.seconds/60,item.seconds%60),systemImage:"book").foregroundStyle(.secondary) }
                 if ["panika","simptomat","sistemi-nervor"].contains(item.topic) { Safety() }
@@ -683,7 +704,7 @@ struct PlusOffer: View {
                 VStack(spacing:18) {
                     Image(systemName:"sparkles").font(.largeTitle).foregroundStyle(accent)
                     Text("Frymëzim ditor").font(.title.bold())
-                    Text("Një minutë çdo ditë me mendime të shkurtra dhe tinguj natyre. Zgjidh një abonim për të hapur të gjitha kartat.")
+                    Text("Lexo çdo ditë një tekst të shkurtër që të jep zemër. Zgjidh një abonim për të hapur të gjitha kartat.")
                     ForEach(plus.products,id:\.id) { product in
                         Button { Task { await plus.order(product) } } label: {
                             HStack {
@@ -788,8 +809,14 @@ private struct MiniPlayer: View {
     }
 }
 
+private struct DailyReading: Identifiable {
+    let id: Int
+    let date: Date
+    let item: [String]
+}
+
 struct DailyShelf: View {
-    @EnvironmentObject var player:Player
+    @ViewState private var reading: DailyReading?
     @EnvironmentObject var plus:PlusStore
     private var unlocked:Bool { NatureData.shared.freePreview || plus.active }
     @ViewState private var offer = false
@@ -810,6 +837,31 @@ struct DailyShelf: View {
                 }.scrollTargetBehavior(.viewAligned)
             }
         }.sheet(isPresented:$offer) { PlusOffer() }
+        .sheet(item:$reading) { entry in
+            NavigationStack {
+                ScrollView {
+                    VStack(alignment:.leading,spacing:18) {
+                        NatureTile(index:(entry.id+7)%9)
+                            .aspectRatio(1,contentMode:.fill)
+                            .frame(maxWidth:.infinity).frame(height:164)
+                            .clipShape(RoundedRectangle(cornerRadius:20)).accessibilityHidden(true)
+                        Text(entry.date.formatted(.dateTime.locale(Locale(identifier:"sq")).weekday(.wide).day().month(.wide)).capitalized)
+                            .font(.subheadline.bold()).foregroundStyle(accent)
+                        Text(entry.item[0]).font(.title.bold())
+                        Text(entry.item.dropFirst().prefix(4).joined(separator:"\n\n"))
+                            .font(.title3).lineSpacing(6).fixedSize(horizontal:false,vertical:true)
+                        if entry.item.count > 5 {
+                            Text("Frymëzuar nga " + entry.item[5]).font(.subheadline).foregroundStyle(accent)
+                        }
+                    }.frame(maxWidth:.infinity,alignment:.leading).padding(20)
+                }.background(navy).navigationTitle("Frymëzim ditor")
+                    .navigationBarTitleDisplayMode(.inline).toolbar {
+                        ToolbarItem(placement:.confirmationAction) {
+                            Button("Mbyll") { reading = nil }
+                        }
+                    }
+            }.preferredColorScheme(.dark)
+        }
     }
     @ViewBuilder private func card(_ date:Date) -> some View {
         let days = NatureData.shared.days
@@ -818,14 +870,14 @@ struct DailyShelf: View {
         if days.indices.contains(i) {
             let item = days[i]
             Button {
-                if unlocked { player.playNature(i%7,title:item[0],lines:Array(item.dropFirst().prefix(4)),minutes:1) }
+                if unlocked { reading = DailyReading(id:i,date:date,item:item) }
                 else { offer = true }
             } label: {
                 VStack(alignment:.leading) {
                     Text(date.formatted(.dateTime.locale(Locale(identifier:"sq")).weekday(.wide).day().month(.abbreviated)).capitalized)
                         .font(.caption.bold()).padding(8).background(.white,in:Capsule()).foregroundStyle(navy)
                     Spacer()
-                    Image(systemName:"play.fill").padding(16).background(accent,in:Circle()).foregroundStyle(navy).frame(maxWidth:.infinity)
+                    Label(unlocked ? "Lexo" : "Plus",systemImage:unlocked ? "book.fill" : "lock.fill").font(.caption.bold()).padding(10).background(accent,in:Capsule()).foregroundStyle(navy)
                     Spacer()
                     HStack {
                         Text(item[0]).font(.title3.bold()).multilineTextAlignment(.leading).fixedSize(horizontal:false,vertical:true)
@@ -840,11 +892,11 @@ struct DailyShelf: View {
                         Text("Frymëzuar nga " + item[5]).font(.caption).foregroundStyle(accent)
                     }
                 }.padding().frame(width:258).frame(minHeight:290)
-                .background(LinearGradient(colors:[.clear,navy.opacity(0.15),navy],startPoint:.top,endPoint:.bottom))
+                .background(LinearGradient(colors:[.clear,navy.opacity(0.48),navy],startPoint:.top,endPoint:.bottom))
                 .background { GeometryReader { g in
                     NatureTile(index:(i+7)%9).frame(width:max(g.size.width,g.size.height),height:max(g.size.width,g.size.height)).position(x:g.size.width/2,y:g.size.height/2)
                 } }.clipShape(RoundedRectangle(cornerRadius:22))
-            }.buttonStyle(.plain).accessibilityHint(unlocked ? "Luaj" : "Shiko abonimet")
+            }.buttonStyle(.plain).accessibilityHint(unlocked ? "Lexo tekstin" : "Shiko abonimet")
         }
     }
 }
