@@ -165,8 +165,9 @@ function profile(){
 function categoryList(){
  shell(subhead('Kategoritë','/')+topicGrid(),'/kategorite','Kategoritë')
 }
-function subhead(title,parent){
- return `<div class="subhead"><a class="circle" data-return href="${parent}" aria-label="Kthehu">${icon('back')}</a><h1>${esc(title)}</h1><button class="circle" data-action="search" aria-expanded="false" aria-label="Kërko">${icon('search')}</button></div>
+function subhead(title,parent,showJournal=false){
+ const write=showJournal?'<a class="journal-shortcut" href="/ditari" aria-label="Shkruaj në ditar">'+icon('book')+'Shkruaj</a>':'';
+ return `<div class="subhead${showJournal?' with-journal':''}"><a class="circle" data-return href="${parent}" aria-label="Kthehu">${icon('back')}</a><h1>${esc(title)}</h1>${write}<button class="circle" data-action="search" aria-expanded="false" aria-label="Kërko">${icon('search')}</button></div>
  <input type="search" id="filter" hidden placeholder="Kërko sipas titullit…" aria-label="Kërko sipas titullit"><p hidden class="muted" id="no-results">Nuk u gjet asnjë rezultat.</p>`
 }
 function playlist(items){

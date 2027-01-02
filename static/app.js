@@ -178,12 +178,11 @@ function category(c){
   return shell(header+'<div data-topic="'+c.id+'">'+content+'</div>'+notice(),'/kategorite',c.title);
  }
  const old=find(previousTopics,c.id);
- const extra=c.id==='ditari'?'<a class="support" href="/ditari">Hap ditarin tim '+arrow()+'</a>':
-  c.id==='meditimi'?'<a class="support" href="/meditimi">Arkivi '+arrow()+'</a>':'';
+ const extra=c.id==='meditimi'?'<a class="support" href="/meditimi">Arkivi '+arrow()+'</a>':'';
  const extras={meditimi:['skanimi-trupit'],gjumi:['qetesimi-para-gjumit'],udhezuara:['bregu']};
  const added=(extras[c.id]||[]).map(id=>find(archive,id)).filter(Boolean);
  const timers=c.id==='frymemarrja'?'<h2>Ushtrime me kohëmatës</h2>'+playlist(breaths)+'<h2>Tekste</h2>':'';
- shell(subhead(c.title,'/kategorite')+(['panika','simptomat'].includes(c.id)?panicNotice():'')+timers+playlist([...topicTracks(c),...added])+extra+
+ shell(subhead(c.title,'/kategorite',c.id==='ditari')+(['panika','simptomat'].includes(c.id)?panicNotice():'')+timers+playlist([...topicTracks(c),...added])+extra+
   (old?practiceDetails(old):'')+notice(),'/kategorite',c.title)
 }
 function practiceDetails(c){return '<p class="category-intro">'+esc(c.intro)+'</p><div class="eyebrow">SI SHFAQET</div><div class="chips">'+c.symptoms.map(t=>'<span class="chip">'+esc(t)+'</span>').join('')+'</div><div class="eyebrow">PROVO NJË USHTRIM</div>'+c.practices.map(([t,d,...steps],i)=>'<section class="card practice"><span class="num">'+String(i+1).padStart(2,'0')+'</span><div><h3>'+esc(t)+'</h3><p>'+esc(d)+'</p><ol>'+steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></div></section>').join('')}

@@ -120,30 +120,167 @@ struct Profile: View {
     }
 }
 struct Journal: View {
-    @EnvironmentObject var lib: Library
-    @Environment(\.scenePhase) var phase
+    @EnvironmentObject private var lib: Library
+    @Environment(\.scenePhase) private var phase
     @ViewState private var unlocked = false
     @ViewState private var context: LAContext?
+    @ViewState private var retry = false
+    @ViewState private var draft = JournalEntry()
+    @ViewState private var original = ""
+    @ViewState private var saved = false
+    @ViewState private var confirmDelete = false
+    @FocusState private var writing: Bool
+
+    private var hasText: Bool {
+        !draft.text.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty
+    }
+
     var body: some View {
-        Group {
+        // Keep lifecycle handlers on a stable container while authentication changes the content.
+        ZStack {
+            navy.ignoresSafeArea()
             if unlocked && phase == .active {
-                TextEditor(text:$lib.personal.note).padding().privacySensitive().accessibilityLabel("Shënimet e mia")
+                editor.privacySensitive()
+            } else if context != nil || unlocked {
+                ProgressView("Po hapet ditari…")
             } else {
-                Button("Hap ditarin",systemImage:"lock") {
-                    let request = LAContext()
-                    context = request
-                    Task {
-                        let ok = try? await request.evaluatePolicy(.deviceOwnerAuthentication,localizedReason:"Hap ditarin privat")
-                        guard context === request else { return }
-                        unlocked = ok == true
-                        if !unlocked { lib.message = "Ditari mbetet i kyçur. Kontrollo kodin e pajisjes." }
-                    }
+                VStack(spacing:16) {
+                    Image(systemName:"lock.fill").font(.largeTitle).foregroundStyle(accent)
+                    if retry { Text("Ditari mbetet i kyçur. Provo përsëri.") }
+                    Button("Hap ditarin",systemImage:"lock.open",action:unlock)
+                        .buttonStyle(.borderedProminent).foregroundStyle(navy)
                 }
             }
-        }.navigationTitle("Ditari").onChange(of:phase) { _, p in
-            if p != .active { unlocked = false }
-            if p == .background { context?.invalidate(); context = nil }
-        }.onDisappear { context?.invalidate(); context = nil; unlocked = false }
+        }
+        .navigationTitle("Ditari privat").navigationBarTitleDisplayMode(.inline)
+        .onAppear { unlock() }
+        .onChange(of:phase) { _, next in
+            // The Face ID prompt can temporarily make the scene inactive.
+            if next == .background || (next == .inactive && unlocked) { lock() }
+        }
+        .onDisappear { lock() }
+    }
+
+    private func unlock() {
+        guard phase == .active, !unlocked, context == nil else { return }
+        let request = LAContext()
+        context = request
+        retry = false
+        Task { @MainActor in
+            let ok = try? await request.evaluatePolicy(.deviceOwnerAuthentication,localizedReason:"Hap ditarin privat")
+            guard context === request else { return }
+            context = nil
+            request.invalidate()
+            guard ok == true, phase != .background else { retry = true; return }
+            if let previous = lib.personal.journalEntries.first, previous.id == "legacy" {
+                select(previous)
+            }
+            unlocked = true
+        }
+    }
+
+    private func lock() {
+        context?.invalidate()
+        context = nil
+        if unlocked { _ = saveDraft() }
+        unlocked = false
+        confirmDelete = false
+        select(JournalEntry())
+    }
+
+    private func select(_ entry: JournalEntry) {
+        writing = false
+        draft = entry
+        original = entry.text
+        saved = false
+    }
+
+    @discardableResult private func saveDraft() -> Bool {
+        guard unlocked else { return false }
+        guard draft.text != original, hasText else { return true }
+        var entries = lib.personal.journalEntries
+        entries.removeAll { $0.id == draft.id }
+        entries.insert(draft,at:0)
+        guard lib.storeJournal(entries) else { return false }
+        original = draft.text
+        saved = true
+        return true
+    }
+
+    private func dateLabel(_ entry: JournalEntry) -> String {
+        guard let date = entry.date else { return "Shënimi i mëparshëm" }
+        return date.formatted(.dateTime.locale(Locale(identifier:"sq")).day().month(.wide).year().hour().minute())
+    }
+
+    private var editor: some View {
+        ScrollViewReader { reader in
+            ScrollView {
+                VStack(alignment:.leading,spacing:16) {
+                    HStack {
+                        Text(dateLabel(draft)).font(.footnote).foregroundStyle(muted)
+                        Spacer()
+                        Button("Shënim i ri",systemImage:"square.and.pencil") {
+                            if saveDraft() { select(JournalEntry()); writing = true }
+                        }.font(.subheadline.bold())
+                    }.id("editor")
+                    VStack(alignment:.leading,spacing:10) {
+                        Text("Çfarë ke në mendje sot?").font(.title3.bold())
+                        TextEditor(text:$draft.text)
+                            .focused($writing).scrollContentBackground(.hidden)
+                            .frame(minHeight:155).accessibilityLabel("Shënimi im")
+                            .overlay(alignment:.topLeading) {
+                                if draft.text.isEmpty {
+                                    Text("Shkruaj këtu…").foregroundStyle(muted)
+                                        .padding(.top,8).padding(.leading,5).allowsHitTesting(false)
+                                }
+                            }
+                            .onChange(of:draft.text) { _,_ in saved = false }
+                        HStack {
+                            if !original.isEmpty {
+                                Button("Fshi",systemImage:"trash",role:.destructive) {
+                                    writing = false
+                                    confirmDelete = true
+                                }
+                            }
+                            Spacer()
+                            Button(saved ? "U ruajt" : "Ruaj",systemImage:saved ? "checkmark" : "square.and.arrow.down") {
+                                if saveDraft() { writing = false }
+                            }.buttonStyle(.borderedProminent).foregroundStyle(navy)
+                                .disabled(!hasText || draft.text == original)
+                        }
+                    }.panel()
+                    Label("Shënimet ruhen vetëm në këtë pajisje.",systemImage:"lock.fill")
+                        .font(.footnote).foregroundStyle(muted)
+                    if !lib.personal.journalEntries.isEmpty {
+                        Text("Shënimet e mia").font(.headline)
+                        LazyVStack(spacing:10) {
+                            ForEach(lib.personal.journalEntries) { entry in
+                                Button {
+                                    if saveDraft() {
+                                        if draft.id != entry.id { select(entry) }
+                                        writing = false
+                                        reader.scrollTo("editor",anchor:.top)
+                                    }
+                                } label: {
+                                    VStack(alignment:.leading,spacing:5) {
+                                        Text(dateLabel(entry)).font(.caption.bold()).foregroundStyle(accent)
+                                        Text(entry.text).lineLimit(2).multilineTextAlignment(.leading)
+                                    }.panel()
+                                }.buttonStyle(.plain)
+                            }
+                        }
+                    }
+                }.padding()
+            }.scrollDismissesKeyboard(.interactively)
+        }
+        .confirmationDialog("Të fshihet ky shënim?",isPresented:$confirmDelete,titleVisibility:.visible) {
+            Button("Fshi",role:.destructive) {
+                if lib.storeJournal(lib.personal.journalEntries.filter { $0.id != draft.id }) {
+                    select(JournalEntry())
+                }
+            }
+            Button("Anulo",role:.cancel) {}
+        }
     }
 }
 

@@ -334,3 +334,7 @@ main.workspace.home{padding-top:0;--edge:clamp(14px,4.6vw,28px);padding-inline:v
 .day-card.listen-card:before{background:linear-gradient(transparent 32%,#0d1626dc 70%,#0d1626)}
 .listen-time{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:14px;font-weight:700;color:#94dfd6}
 .listen-time svg{width:16px;height:16px}
+.subhead.with-journal{grid-template-columns:44px minmax(0,1fr) auto 44px;gap:6px}
+.with-journal h1{text-align:left}
+.journal-shortcut{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 6px;font-size:14px;font-weight:600;color:#94dfd6}
+.journal-shortcut .icon{width:16px;height:16px}

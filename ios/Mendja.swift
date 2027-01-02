@@ -3,9 +3,20 @@ import StoreKit
 import LocalAuthentication
 import UserNotifications
 
+struct JournalEntry: Codable, Identifiable {
+    var id = UUID().uuidString
+    var date: Date? = Date()
+    var text = ""
+}
+
 struct Personal: Codable {
     var hearts = Set<String>()
     var note = ""
+    var entries: [JournalEntry]?
+    var journalEntries: [JournalEntry] {
+        // Older installations stored one undated note. Keep it until a successful edit.
+        entries ?? (note.isEmpty ? [] : [JournalEntry(id:"legacy",date:nil,text:note)])
+    }
     var reminder = false
     var musicMuted: Bool?
     var reminderMinute: Int?
@@ -14,7 +25,8 @@ struct Personal: Codable {
 }
 
 @MainActor final class Library: ObservableObject {
-    @Published var personal = Personal() { didSet { save() } }
+    @Published var personal = Personal() { didSet { if !alreadyStored { _ = save(personal) } } }
+    private var alreadyStored = false
     @Published var message = ""
     let all: [Track]
     let topics: [Track]
@@ -44,16 +56,30 @@ struct Personal: Codable {
             catch { readable = false; message = "Të dhënat nuk u hapën. Zhblloko telefonin dhe rihap aplikacionin." }
         }
     }
-    private func save() {
-        guard readable else { return }
+    func storeJournal(_ entries: [JournalEntry]) -> Bool {
+        var next = personal
+        next.entries = entries
+        next.note = ""
+        guard save(next) else { return false }
+        alreadyStored = true
+        defer { alreadyStored = false }
+        personal = next
+        return true
+    }
+    private func save(_ value: Personal) -> Bool {
+        guard readable else {
+            message = "Të dhënat nuk u hapën. Zhblloko telefonin dhe rihap aplikacionin."
+            return false
+        }
         do {
             var dir = folder
             try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:true)
             var values = URLResourceValues()
             values.isExcludedFromBackup = true
             try dir.setResourceValues(values)
-            try JSONEncoder().encode(personal).write(to:file,options:[.atomic,.completeFileProtection])
-        } catch { message = "Ruajtja dështoi. Provo përsëri." }
+            try JSONEncoder().encode(value).write(to:file,options:[.atomic,.completeFileProtection])
+            return true
+        } catch { message = "Ruajtja dështoi. Provo përsëri."; return false }
     }
     func dailyTrack(_ date: Date) -> Track? {
         guard !topics.isEmpty else { return nil }
@@ -570,7 +596,7 @@ private struct HomeStack: View {
                 switch route {
                 case .category(let topic):
                     let rows = lib.all.filter { $0.topic == topic }
-                    Tracks(title:rows.first?.tag.capitalized ?? "Kategoritë",rows:rows)
+                    Tracks(title:rows.first?.tag.capitalized ?? "Kategoritë",rows:rows,journalLink:topic == "ditari")
                 case .audio(let id):
                     if let item = lib.all.first(where:{ $0.id == id }) {
                         Detail(item:item,autoplay:true)
@@ -786,7 +812,7 @@ struct CollectionView: View {
                     }
                 }
                 ForEach(lib.topics) { t in
-                    NavigationLink { Tracks(title:t.tag.capitalized,rows:lib.all.filter{$0.topic == t.topic}) } label: {
+                    NavigationLink { Tracks(title:t.tag.capitalized,rows:lib.all.filter{$0.topic == t.topic},journalLink:t.topic == "ditari") } label: {
                         VStack {
                             Image(uiImage:lib.images[t.topic] ?? UIImage()).resizable().aspectRatio(1,contentMode:.fit).clipShape(RoundedRectangle(cornerRadius:18))
                             Text(t.tag.capitalized).font(.subheadline.bold()).foregroundStyle(.white).frame(minHeight:46)
@@ -804,6 +830,7 @@ struct Tracks: View {
     let title: String
     let rows: [Track]
     var urgent = false
+    var journalLink = false
     @ViewState private var search = ""
     @ViewState private var audioOnly = false
     var body: some View {
@@ -824,6 +851,18 @@ struct Tracks: View {
             }.clipShape(RoundedRectangle(cornerRadius:22))
           }.padding(.horizontal,16).padding(.bottom,24)
         }.searchable(text:$search,prompt:"Kërko").navigationTitle(title).navigationBarTitleDisplayMode(.inline).scrollContentBackground(.hidden).background(navy)
+        .toolbar {
+            if journalLink {
+                ToolbarItem(placement:.topBarTrailing) {
+                    NavigationLink { Journal() } label: {
+                        HStack(spacing:4) {
+                            Image(systemName:"square.and.pencil")
+                            Text("Shkruaj").font(.subheadline.bold())
+                        }.foregroundStyle(accent)
+                    }.accessibilityLabel("Shkruaj në ditarin privat")
+                }
+            }
+        }
     }
 }
 struct TrackRow: View {
