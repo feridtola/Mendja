@@ -924,7 +924,7 @@ struct Detail: View {
                 TrackControl(item:item,compact:false)
                 MusicToggle()
                 if item.audio.isEmpty { Label("Tekst · ≈ "+String(format:"%d:%02d",item.seconds/60,item.seconds%60),systemImage:"book").foregroundStyle(.secondary) }
-                if ["panika","simptomat","sistemi-nervor"].contains(item.topic) { Safety() }
+                Safety()
                 Text(item.parts.joined(separator:"\n\n")).lineSpacing(6)
                     .fixedSize(horizontal:false,vertical:true)
             }.padding(.horizontal,16).padding(.top,16).padding(.bottom,24)
