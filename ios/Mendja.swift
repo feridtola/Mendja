@@ -592,8 +592,8 @@ struct Today: View {
                 VStack(alignment:.leading,spacing:0) {
                     TimelineView(.everyMinute) { clock in
                         if let item = lib.dailyTrack(clock.date) {
-                            LakeGreeting(item:item,date:clock.date,width:screen.size.width,inset:screen.safeAreaInsets.top)
-                        } else { Text("Përmbajtja mungon.").padding(.top,screen.safeAreaInsets.top) }
+                            LakeGreeting(item:item,date:clock.date,width:screen.size.width)
+                        } else { Text("Përmbajtja mungon.") }
                     }
                     VStack(alignment:.leading,spacing:22) {
                         VStack(alignment:.leading,spacing:16) {
@@ -612,7 +612,7 @@ struct Today: View {
                         Safety(onHome:true)
                     }.padding(.horizontal).padding(.bottom)
                 }
-            }.ignoresSafeArea(edges:.top)
+            }
         }.background(navy).navigationTitle("Mendja").toolbar(.hidden,for:.navigationBar)
     }
 }
@@ -621,7 +621,6 @@ private struct LakeGreeting: View {
     let item: Track
     let date: Date
     let width: CGFloat
-    let inset: CGFloat
 
     private var greeting: String {
         let hour = Calendar.current.component(.hour,from:date)
@@ -630,7 +629,7 @@ private struct LakeGreeting: View {
 
     var body: some View {
         let size = min(width,560)
-        let artHeight = max(390,size * 1.14)
+        let artHeight = min(width,640)
         VStack(alignment:.leading,spacing:0) {
             VStack(alignment:.leading,spacing:0) {
                 HStack(spacing:8) {
@@ -648,7 +647,7 @@ private struct LakeGreeting: View {
                 Text(greeting).font(.system(size:min(46,size * 0.105),weight:.bold))
                     .lineLimit(1).minimumScaleFactor(0.65)
                     .frame(width:size * 0.64,alignment:.leading).padding(.top,6)
-            }.padding(.top,inset+10).frame(minHeight:artHeight * 0.62,alignment:.topLeading)
+            }.padding(.top,14).frame(minHeight:artHeight * 0.62,alignment:.topLeading)
             Text(item.quote).font(.headline).lineSpacing(2)
                 .frame(maxWidth:size * 0.76,alignment:.leading).fixedSize(horizontal:false,vertical:true)
             Text(item.tag).font(.subheadline.bold()).foregroundStyle(accent).padding(.top,14)
@@ -661,8 +660,8 @@ private struct LakeGreeting: View {
         }.foregroundStyle(.white).padding(.horizontal,24).padding(.bottom,24)
             .frame(width:width,alignment:.leading).frame(minHeight:artHeight,alignment:.topLeading)
             .background(alignment:.topTrailing) {
-                Image(uiImage:lib.images["hero"] ?? UIImage()).resizable().scaledToFill()
-                    .frame(width:min(width,artHeight),height:artHeight,alignment:.trailing).clipped()
+                Image(uiImage:lib.images["hero"] ?? UIImage()).resizable().scaledToFit()
+                    .frame(width:artHeight,height:artHeight,alignment:.topTrailing)
                     .overlay(LinearGradient(stops:[
                         .init(color:.clear,location:0.52),.init(color:navy.opacity(0.55),location:0.72),
                         .init(color:navy,location:1)
