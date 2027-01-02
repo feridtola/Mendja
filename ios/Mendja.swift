@@ -714,7 +714,7 @@ private struct SOSHelp: View {
     }
 }
 
-private struct PsychologistSearch: View {
+struct PsychologistSearch: View {
     @Environment(\.openURL) private var openURL
     @ViewState private var city = ""
     @ViewState private var failed = false
@@ -752,6 +752,17 @@ private struct PsychologistSearch: View {
     }
 }
 
+struct SafetyDetails: View {
+    var body: some View {
+        VStack(alignment:.leading,spacing:4) {
+            Text("Në Kosovë, në Shqipëri dhe në BE telefono 112 në rast urgjence.")
+            Text("Ambulanca në Kosovë · 194 nga celulari ose 94 nga telefoni fiks.")
+            Text("Ambulanca në Shqipëri · 127")
+            Text("Mendja nuk zëvendëson kujdesin mjekësor. Nëse je në rrezik ose ke simptoma të reja e të rënda, kërko menjëherë ndihmë urgjente.").foregroundStyle(.secondary)
+        }.font(.footnote).fixedSize(horizontal:false,vertical:true)
+    }
+}
+
 struct Safety: View {
     var showSearch = true
     var onHome = false
@@ -775,10 +786,7 @@ struct Safety: View {
                 Text("Mendja nuk zëvendëson ndihmën e një psikologu. Në rast urgjence, telefono menjëherë 112 në Kosovë, në Shqipëri ose në BE.").foregroundStyle(muted).padding(.top,4)
             }
             if expanded {
-                Text("Në Kosovë, në Shqipëri dhe në BE telefono 112 në rast urgjence.")
-                Text("Ambulanca në Kosovë · 194 nga celulari ose 94 nga telefoni fiks.")
-                Text("Ambulanca në Shqipëri · 127")
-                Text("Mendja nuk zëvendëson kujdesin mjekësor. Nëse je në rrezik ose ke simptoma të reja e të rënda, kërko menjëherë ndihmë urgjente.").foregroundStyle(.secondary)
+                SafetyDetails()
             }
         }.font(.footnote).padding(.horizontal,12).padding(.bottom,10).padding(.top,3)
             .background(.white.opacity(0.065),in:RoundedRectangle(cornerRadius:16))

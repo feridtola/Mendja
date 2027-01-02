@@ -112,7 +112,24 @@ struct Profile: View {
                 Text("Si vizitor mund ta përdorësh Mendja pa internet. Hyrja është me zgjedhje. Supabase përpunon të dhënat e llogarisë për identifikim. Ditari, të preferuarat dhe cilësimet ruhen vetëm në pajisje. Nuk përdorim gjurmim ose reklama. Zgjedhja e humorit nuk ruhet në disk. iOS verifikon identitetin për ditarin. Aplikacioni nuk merr të dhëna biometrike. Kujtesat lokale janë me zgjedhje.")
                 Button("Fshi të dhënat lokale",role:.destructive) { confirm = true }.disabled(lib.scheduling)
             }
-            Safety()
+            Section {
+                Link(destination:URL(string:"tel:112")!) {
+                    Label("Telefono 112",systemImage:"phone.fill")
+                        .font(.body.bold()).foregroundStyle(Color(red:1,green:0.68,blue:0.54))
+                }
+                NavigationLink {
+                    PsychologistSearch()
+                } label: {
+                    Label("Gjej një psikolog",systemImage:"map.fill")
+                }
+                DisclosureGroup {
+                    SafetyDetails().padding(.vertical,4)
+                } label: {
+                    Label("Më shumë",systemImage:"info.circle")
+                }
+            } header: {
+                Text("Në rast urgjence").textCase(nil)
+            }
         }.scrollContentBackground(.hidden).background(navy).navigationTitle("Profili").confirmationDialog("Të fshihen ditari, të preferuarat dhe cilësimet?",isPresented:$confirm,titleVisibility:.visible) {
             Button("Fshi përgjithmonë",role:.destructive) { player.stop(); lib.reset() }
             Button("Anulo",role:.cancel) {}
