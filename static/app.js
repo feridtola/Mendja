@@ -36,12 +36,13 @@ const fmtDate=d=>sqDate(new Date(d+'T12:00:00'))+' '+d.slice(0,4);
 const arrow=()=>icon('arrow');
 const back=(href,label)=>'<a data-return class="back" href="'+href+'">'+icon('back')+esc(history.state?.from?'Kthehu':label)+'</a>';
 const heading=(ey,title,desc)=>'<section class="page-head"><div class="eyebrow">'+esc(ey)+'</div><h1>'+esc(title)+'</h1><p>'+esc(desc)+'</p></section>';
-const notice=(showSearch=true)=>`<aside class="notice compact-help">
+const notice=(showSearch=true,onHome=false)=>`<aside class="notice compact-help">
  <strong>Në rast urgjence</strong>
  <div class="help-actions">
  <a href="tel:112" aria-label="Telefono 112"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2H3a2 2 0 0 0-2 2c1 10 9 18 19 19a2 2 0 0 0 2-2v-3l-6-3-2 2a16 16 0 0 1-7-7l2-2Z"/></svg>112</a>
  ${showSearch?'<a href="/sos/psikolog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5L9 2L15 5L21 2V19L15 22L9 19L3 22ZM9 2V19M15 5V22"/></svg>Gjej një psikolog</a>':''}
  </div>
+ ${onHome?'<div style="margin-top:8px">Mendja nuk zëvendëson ndihmën e një psikologu. Në rast urgjence, telefono menjëherë 112 në Kosovë, në Shqipëri ose në BE.</div>':''}
  <details><summary>Më shumë</summary>
  Në Kosovë, në Shqipëri dhe në BE telefono 112 në rast urgjence.<br>
  Ambulanca në Kosovë · <a href="tel:194">194</a> nga celulari ose <a href="tel:94">94</a> nga telefoni fiks.<br>
@@ -149,7 +150,7 @@ const moodNames=['Shumë keq','Keq','Në mes','Mirë','Shumë mirë'];
 function home(activeMood=null){
 const d=new Date();
 const recent=state.moods.slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(-7);const hist=recent.length>1?'<div class="history">'+recent.map(x=>'<div class="history-item"><span>'+icon(moodIcons[x.value])+'</span>'+esc(fmtDate(x.date).split(' ').slice(0,2).join(' '))+'</div>').join('')+'</div>':'<p class="muted">Regjistro humorin disa ditë dhe do të shohësh këtu si lëviz.</p>';
-shell(dashboard(d)+'<section id="gjendja" class="card mood"><div class="between"><h2>Si ndihesh tani?</h2><span class="muted tiny">Një prekje mjafton</span></div><div class="mood-grid">'+moodNames.map((x,i)=>'<button class="mood-button '+(activeMood===i?'selected':'')+'" data-action="mood:'+i+'" aria-pressed="'+(activeMood===i)+'">'+moodFace(i,activeMood===i)+esc(x)+'</button>').join('')+'</div></section>'+(activeMood!==null?'<section class="suggestion">'+feelingPicker()+'</section>':'')+inspirationShelf()+topicPreview()+'<div class="mood-log">'+hist+'</div>'+notice(),'/','Kujdes për mendjen tënde');updatePicks()}
+shell(dashboard(d)+'<section id="gjendja" class="card mood"><div class="between"><h2>Si ndihesh tani?</h2><span class="muted tiny">Një prekje mjafton</span></div><div class="mood-grid">'+moodNames.map((x,i)=>'<button class="mood-button '+(activeMood===i?'selected':'')+'" data-action="mood:'+i+'" aria-pressed="'+(activeMood===i)+'">'+moodFace(i,activeMood===i)+esc(x)+'</button>').join('')+'</div></section>'+(activeMood!==null?'<section class="suggestion">'+feelingPicker()+'</section>':'')+inspirationShelf()+topicPreview()+'<div class="mood-log">'+hist+'</div>'+notice(true,true),'/','Kujdes për mendjen tënde');updatePicks()}
 function category(c){
  if(!topicTracks(c).length){
   const header='<div class="subhead"><a class="circle" data-return href="/kategorite" aria-label="Kthehu">'+icon('back')+'</a><h1>'+esc(c.title)+'</h1></div>';

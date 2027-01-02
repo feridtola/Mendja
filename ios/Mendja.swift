@@ -586,7 +586,7 @@ struct Today: View {
                 if let mood { FeelingPanel(mood:mood).id(mood) }
                 DailyShelf()
                 Button { tab = 3 } label: { Label("Kategoritë",systemImage:"safari").panel() }
-                Safety()
+                Safety(onHome:true)
             }.padding()
         }.background(navy).navigationTitle("Mendja").navigationBarTitleDisplayMode(.inline)
     }
@@ -648,6 +648,7 @@ private struct PsychologistSearch: View {
 
 struct Safety: View {
     var showSearch = true
+    var onHome = false
     @ViewState private var expanded = false
 
     var body: some View {
@@ -663,6 +664,9 @@ struct Safety: View {
             ViewThatFits(in:.horizontal) {
                 HStack(spacing:8) { actions }.fixedSize(horizontal:true,vertical:false)
                 VStack(spacing:6) { actions }
+            }
+            if onHome {
+                Text("Mendja nuk zëvendëson ndihmën e një psikologu. Në rast urgjence, telefono menjëherë 112 në Kosovë, në Shqipëri ose në BE.").foregroundStyle(muted).padding(.top,4)
             }
             if expanded {
                 Text("Në Kosovë, në Shqipëri dhe në BE telefono 112 në rast urgjence.")
